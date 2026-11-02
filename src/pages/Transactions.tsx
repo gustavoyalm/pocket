@@ -150,7 +150,7 @@ export function Transactions() {
 
       <div>
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-          <div className="bg-muted inline-flex shrink-0 rounded-md p-0.5">
+          <div className="inline-flex shrink-0 gap-0.5">
             {typeFilters.map(({ value, label }) => (
               <button
                 key={value}
@@ -159,7 +159,7 @@ export function Transactions() {
                 onClick={() => setTypeFilter(value)}
                 className={cn(
                   'text-muted-foreground flex-1 rounded-sm px-2.5 py-1 text-xs font-medium transition-colors',
-                  typeFilter === value && 'bg-background text-foreground shadow-xs',
+                  typeFilter === value && 'bg-primary/10 text-primary',
                 )}
               >
                 {label}

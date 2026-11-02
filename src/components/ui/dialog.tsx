@@ -32,9 +32,9 @@ export function Dialog({ open, onClose, title, description, children, className 
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
       className={cn(
-        'bg-card text-card-foreground m-auto w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-xl border p-0 shadow-2xl',
+        'bg-card text-card-foreground m-auto w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-lg border p-0 shadow-xl',
         'max-h-[calc(100dvh-2rem)] open:flex open:flex-col',
-        'backdrop:bg-black/60 backdrop:backdrop-blur-[2px]',
+        'backdrop:bg-black/40',
         className,
       )}
     >

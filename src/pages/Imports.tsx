@@ -1,5 +1,5 @@
 import { useMemo, useState, type KeyboardEvent } from 'react';
-import { AlertTriangle, Check, RotateCcw, Settings, X } from 'lucide-react';
+import { AlertTriangle, Check, Link2, RefreshCw, RotateCcw, X } from 'lucide-react';
 import { useAccounts } from '@/lib/accounts';
 import { formatInvoice, invoiceFor, isCard } from '@/lib/cards';
 import { useCategoryLookup } from '@/lib/categories';
@@ -9,18 +9,20 @@ import {
   useApproveImports,
   useImportItems,
   useSetImportStatus,
+  useSyncPluggy,
   useUpdateImportItems,
   purchaseTime,
   samePurchase,
   spentOn,
   type ImportItem,
   type ImportStatus,
+  type SyncResult,
 } from '@/lib/imports';
 import { normalizeTag } from '@/lib/tags';
 import { cn, formatMoney } from '@/lib/utils';
 import { CategoryCombobox } from '@/components/CategoryCombobox';
-import { ImportSetup } from '@/components/ImportSetup';
 import { PageHeader } from '@/components/PageHeader';
+import { PluggySetup } from '@/components/PluggySetup';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { Table, Td, Th, THead, Tr } from '@/components/ui/table';
@@ -35,19 +37,26 @@ export function Imports() {
   const [setupOpen, setSetupOpen] = useState(false);
   const { data: items, isLoading, error } = useImportItems(tab);
   const pendingCount = useImportItems('pending').data?.length ?? 0;
+  const sync = useSyncPluggy();
 
   return (
     <div className="space-y-3">
       <PageHeader
         title="Importações"
         actions={
-          <Button size="sm" variant="outline" onClick={() => setSetupOpen(true)}>
-            <Settings />
-            Configurar n8n
-          </Button>
+          <>
+            <Button size="sm" variant="outline" onClick={() => setSetupOpen(true)}>
+              <Link2 />
+              Conexões
+            </Button>
+            <Button size="sm" onClick={() => sync.mutate()} disabled={sync.isPending}>
+              <RefreshCw className={cn(sync.isPending && 'animate-spin')} />
+              {sync.isPending ? 'Buscando…' : 'Sincronizar agora'}
+            </Button>
+          </>
         }
       >
-        <div className="bg-muted inline-flex rounded-md p-0.5">
+        <div className="inline-flex gap-0.5">
           {(Object.keys(tabs) as ImportStatus[]).map((t) => (
             <button
               key={t}
@@ -56,7 +65,7 @@ export function Imports() {
               onClick={() => setTab(t)}
               className={cn(
                 'text-muted-foreground rounded-sm px-3 py-1 text-xs font-medium transition-colors',
-                tab === t && 'bg-background text-foreground shadow-xs',
+                tab === t && 'bg-primary/10 text-primary',
               )}
             >
               {tabs[t]}
@@ -68,6 +77,12 @@ export function Imports() {
         </div>
       </PageHeader>
 
+      {sync.error && (
+        <p className="text-destructive bg-destructive/10 rounded-md px-3 py-2 text-xs">
+          Não foi possível sincronizar: {sync.error.message}
+        </p>
+      )}
+      {sync.data && <SyncSummary result={sync.data} onSetup={() => setSetupOpen(true)} />}
       {error && <p className="text-destructive text-sm">Erro ao carregar: {error.message}</p>}
 
       {isLoading ? (
@@ -75,7 +90,7 @@ export function Imports() {
       ) : !items?.length ? (
         <div className="text-muted-foreground rounded-lg border border-dashed py-16 text-center text-sm">
           {tab === 'pending'
-            ? 'Nada para revisar. Quando o n8n enviar transações, elas aparecem aqui antes de entrar nas faturas. Só chegam transações a partir da fatura definida em cada cartão (Contas → cartão → "Importar a partir da fatura").'
+            ? 'Nada para revisar. As transações dos cartões chegam do Pluggy a cada 6 horas (ou em "Sincronizar agora") e aparecem aqui antes de entrar nas faturas. Só chegam transações a partir da fatura definida em cada cartão (Contas → cartão → "Importar a partir da fatura").'
             : `Nenhuma importação ${tabs[tab].toLowerCase()}.`}
         </div>
       ) : tab === 'pending' ? (
@@ -84,9 +99,49 @@ export function Imports() {
         <DecidedTable items={items} status={tab} />
       )}
 
-      <Dialog open={setupOpen} onClose={() => setSetupOpen(false)} title="Configurar importação (n8n)" className="max-w-2xl">
-        <ImportSetup />
+      <Dialog open={setupOpen} onClose={() => setSetupOpen(false)} title="Conexões do Pluggy" className="max-w-2xl">
+        <PluggySetup />
       </Dialog>
+    </div>
+  );
+}
+
+/** Resultado da última sincronização: o que chegou de novo e os erros por conexão. */
+function SyncSummary({ result, onSetup }: { result: SyncResult; onSetup: () => void }) {
+  if (!result.conexoes) {
+    return (
+      <p className="bg-muted/50 rounded-md px-3 py-2 text-xs">
+        Nenhuma conexão do Pluggy cadastrada.{' '}
+        <button type="button" onClick={onSetup} className="text-primary font-medium hover:underline">
+          Cadastrar conexão
+        </button>
+      </p>
+    );
+  }
+  const list = result.resultados ?? [];
+  const novos = list.reduce((s, r) => s + (r.novos ?? 0), 0);
+  const failed = list.filter((r) => r.erro);
+  return (
+    <div className="bg-muted/50 space-y-1 rounded-md px-3 py-2 text-xs">
+      <p>
+        {novos > 0 ? (
+          <>
+            <strong>{novos}</strong> {novos === 1 ? 'transação nova' : 'transações novas'} para revisar.
+          </>
+        ) : (
+          'Nenhuma transação nova.'
+        )}{' '}
+        <span className="text-muted-foreground">
+          {list.reduce((s, r) => s + (r.cartoes ?? 0), 0)} cartões ·{' '}
+          {list.reduce((s, r) => s + (r.repetidos ?? 0), 0)} já recebidas ·{' '}
+          {list.reduce((s, r) => s + (r.ignorados ?? 0), 0)} ignoradas (antes do início ou pagamento de fatura)
+        </span>
+      </p>
+      {failed.map((r) => (
+        <p key={r.item} className="text-destructive break-words">
+          Conexão {r.item.slice(0, 8)}…: {r.erro}
+        </p>
+      ))}
     </div>
   );
 }
@@ -188,7 +243,7 @@ function PendingTable({ items }: { items: ImportItem[] }) {
         {message && <span className={cn('ml-auto', message.startsWith('Erro') ? 'text-destructive' : 'text-success')}>{message}</span>}
       </div>
 
-      <Table>
+      <Table resizeId="imports-review">
         <THead>
           <tr>
             <Th className="w-9 min-w-9 pr-0">
@@ -200,12 +255,12 @@ function PendingTable({ items }: { items: ImportItem[] }) {
                 className="accent-primary"
               />
             </Th>
-            <Th className="w-32 min-w-32" title="Data e hora da compra, horário de Brasília (mais recente primeiro)">Compra</Th>
-            <Th>Descrição</Th>
-            <Th className="w-20 min-w-20" title="Fatura em que vai entrar">Fatura</Th>
-            <Th className="w-64 min-w-64">Cartão</Th>
-            <Th className="w-64 min-w-64 2xl:w-72 2xl:min-w-72">Categoria · tags</Th>
-            <Th className="w-28 min-w-28 text-right">Valor</Th>
+            <Th col="date" minWidth={72} className="w-32 min-w-32" title="Data e hora da compra, horário de Brasília (mais recente primeiro)">Compra</Th>
+            <Th flex>Descrição</Th>
+            <Th col="invoice" minWidth={56} className="w-20 min-w-20" title="Fatura em que vai entrar">Fatura</Th>
+            <Th col="card" minWidth={96} className="w-64 min-w-64">Cartão</Th>
+            <Th col="category" minWidth={120} className="w-64 min-w-64 2xl:w-72 2xl:min-w-72">Categoria · tags</Th>
+            <Th col="value" minWidth={72} className="w-28 min-w-28 text-right">Valor</Th>
             <Th className="w-20 min-w-20">
               <span className="sr-only">Ações</span>
             </Th>
@@ -377,14 +432,14 @@ function DecidedTable({ items, status }: { items: ImportItem[]; status: Exclude<
   const accountName = (id: string | null) => accounts?.find((a) => a.id === id)?.name;
 
   return (
-    <Table>
+    <Table resizeId="imports-decided">
       <THead>
         <tr>
-          <Th className="w-32 min-w-32">Compra</Th>
-          <Th>Descrição</Th>
-          <Th className="w-48 min-w-48">Cartão</Th>
-          <Th className="w-56 min-w-56">Categoria</Th>
-          <Th className="w-32 min-w-32 text-right">Valor</Th>
+          <Th col="date" minWidth={72} className="w-32 min-w-32">Compra</Th>
+          <Th flex>Descrição</Th>
+          <Th col="card" minWidth={72} className="w-48 min-w-48">Cartão</Th>
+          <Th col="category" minWidth={80} className="w-56 min-w-56">Categoria</Th>
+          <Th col="value" minWidth={72} className="w-32 min-w-32 text-right">Valor</Th>
           {status === 'rejected' && <Th className="w-28 min-w-28" />}
         </tr>
       </THead>
@@ -405,8 +460,8 @@ function DecidedTable({ items, status }: { items: ImportItem[]; status: Exclude<
                   {!!i.tags?.length && <span className="text-muted-foreground ml-2 text-xs">{i.tags.join(', ')}</span>}
                 </span>
               </Td>
-              <Td className="text-muted-foreground text-xs">{accountName(i.account_id) ?? (i.card_final ? `final ${i.card_final}` : '—')}</Td>
-              <Td className="text-xs">
+              <Td className="text-muted-foreground max-w-0 truncate text-xs">{accountName(i.account_id) ?? (i.card_final ? `final ${i.card_final}` : '—')}</Td>
+              <Td className="max-w-0 truncate text-xs">
                 {sub ? (
                   <>
                     {parent && <span className="text-muted-foreground">{parent.name} › </span>}

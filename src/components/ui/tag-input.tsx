@@ -67,7 +67,7 @@ export function TagInput({ id, value, onChange, suggestions = [], placeholder }:
       <div
         onClick={() => inputRef.current?.focus()}
         className={cn(
-          'border-input dark:bg-input/30 flex min-h-9 w-full cursor-text flex-wrap items-center gap-1 rounded-md border bg-transparent px-2 py-1 text-sm shadow-xs',
+          'border-input flex min-h-8 w-full cursor-text flex-wrap items-center gap-1 rounded-md border bg-transparent px-2 py-0.5 text-[13px]',
           'focus-within:border-ring focus-within:ring-ring/50 focus-within:ring-[3px]',
         )}
       >

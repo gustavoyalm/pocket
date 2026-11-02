@@ -2,7 +2,8 @@ import { useMemo } from 'react';
 import { useAccounts } from '@/lib/accounts';
 import { formatShortDate } from '@/lib/dates';
 import { useReportTransactions, type ReportFilters } from '@/lib/reports';
-import { DEFAULT_TAG_COLOR, useTagLookup } from '@/lib/tags';
+import { useTagLookup } from '@/lib/tags';
+import { TagChip } from '@/components/TagChip';
 import type { TransactionType } from '@/lib/transactions';
 import { cn, formatMoney } from '@/lib/utils';
 import { useTransactionDialog } from '@/components/TransactionDialog';
@@ -21,7 +22,7 @@ type Props = {
 
 /**
  * Último nível da árvore do relatório: os gastos em si (maiores primeiro).
- * As células seguem as colunas da tabela do relatório: nome · barra · valor · % · anterior · variação · nº.
+ * Células: gasto (nome + barra, com a conta à direita) · valor · % · anterior · variação · nº.
  */
 export function DetailRows({ filters, type, categoryIds, tagId, indent, parentTotal }: Props) {
   // A tag da linha (relatório por tag) ou a do filtro geral (relatório por categoria)
@@ -50,10 +51,14 @@ export function DetailRows({ filters, type, categoryIds, tagId, indent, parentTo
         const { date } = formatShortDate(t.date);
         return (
           <Tr key={t.id} onClick={() => openTransaction(t)} className="bg-muted/10 text-xs" title="Abrir transação">
-            <Td className={cn('max-w-0', indent)}>
-              <span className="flex items-center gap-2">
+            {/* Ocupa também a coluna da barra: a descrição precisa de espaço */}
+            <Td colSpan={2} className={cn('max-w-0', indent)}>
+              <span className="flex items-baseline gap-2 py-1">
                 <span className="money text-muted-foreground shrink-0">{date}</span>
-                <span className="truncate">{t.description || <span className="text-muted-foreground">Sem descrição</span>}</span>
+                {/* Descrição inteira: quebra linha quando não cabe */}
+                <span className="min-w-0 break-words whitespace-normal">
+                  {t.description || <span className="text-muted-foreground">Sem descrição</span>}
+                </span>
                 {t.installment_total && (
                   <span className="money text-muted-foreground shrink-0">
                     {t.installment_number}/{t.installment_total}
@@ -62,21 +67,10 @@ export function DetailRows({ filters, type, categoryIds, tagId, indent, parentTo
                 {t.tagIds.map((id) => {
                   const tag = tags.get(id);
                   if (!tag) return null;
-                  const color = tag.color ?? DEFAULT_TAG_COLOR;
-                  return (
-                    <span
-                      key={id}
-                      className="shrink-0 rounded px-1 text-[10px] font-medium"
-                      style={{ backgroundColor: `${color}26`, color }}
-                    >
-                      {tag.name}
-                    </span>
-                  );
+                  return <TagChip key={id} tag={tag} size="xs" />;
                 })}
+                <span className="text-muted-foreground ml-auto shrink-0 pl-4">{accountName.get(t.account_id)}</span>
               </span>
-            </Td>
-            <Td className="text-muted-foreground truncate">
-              <span className="block max-w-full truncate">{accountName.get(t.account_id)}</span>
             </Td>
             <Td className={cn('money text-right', !t.paid && 'text-muted-foreground')}>{formatMoney(t.amount)}</Td>
             <Td className="money text-muted-foreground text-right">

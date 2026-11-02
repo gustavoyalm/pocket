@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom';
 import { useAccounts } from '@/lib/accounts';
 import { formatInvoice, invoiceFor, isCard } from '@/lib/cards';
 import { groupCategories, useCategories } from '@/lib/categories';
-import { shiftMonth, todayISO } from '@/lib/dates';
+import { monthDiff, shiftDate, shiftMonth, todayISO } from '@/lib/dates';
 import {
+  useCreateCustomInstallments,
   useCreateInstallments,
   useInstallments,
   useDeleteTransaction,
@@ -14,12 +15,14 @@ import {
 } from '@/lib/transactions';
 import { useTagLookup, useTags } from '@/lib/tags';
 import { cn, formatMoney, parseMoney, toMoneyInput } from '@/lib/utils';
+import { SlidersHorizontal } from 'lucide-react';
 import { Button } from './ui/button';
 import { Field, FormFooter, FormSection, Segmented, SwitchRow, textareaClass } from './ui/form';
 import { Input } from './ui/input';
 import { Select } from './ui/select';
 import { TagInput } from './ui/tag-input';
 import { useTransactionDialog } from './TransactionDialog';
+import { InstallmentEditor, newRow, rowsTotal, type InstallmentRow } from './InstallmentEditor';
 
 type Props = { transaction?: Transaction; onDone: () => void };
 
@@ -48,6 +51,8 @@ export function TransactionForm({ transaction, onDone }: Props) {
     return saved && account && saved !== invoiceFor(transaction!.date, account) ? saved : '';
   });
   const [installments, setInstallments] = useState('1');
+  // Parcelas personalizadas (data/fatura e valor de cada uma); null = parcelas iguais, mês a mês
+  const [custom, setCustom] = useState<InstallmentRow[] | null>(null);
   // null = segue o padrão da conta (cartão: pago; demais: pendente)
   const [paidChoice, setPaidChoice] = useState<boolean | null>(transaction ? transaction.paid : null);
   const { data: allTags } = useTags();
@@ -57,8 +62,9 @@ export function TransactionForm({ transaction, onDone }: Props) {
 
   const save = useSaveTransaction();
   const createInstallments = useCreateInstallments();
+  const createCustom = useCreateCustomInstallments();
   const remove = useDeleteTransaction();
-  const busy = save.isPending || remove.isPending || createInstallments.isPending;
+  const busy = save.isPending || remove.isPending || createInstallments.isPending || createCustom.isPending;
 
   // Conta padrão: a primeira ativa (quando as contas terminam de carregar)
   const selectedAccount = accountId || usableAccounts[0]?.id || '';
@@ -69,9 +75,28 @@ export function TransactionForm({ transaction, onDone }: Props) {
   const invoiceOptions = autoInvoice ? [-2, -1, 0, 1, 2, 3].map((d) => shiftMonth(autoInvoice, d)) : [];
 
   const isInstallment = !!transaction?.installment_group;
-  const canSplit = !transaction && !!card && type === 'expense';
+  const canSplit = !transaction && type === 'expense';
   const parts = canSplit ? Math.max(1, Math.min(72, Number(installments) || 1)) : 1;
-  const value = parseMoney(amount);
+  const customMode = canSplit && custom !== null;
+  const value = customMode ? rowsTotal(custom) : parseMoney(amount);
+
+  // Abre o editor já preenchido com o parcelamento atual (mínimo 2), para só ajustar
+  function startCustom() {
+    const n = Math.max(2, parts);
+    const total = parseMoney(amount) ?? 0;
+    const per = Math.floor((total / n) * 100) / 100;
+    const firstInvoice = invoice || autoInvoice || '';
+    setCustom(
+      Array.from({ length: n }, (_, i) =>
+        newRow({
+          date: shiftDate(date, i),
+          invoice: firstInvoice ? shiftMonth(firstInvoice, i) : '',
+          amount: total > 0 ? toMoneyInput(i === 0 ? Math.round((total - per * (n - 1)) * 100) / 100 : per) : '',
+          paid: i === 0 && paid,
+        }),
+      ),
+    );
+  }
 
   // Só subcategorias podem ser escolhidas; arquivadas somem (exceto a já usada na transação)
   const categoryGroups = groupCategories(categories, type)
@@ -90,7 +115,7 @@ export function TransactionForm({ transaction, onDone }: Props) {
         <Link
           to="/contas"
           onClick={onDone}
-          className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-9 items-center rounded-md px-4 font-medium"
+          className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-8 items-center rounded-md px-3 font-medium"
         >
           Cadastrar conta
         </Link>
@@ -111,7 +136,30 @@ export function TransactionForm({ transaction, onDone }: Props) {
     if (!categoryId) return setError('Escolha uma subcategoria.');
     setError(null);
     try {
-      if (parts > 1) {
+      if (customMode) {
+        if (custom.some((r) => (parseMoney(r.amount) ?? 0) <= 0))
+          return setError('Todas as parcelas precisam de um valor maior que zero.');
+        if (custom.some((r) => (card ? !r.invoice : !r.date)))
+          return setError(card ? 'Escolha a fatura de cada parcela.' : 'Informe a data de cada parcela.');
+        const first = autoInvoice ?? '';
+        const list = custom
+          .map((r) => ({
+            // No cartão a data acompanha a fatura (mesmo dia da compra, n meses depois)
+            date: card ? shiftDate(date, Math.max(0, monthDiff(first, r.invoice))) : r.date,
+            amount: parseMoney(r.amount)!,
+            invoice: card ? r.invoice : null,
+            paid: card ? null : r.paid,
+          }))
+          .sort((a, b) => (a.invoice ?? a.date).localeCompare(b.invoice ?? b.date));
+        await createCustom.mutateAsync({
+          accountId: selectedAccount,
+          categoryId,
+          parts: list,
+          description: description.trim() || null,
+          tags,
+          notes: notes.trim() || null,
+        });
+      } else if (parts > 1) {
         await createInstallments.mutateAsync({
           accountId: selectedAccount,
           categoryId,
@@ -121,7 +169,9 @@ export function TransactionForm({ transaction, onDone }: Props) {
           description: description.trim() || null,
           tags,
           notes: notes.trim() || null,
-          firstInvoice: invoice || null,
+          firstInvoice: card ? invoice || null : null,
+          // Fora do cartão as parcelas são pagas mês a mês: só a 1ª pode já estar paga
+          firstPaid: card ? null : paid,
         });
       } else {
         await save.mutateAsync({
@@ -179,7 +229,7 @@ export function TransactionForm({ transaction, onDone }: Props) {
       )}
 
       <div className={cn('grid gap-4', canSplit ? 'sm:grid-cols-[1fr_11rem_6rem]' : 'sm:grid-cols-[1fr_11rem]')}>
-        <Field label={parts > 1 ? 'Valor total da compra' : 'Valor'} htmlFor="tx-amount">
+        <Field label={customMode ? 'Total (soma das parcelas)' : parts > 1 ? 'Valor total da compra' : 'Valor'} htmlFor="tx-amount">
           <div className="relative">
             <span className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm">
               R$
@@ -190,11 +240,14 @@ export function TransactionForm({ transaction, onDone }: Props) {
               placeholder="0,00"
               required
               autoFocus
+              readOnly={customMode}
+              title={customMode ? 'Soma das parcelas' : undefined}
               className={cn(
                 'money h-11 pl-10 text-lg font-semibold',
                 type === 'expense' ? 'text-destructive' : 'text-success',
+                customMode && 'bg-muted/40',
               )}
-              value={amount}
+              value={customMode ? toMoneyInput(value ?? 0) : amount}
               onChange={(e) => setAmount(e.target.value)}
             />
           </div>
@@ -208,18 +261,33 @@ export function TransactionForm({ transaction, onDone }: Props) {
               id="tx-parts"
               inputMode="numeric"
               className="money h-11 text-center"
-              value={installments}
+              disabled={customMode}
+              value={customMode ? String(custom.length) : installments}
               onChange={(e) => setInstallments(e.target.value.replace(/\D/g, '').slice(0, 2))}
               onBlur={() => setInstallments(String(parts))}
             />
           </Field>
         )}
       </div>
-      {parts > 1 && value !== null && value > 0 && (
-        <p className="text-muted-foreground -mt-2 text-xs">
-          {parts}x de <span className="money text-foreground">{formatMoney(Math.floor((value / parts) * 100) / 100)}</span>,
-          uma por mês, a partir da fatura de {formatInvoice(invoice || autoInvoice!)}.
-        </p>
+      {canSplit && (
+        <div className="-mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+          {!customMode && parts > 1 && value !== null && value > 0 && (
+            <p className="text-muted-foreground text-xs">
+              {parts}x de <span className="money text-foreground">{formatMoney(Math.floor((value / parts) * 100) / 100)}</span>,
+              uma por mês{card ? `, a partir da fatura de ${formatInvoice(invoice || autoInvoice!)}` : ''}.
+            </p>
+          )}
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            className="text-primary hover:text-primary ml-auto h-7 px-2"
+            onClick={() => (customMode ? setCustom(null) : startCustom())}
+          >
+            <SlidersHorizontal />
+            {customMode ? 'Voltar para parcelas iguais' : 'Personalizar parcelas'}
+          </Button>
+        </div>
       )}
 
       <Field label="Descrição" htmlFor="tx-desc">
@@ -272,7 +340,7 @@ export function TransactionForm({ transaction, onDone }: Props) {
             ))}
           </Select>
         </Field>
-        {card && autoInvoice && (
+        {card && autoInvoice && !customMode && (
           <Field label={parts > 1 ? '1ª fatura' : 'Fatura'} htmlFor="tx-invoice">
             <Select id="tx-invoice" value={invoice} onChange={(e) => setInvoice(e.target.value)}>
               <option value="">Automática ({formatInvoice(autoInvoice)})</option>
@@ -286,7 +354,7 @@ export function TransactionForm({ transaction, onDone }: Props) {
             </Select>
           </Field>
         )}
-        <Field label="Tags" htmlFor="tx-tags" className={cn(!(card && autoInvoice) && 'sm:col-span-2')}>
+        <Field label="Tags" htmlFor="tx-tags" className={cn(!(card && autoInvoice && !customMode) && 'sm:col-span-2')}>
           <TagInput
             id="tx-tags"
             value={tags}
@@ -307,7 +375,16 @@ export function TransactionForm({ transaction, onDone }: Props) {
         />
       </Field>
 
-      {parts === 1 && (
+      {customMode ? (
+        <FormSection title="Parcelas personalizadas">
+          <p className="text-muted-foreground -mt-2 text-xs">
+            {card
+              ? 'Escolha a fatura e o valor de cada parcela.'
+              : 'Escolha a data e o valor de cada parcela; marque as que já foram pagas.'}
+          </p>
+          <InstallmentEditor rows={custom} onChange={setCustom} card={!!card} />
+        </FormSection>
+      ) : parts === 1 ? (
         <SwitchRow
           checked={paid}
           onChange={setPaidChoice}
@@ -315,6 +392,16 @@ export function TransactionForm({ transaction, onDone }: Props) {
           label={type === 'income' ? 'Recebido' : 'Pago'}
           description={paid ? 'Entra no saldo atual.' : 'Pendente: só entra no saldo previsto.'}
         />
+      ) : (
+        !card && (
+          <SwitchRow
+            checked={paid}
+            onChange={setPaidChoice}
+            tone="success"
+            label="1ª parcela já paga"
+            description="As demais ficam pendentes; marque cada uma como paga quando pagar."
+          />
+        )
       )}
 
       {isInstallment && <InstallmentList transaction={transaction} />}
@@ -369,7 +456,7 @@ function InstallmentList({ transaction }: { transaction: Transaction }) {
       ) : (
         <div className="overflow-hidden rounded-md border">
           <table className="w-full text-sm">
-            <thead className="bg-muted/40 text-muted-foreground text-xs">
+            <thead className="border-b text-xs [&_th]:font-semibold">
               <tr>
                 <th className="w-16 px-3 py-1.5 text-left font-medium">Nº</th>
                 <th className="px-3 py-1.5 text-left font-medium">Fatura</th>

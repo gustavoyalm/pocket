@@ -123,7 +123,7 @@ export function Invoices() {
         }
       >
         {cards.length > 1 && (
-          <div className="bg-muted inline-flex rounded-md p-0.5">
+          <div className="inline-flex gap-0.5">
             {cards.map((c) => (
               <button
                 key={c.id}
@@ -132,7 +132,7 @@ export function Invoices() {
                 onClick={() => select({ cartao: c.id })}
                 className={cn(
                   'text-muted-foreground flex items-center gap-1.5 rounded-sm px-2.5 py-1 text-xs font-medium',
-                  c.id === card.id && 'bg-background text-foreground shadow-xs',
+                  c.id === card.id && 'bg-primary/10 text-primary',
                 )}
               >
                 <span className="size-2 rounded-full" style={{ backgroundColor: c.color ?? '#71717a' }} />

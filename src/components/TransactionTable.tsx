@@ -3,8 +3,9 @@ import { ArrowLeftRight } from 'lucide-react';
 import { useAccounts } from '@/lib/accounts';
 import { formatInvoice } from '@/lib/cards';
 import { useCategoryLookup } from '@/lib/categories';
-import { formatShortDate, todayISO } from '@/lib/dates';
-import { DEFAULT_TAG_COLOR, useTagLookup } from '@/lib/tags';
+import { brazilMoment, formatShortDate, todayISO } from '@/lib/dates';
+import { useTagLookup } from '@/lib/tags';
+import { TagChip } from '@/components/TagChip';
 import { useToggleTransactionPaid, type Transaction } from '@/lib/transactions';
 import { useToggleTransferPaid, type Transfer } from '@/lib/transfers';
 import { cn, formatMoney } from '@/lib/utils';
@@ -55,13 +56,13 @@ export function TransactionTable({
 }: Props) {
   // Larguras das colunas fixas (a Descrição fica com o resto)
   const col = compact
-    ? { category: 'w-48 min-w-48', categoryMax: 'max-w-48', value: 'w-32 min-w-32' }
+    ? { category: 'w-48 min-w-48', value: 'w-32 min-w-32' }
     : {
         category: 'w-56 min-w-56 xl:w-64 xl:min-w-64',
-        categoryMax: 'max-w-56 xl:max-w-64',
         value: 'w-44 min-w-44 xl:w-48 xl:min-w-48',
       };
-  const accountCell = cn('text-muted-foreground hidden', !compact && 'md:table-cell');
+  // max-w-0: o conteúdo trunca na largura da coluna (que pode ser redimensionada) em vez de alargá-la
+  const accountCell = cn('text-muted-foreground hidden max-w-0', !compact && 'md:table-cell');
   const { data: accounts } = useAccounts();
   const categories = useCategoryLookup();
   const tags = useTagLookup();
@@ -104,18 +105,26 @@ export function TransactionTable({
 
   return (
     <>
-      <Table>
+      <Table resizeId={compact ? 'transactions-compact' : 'transactions'}>
         <THead>
           <tr>
             {/* min-w: a Descrição é flexível e, sem mínimo, espremeria as demais colunas */}
             <Th className="w-9 min-w-9 pr-0">
               <span className="sr-only">Situação</span>
             </Th>
-            <Th className="w-28 min-w-28">Data</Th>
-            <Th>Descrição</Th>
-            <Th className={cn('hidden md:table-cell', col.category)}>Categoria</Th>
-            <Th className={cn('hidden w-48 min-w-48 xl:w-56 xl:min-w-56', !compact && 'md:table-cell')}>Conta</Th>
-            <Th className={cn('text-right', col.value)}>Valor</Th>
+            <Th col="date" minWidth={72} className="w-32 min-w-32">
+              Data
+            </Th>
+            <Th flex>Descrição</Th>
+            <Th col="category" minWidth={80} className={cn('hidden md:table-cell', col.category)}>
+              Categoria
+            </Th>
+            <Th col="account" minWidth={80} className={cn('hidden w-48 min-w-48 xl:w-56 xl:min-w-56', !compact && 'md:table-cell')}>
+              Conta
+            </Th>
+            <Th col="value" minWidth={80} className={cn('text-right', col.value)}>
+              Valor
+            </Th>
           </tr>
         </THead>
         <tbody>
@@ -124,9 +133,16 @@ export function TransactionTable({
             const { date, weekday } = formatShortDate(row.date);
             const paid = row.item.paid;
             const overdue = !paid && row.date < today;
+            // Horário da compra (vindo do banco): ao lado da data quando é o mesmo dia; nas parcelas, na dica
+            const bought = row.kind === 'transaction' && row.item.purchased_at ? brazilMoment(row.item.purchased_at) : null;
+            const sameDay = bought?.date === row.date;
             const dateCell = (
-              <Td className={cn('money text-xs', overdue && 'text-destructive')}>
+              <Td
+                className={cn('money text-xs whitespace-nowrap', overdue && 'text-destructive')}
+                title={bought && !sameDay ? `Compra em ${formatShortDate(bought.date).date} às ${bought.time}` : undefined}
+              >
                 {date} <span className={overdue ? 'text-destructive/70' : 'text-muted-foreground'}>{weekday}</span>
+                {bought && sameDay && <span className="text-muted-foreground"> {bought.time}</span>}
               </Td>
             );
 
@@ -155,14 +171,14 @@ export function TransactionTable({
                       )}
                     </span>
                   </Td>
-                  <Td className="text-muted-foreground hidden md:table-cell">
-                    <span className="flex items-center gap-2">
+                  <Td className="text-muted-foreground hidden max-w-0 md:table-cell">
+                    <span className="flex items-center gap-2 overflow-hidden">
                       <ArrowLeftRight className="size-3 shrink-0" />
                       Transferência
                     </span>
                   </Td>
                   <Td className={accountCell}>
-                    <span className="block max-w-48 truncate xl:max-w-56">
+                    <span className="block truncate">
                       {from?.name} → {to?.name}
                     </span>
                   </Td>
@@ -202,31 +218,25 @@ export function TransactionTable({
                     {t.tagIds.map((tagId) => {
                       const tag = tags.get(tagId);
                       if (!tag) return null;
-                      const color = tag.color ?? DEFAULT_TAG_COLOR;
                       return (
-                        <button
+                        <TagChip
                           key={tagId}
-                          type="button"
+                          tag={tag}
+                          interactive={!!onTagClick}
+                          role={onTagClick ? 'button' : undefined}
                           title={onTagClick ? `Filtrar por "${tag.name}"` : undefined}
                           onClick={(e) => {
                             if (!onTagClick) return;
                             e.stopPropagation();
                             onTagClick(tagId);
                           }}
-                          style={{ backgroundColor: `${color}26`, color }}
-                          className={cn(
-                            'shrink-0 rounded px-1.5 text-[11px] leading-5 font-medium',
-                            onTagClick ? 'cursor-pointer hover:brightness-125' : 'cursor-default',
-                          )}
-                        >
-                          {tag.name}
-                        </button>
+                        />
                       );
                     })}
                   </div>
                 </Td>
-                <Td className="hidden md:table-cell">
-                  <span className={cn('flex items-center gap-2', col.categoryMax)}>
+                <Td className="hidden max-w-0 md:table-cell">
+                  <span className="flex items-center gap-2">
                     <span
                       className="size-2 shrink-0 rounded-full"
                       style={{ backgroundColor: categories.colorOf(sub) }}
@@ -238,7 +248,7 @@ export function TransactionTable({
                   </span>
                 </Td>
                 <Td className={accountCell}>
-                  <span className="block max-w-48 truncate xl:max-w-56">
+                  <span className="block truncate">
                     {account?.name}
                     {t.invoice_month && (
                       <span className="text-muted-foreground/70 text-xs" title="Fatura">

@@ -3,7 +3,8 @@ import { useAccounts } from '@/lib/accounts';
 import { formatInvoice, invoiceFor, isCard } from '@/lib/cards';
 import { useCategories } from '@/lib/categories';
 import { currentMonth, formatDateInput, parseDateInput, todayISO } from '@/lib/dates';
-import { normalizeTag } from '@/lib/tags';
+import { useTags } from '@/lib/tags';
+import { TagSuggestInput, canonicalTags } from './TagSuggestInput';
 import { useCreateInstallments, useSaveTransaction } from '@/lib/transactions';
 import { cn, formatMoney, parseMoney } from '@/lib/utils';
 import { CategoryCombobox, type CategoryComboboxHandle } from './CategoryCombobox';
@@ -18,12 +19,13 @@ type Props = {
 type Field = 'date' | 'category' | 'account' | 'amount';
 
 const cellInput =
-  'h-8 w-full rounded-md border border-border bg-background/60 px-2 text-sm outline-none placeholder:text-muted-foreground/70 focus:border-ring focus:bg-background focus:ring-1 focus:ring-ring aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive';
+  'h-7 w-full rounded-md border border-border bg-background/60 px-2 text-[13px] outline-none placeholder:text-muted-foreground/70 focus:border-ring focus:bg-background focus:ring-1 focus:ring-ring aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive';
 
 /** Linha de digitação rápida no topo da tabela: Enter salva e abre a próxima, Esc fecha. */
 export function TransactionInlineRow({ month, onClose }: Props) {
   const { data: accounts } = useAccounts();
   const { data: categories } = useCategories();
+  const { data: allTags } = useTags();
   const save = useSaveTransaction();
   const createInstallments = useCreateInstallments();
 
@@ -53,7 +55,7 @@ export function TransactionInlineRow({ month, onClose }: Props) {
   const card = activeAccounts.find((a) => a.id === account && isCard(a));
   const paid = paidChoice ?? !!card;
   const parsedDate = parseDateInput(date, month);
-  const parts = card && type === 'expense' ? Math.max(1, Math.min(72, Number(installments) || 1)) : 1;
+  const parts = type === 'expense' ? Math.max(1, Math.min(72, Number(installments) || 1)) : 1;
   const value = parseMoney(amount);
   // Dica de fatura: em qual fatura a compra (ou a 1ª parcela) vai cair
   const invoiceHint = card && parsedDate ? formatInvoice(invoiceFor(parsedDate, card)) : null;
@@ -80,7 +82,7 @@ export function TransactionInlineRow({ month, onClose }: Props) {
     }
     setError(null);
     try {
-      const tagList = tags.split(',').map(normalizeTag).filter(Boolean);
+      const tagList = canonicalTags(tags.split(','), allTags);
       if (parts > 1) {
         await createInstallments.mutateAsync({
           accountId: account,
@@ -90,6 +92,8 @@ export function TransactionInlineRow({ month, onClose }: Props) {
           date: parsedDate!,
           description: description.trim() || null,
           tags: tagList,
+          // Fora do cartão, só a 1ª parcela segue o "pago" da linha; as demais ficam pendentes
+          firstPaid: card ? null : paid,
         });
       } else {
         await save.mutateAsync({
@@ -160,11 +164,10 @@ export function TransactionInlineRow({ month, onClose }: Props) {
               onChange={(e) => setDescription(e.target.value)}
               className={cn(cellInput, 'min-w-40 flex-1')}
             />
-            <input
-              aria-label="Tags"
+            <TagSuggestInput
               placeholder="tags, separadas, por vírgula"
               value={tags}
-              onChange={(e) => setTags(e.target.value)}
+              onChange={setTags}
               className={cn(cellInput, 'w-32 shrink-0 text-xs xl:w-44')}
             />
           </div>
@@ -196,7 +199,7 @@ export function TransactionInlineRow({ month, onClose }: Props) {
         </td>
         <td className="px-2 py-1.5">
           <div className="flex items-center gap-2">
-          {card && type === 'expense' && (
+          {type === 'expense' && (
             <label className="text-muted-foreground flex shrink-0 items-center gap-0.5 text-xs" title="Parcelas">
               <input
                 aria-label="Parcelas"
@@ -247,7 +250,7 @@ export function TransactionInlineRow({ month, onClose }: Props) {
                   ·
                 </span>
               )}
-              <Kbd>Enter</Kbd> salva e abre a próxima · <Kbd>Tab</Kbd> próximo campo · <Kbd>Esc</Kbd> cancela
+              <Kbd>Enter</Kbd> salva e abre a próxima · <Kbd>Tab</Kbd> próximo campo · <Kbd>Esc</Kbd> cancela · <Kbd>Shift</Kbd>+<Kbd>N</Kbd> abre o formulário completo (parcelas personalizadas)
               · a categoria define se é despesa ou receita
             </>
           )}

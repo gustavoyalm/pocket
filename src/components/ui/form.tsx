@@ -105,7 +105,7 @@ export function Segmented<T extends string>({
   label: string;
 }) {
   return (
-    <div className="bg-muted inline-flex rounded-md p-0.5" role="radiogroup" aria-label={label}>
+    <div className="inline-flex gap-0.5" role="radiogroup" aria-label={label}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -114,8 +114,8 @@ export function Segmented<T extends string>({
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            'text-muted-foreground hover:text-foreground h-8 rounded-[5px] px-4 text-sm font-medium transition-colors',
-            value === o.value && 'bg-background text-foreground shadow-xs',
+            'text-muted-foreground hover:text-foreground h-7 rounded-[5px] px-3 text-[13px] font-medium transition-colors',
+            value === o.value && 'bg-primary/10 text-primary',
             value === o.value && o.activeClass,
           )}
         >
@@ -127,4 +127,4 @@ export function Segmented<T extends string>({
 }
 
 export const textareaClass =
-  'border-input placeholder:text-muted-foreground dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 w-full resize-none rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs focus-visible:ring-[3px] focus-visible:outline-none';
+  'border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 w-full resize-none rounded-md border bg-transparent px-2.5 py-1.5 text-[13px] focus-visible:ring-[3px] focus-visible:outline-none';

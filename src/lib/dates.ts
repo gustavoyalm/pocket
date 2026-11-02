@@ -27,6 +27,21 @@ export function shiftMonth(month: string, delta: number) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
 }
 
+/** Soma meses a uma data "YYYY-MM-DD"; dia 31 vira o último dia do mês quando ele não existe. */
+export function shiftDate(iso: string, months: number) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const target = new Date(y, m - 1 + months, 1);
+  const last = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+  return `${target.getFullYear()}-${pad(target.getMonth() + 1)}-${pad(Math.min(d, last))}`;
+}
+
+/** Meses de "YYYY-MM" a "YYYY-MM" (b − a). */
+export function monthDiff(a: string, b: string) {
+  const [ya, ma] = a.split('-').map(Number);
+  const [yb, mb] = b.split('-').map(Number);
+  return (yb - ya) * 12 + (mb - ma);
+}
+
 /** Intervalo [início, fim) do mês, para filtrar `date >= início and date < fim`. */
 export function monthBounds(month: string): [string, string] {
   return [`${month}-01`, `${shiftMonth(month, 1)}-01`];
@@ -70,6 +85,15 @@ const weekdayFmt =new Intl.DateTimeFormat('pt-BR', { weekday: 'short' });
 export function formatShortDate(iso: string) {
   const [, m, d] = iso.split('-');
   return { date: `${d}/${m}`, weekday: weekdayFmt.format(fromISO(iso)).replace('.', '') };
+}
+
+const brDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' });
+const brTime = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
+
+/** Data ("2026-10-17") e hora ("20:25") de um instante no horário de Brasília. */
+export function brazilMoment(timestamp: string) {
+  const d = new Date(timestamp);
+  return { date: brDay.format(d), time: brTime.format(d) };
 }
 
 export function formatDay(iso: string) {

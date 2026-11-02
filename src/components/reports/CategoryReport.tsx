@@ -123,22 +123,22 @@ export function CategoryReport({ filters, type }: { filters: ReportFilters; type
         </Button>
       </div>
 
-      <Table>
+      <Table resizeId="report-categories">
         <THead>
           <tr>
-            <Th className="w-80 min-w-64">Categoria</Th>
-            <Th className="min-w-32">
+            <Th col="name" minWidth={120} className="w-80 min-w-64">Categoria</Th>
+            <Th flex className="min-w-32">
               <span className="sr-only">Proporção</span>
             </Th>
-            <Th className="w-36 min-w-36 text-right">Valor</Th>
-            <Th className="w-20 min-w-20 text-right">% total</Th>
-            <Th className="hidden w-36 min-w-36 text-right lg:table-cell">
+            <Th col="value" minWidth={72} className="w-36 min-w-36 text-right">Valor</Th>
+            <Th col="share" minWidth={56} className="w-20 min-w-20 text-right">% total</Th>
+            <Th col="previous" minWidth={72} className="hidden w-36 min-w-36 text-right lg:table-cell">
               {months > 1 ? 'Média/mês' : 'Período anterior'}
             </Th>
-            <Th className="w-24 min-w-24 text-right" title="Em relação ao período anterior, de mesmo tamanho">
+            <Th col="change" minWidth={56} className="w-24 min-w-24 text-right" title="Em relação ao período anterior, de mesmo tamanho">
               Variação
             </Th>
-            <Th className="hidden w-24 min-w-24 text-right md:table-cell">Transações</Th>
+            <Th col="count" minWidth={56} className="hidden w-24 min-w-24 text-right md:table-cell">Transações</Th>
           </tr>
         </THead>
         <tbody>
@@ -146,7 +146,7 @@ export function CategoryReport({ filters, type }: { filters: ReportFilters; type
             const groupOpen = openGroups.has(g.id);
             return [
               <Tr key={g.id} onClick={() => setOpenGroups((s) => toggle(s, g.id))} aria-expanded={groupOpen}>
-                <Td className="max-w-80 font-medium">
+                <Td className="max-w-0 font-medium">
                   <span className="flex items-center gap-2">
                     <ChevronRight
                       className={cn('text-muted-foreground size-3.5 shrink-0 transition-transform', groupOpen && 'rotate-90')}
@@ -167,7 +167,7 @@ export function CategoryReport({ filters, type }: { filters: ReportFilters; type
                         aria-expanded={subOpen}
                         className="bg-muted/20"
                       >
-                        <Td className="max-w-80 pl-8">
+                        <Td className="max-w-0 pl-8">
                           <span className="flex items-center gap-2">
                             <ChevronRight
                               className={cn(

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Check, Plus } from 'lucide-react';
 import { DEFAULT_TAG_COLOR, tagColors, useDeleteTag, useSaveTag, useTags, type Tag } from '@/lib/tags';
+import { TagChip } from '@/components/TagChip';
 import { cn } from '@/lib/utils';
 import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -16,6 +17,8 @@ const dateFmt = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-dig
 export function Tags() {
   const { data: tags, isLoading, error } = useTags();
   const [editing, setEditing] = useState<Editing>(null);
+  const used = tags?.filter((t) => t.uses > 0).length ?? 0;
+  const maxUses = Math.max(0, ...(tags?.map((t) => t.uses) ?? []));
 
   return (
     <div className="space-y-3">
@@ -28,9 +31,12 @@ export function Tags() {
           </Button>
         }
       >
-        <span className="text-muted-foreground text-xs">
-          Criadas automaticamente ao digitar nas transações · clique para mudar nome ou cor
-        </span>
+        {!!tags?.length && (
+          <span className="text-muted-foreground text-xs">
+            {tags.length} {tags.length === 1 ? 'tag' : 'tags'} · {used} em uso
+            {tags.length > used && ` · ${tags.length - used} sem uso`}
+          </span>
+        )}
       </PageHeader>
 
       {error && <p className="text-destructive text-sm">Erro ao carregar tags: {error.message}</p>}
@@ -45,16 +51,34 @@ export function Tags() {
         <Table>
           <THead>
             <tr>
-              <Th>Tag</Th>
+              <Th className="w-72 min-w-48">Tag</Th>
+              <Th className="hidden md:table-cell">
+                <span className="sr-only">Uso</span>
+              </Th>
               <Th className="w-32 min-w-32 text-right">Transações</Th>
               <Th className="hidden w-32 min-w-32 text-right sm:table-cell">Criada em</Th>
             </tr>
           </THead>
           <tbody>
             {tags.map((tag) => (
-              <Tr key={tag.id} onClick={() => setEditing({ tag })}>
-                <Td className="w-full max-w-0">
-                  <TagChip tag={tag} />
+              <Tr key={tag.id} onClick={() => setEditing({ tag })} className={cn(!tag.uses && 'text-muted-foreground')}>
+                <Td className="max-w-0">
+                  <span className="flex items-center gap-2">
+                    <span
+                      className="size-2.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: tag.color ?? DEFAULT_TAG_COLOR }}
+                    />
+                    <span className="truncate font-medium">{tag.name}</span>
+                  </span>
+                </Td>
+                <Td className="hidden w-full md:table-cell">
+                  {/* Proporção de uso em relação à tag mais usada */}
+                  <div className="flex items-center" aria-hidden>
+                    <div
+                      className="bg-primary h-2 rounded-r-[3px] opacity-60"
+                      style={{ width: maxUses ? `${(tag.uses / maxUses) * 100}%` : 0, minWidth: tag.uses ? 2 : 0 }}
+                    />
+                  </div>
                 </Td>
                 <Td className="money text-muted-foreground text-right text-xs">{tag.uses || '—'}</Td>
                 <Td className="money text-muted-foreground hidden text-right text-xs sm:table-cell">
@@ -74,18 +98,6 @@ export function Tags() {
         {editing && <TagForm tag={editing.tag} onDone={() => setEditing(null)} />}
       </Dialog>
     </div>
-  );
-}
-
-function TagChip({ tag }: { tag: Pick<Tag, 'name' | 'color'> }) {
-  const color = tag.color ?? DEFAULT_TAG_COLOR;
-  return (
-    <span
-      className="inline-block max-w-full truncate rounded px-2 py-0.5 text-xs font-medium"
-      style={{ backgroundColor: `${color}26`, color }}
-    >
-      {tag.name || 'tag'}
-    </span>
   );
 }
 

@@ -126,6 +126,7 @@ export type Database = {
           operation: string | null
           purchase_date: string | null
           purchase_ref: string | null
+          purchased_at: string | null
           raw: Json
           received_at: string
           source: string
@@ -153,6 +154,7 @@ export type Database = {
           operation?: string | null
           purchase_date?: string | null
           purchase_ref?: string | null
+          purchased_at?: string | null
           raw: Json
           received_at?: string
           source?: string
@@ -180,6 +182,7 @@ export type Database = {
           operation?: string | null
           purchase_date?: string | null
           purchase_ref?: string | null
+          purchased_at?: string | null
           raw?: Json
           received_at?: string
           source?: string
@@ -220,6 +223,114 @@ export type Database = {
           revoked_at?: string | null
           token_hash?: string
           token_hint?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      pluggy_credentials: {
+        Row: {
+          client_id: string
+          secret_hint: string
+          secret_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          client_id: string
+          secret_hint: string
+          secret_id: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          client_id?: string
+          secret_hint?: string
+          secret_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      pluggy_cards: {
+        Row: {
+          account_id: string | null
+          brand: string | null
+          closing_day: number | null
+          credit_limit: number | null
+          due_day: number | null
+          finals: string[]
+          id: string
+          name: string | null
+          pluggy_account_id: string
+          pluggy_item_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account_id?: string | null
+          brand?: string | null
+          closing_day?: number | null
+          credit_limit?: number | null
+          due_day?: number | null
+          finals?: string[]
+          id?: string
+          name?: string | null
+          pluggy_account_id: string
+          pluggy_item_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_id?: string | null
+          brand?: string | null
+          closing_day?: number | null
+          credit_limit?: number | null
+          due_day?: number | null
+          finals?: string[]
+          id?: string
+          name?: string | null
+          pluggy_account_id?: string
+          pluggy_item_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      pluggy_items: {
+        Row: {
+          bank_status: string | null
+          bank_updated_at: string | null
+          created_at: string
+          id: string
+          item_id: string
+          label: string | null
+          last_error: string | null
+          last_result: Json | null
+          last_sync_at: string | null
+          user_id: string
+        }
+        Insert: {
+          bank_status?: string | null
+          bank_updated_at?: string | null
+          created_at?: string
+          id?: string
+          item_id: string
+          label?: string | null
+          last_error?: string | null
+          last_result?: Json | null
+          last_sync_at?: string | null
+          user_id?: string
+        }
+        Update: {
+          bank_status?: string | null
+          bank_updated_at?: string | null
+          created_at?: string
+          id?: string
+          item_id?: string
+          label?: string | null
+          last_error?: string | null
+          last_result?: Json | null
+          last_sync_at?: string | null
           user_id?: string
         }
         Relationships: []
@@ -296,6 +407,7 @@ export type Database = {
           invoice_month: string | null
           notes: string | null
           paid: boolean
+          purchased_at: string | null
           type: Database["public"]["Enums"]["transaction_type"]
           updated_at: string
           user_id: string
@@ -314,6 +426,7 @@ export type Database = {
           invoice_month?: string | null
           notes?: string | null
           paid?: boolean
+          purchased_at?: string | null
           type: Database["public"]["Enums"]["transaction_type"]
           updated_at?: string
           user_id?: string
@@ -332,6 +445,7 @@ export type Database = {
           invoice_month?: string | null
           notes?: string | null
           paid?: boolean
+          purchased_at?: string | null
           type?: Database["public"]["Enums"]["transaction_type"]
           updated_at?: string
           user_id?: string
@@ -459,6 +573,7 @@ export type Database = {
           possible_duplicate: boolean | null
           purchase_date: string | null
           purchase_ref: string | null
+          purchased_at: string | null
           raw: Json | null
           received_at: string | null
           source: string | null
@@ -480,7 +595,23 @@ export type Database = {
     }
     Functions: {
       approve_import_items: { Args: { p_ids: string[] }; Returns: number }
+      delete_pluggy_credentials: { Args: never; Returns: undefined }
+      create_card_from_pluggy: { Args: { p_import_since: string; p_pluggy_card: string }; Returns: string }
       create_import_token: { Args: { p_label?: string }; Returns: string }
+      create_custom_installments: {
+        Args: {
+          p_account_id: string
+          p_amounts: number[]
+          p_category_id: string
+          p_dates: string[]
+          p_description?: string
+          p_invoices?: string[]
+          p_notes?: string
+          p_paid?: boolean[]
+          p_tags?: string[]
+        }
+        Returns: string
+      }
       create_installment_purchase: {
         Args: {
           p_account_id: string
@@ -489,6 +620,7 @@ export type Database = {
           p_date: string
           p_description?: string
           p_first_invoice?: string
+          p_first_paid?: boolean
           p_installments: number
           p_notes?: string
           p_tags?: string[]
@@ -530,6 +662,10 @@ export type Database = {
           p_tag_id?: string
         }
         Returns: { expense: number; income: number; month: string }[]
+      }
+      set_pluggy_credentials: {
+        Args: { p_client_id: string; p_client_secret: string }
+        Returns: undefined
       }
       set_transaction_tags: {
         Args: { p_names: string[]; p_transaction_ids: string[] }

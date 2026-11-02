@@ -12,9 +12,9 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Size, string> = {
-  default: 'h-9 px-4',
-  sm: 'h-8 px-3 text-xs',
-  icon: 'size-9',
+  default: 'h-8 px-3',
+  sm: 'h-7 px-2.5 text-xs',
+  icon: 'size-8',
 };
 
 export function Button({
@@ -26,9 +26,9 @@ export function Button({
   return (
     <button
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-colors',
+        'inline-flex items-center justify-center gap-1.5 rounded-md text-[13px] font-medium whitespace-nowrap transition-colors',
         'focus-visible:ring-ring/50 focus-visible:ring-[3px] focus-visible:outline-none',
-        'disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
+        'disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-3.5 [&_svg]:shrink-0',
         variants[variant],
         sizes[size],
         className,

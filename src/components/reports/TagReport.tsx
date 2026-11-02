@@ -54,18 +54,18 @@ export function TagReport({ filters, type }: { filters: ReportFilters; type: Tra
           percentuais podem somar mais de 100%
         </span>
       </p>
-      <Table>
+      <Table resizeId="report-tags">
         <THead>
           <tr>
-            <Th className="w-64 min-w-48">Tag</Th>
-            <Th className="min-w-40">
+            <Th col="name" minWidth={120} className="w-64 min-w-48">Tag</Th>
+            <Th flex className="min-w-40">
               <span className="sr-only">Proporção</span>
             </Th>
-            <Th className="w-36 min-w-36 text-right">Valor</Th>
-            <Th className="w-20 min-w-20 text-right">% total</Th>
-            <Th className="hidden w-36 min-w-36 text-right lg:table-cell">{months > 1 ? 'Média/mês' : 'Período anterior'}</Th>
-            <Th className="w-24 min-w-24 text-right">Variação</Th>
-            <Th className="hidden w-24 min-w-24 text-right md:table-cell">Transações</Th>
+            <Th col="value" minWidth={72} className="w-36 min-w-36 text-right">Valor</Th>
+            <Th col="share" minWidth={56} className="w-20 min-w-20 text-right">% total</Th>
+            <Th col="previous" minWidth={72} className="hidden w-36 min-w-36 text-right lg:table-cell">{months > 1 ? 'Média/mês' : 'Período anterior'}</Th>
+            <Th col="change" minWidth={56} className="w-24 min-w-24 text-right">Variação</Th>
+            <Th col="count" minWidth={56} className="hidden w-24 min-w-24 text-right md:table-cell">Transações</Th>
           </tr>
         </THead>
         <tbody>
@@ -89,7 +89,7 @@ export function TagReport({ filters, type }: { filters: ReportFilters; type: Tra
               }
               aria-expanded={expandable ? isOpen : undefined}
             >
-              <Td className="max-w-64">
+              <Td className="max-w-0">
                 <span className="flex items-center gap-2">
                 <ChevronRight
                   className={cn(
@@ -99,12 +99,10 @@ export function TagReport({ filters, type }: { filters: ReportFilters; type: Tra
                   )}
                 />
                 {r.color ? (
-                  <span
-                    className="inline-block max-w-full truncate rounded px-2 py-0.5 text-xs font-medium"
-                    style={{ backgroundColor: `${r.color}26`, color: r.color }}
-                  >
-                    {r.name}
-                  </span>
+                  <>
+                    <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: r.color }} />
+                    <span className="truncate">{r.name}</span>
+                  </>
                 ) : (
                   <span className="text-xs italic">{r.name}</span>
                 )}

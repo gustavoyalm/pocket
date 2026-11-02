@@ -17,7 +17,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { CategoryReport } from '@/components/reports/CategoryReport';
-import { ForecastReport } from '@/components/reports/ForecastReport';
+import { ForecastReport, parsePayablesFilter, PayablesFilters } from '@/components/reports/ForecastReport';
 import { MonthlyReport } from '@/components/reports/MonthlyReport';
 import { TagReport } from '@/components/reports/TagReport';
 
@@ -25,10 +25,9 @@ const tabs = {
   categoria: 'Por categoria',
   mensal: 'Evolução mensal',
   tags: 'Por tag',
-  previsao: 'Previsão',
+  'a-pagar': 'Contas a pagar',
 } as const;
 
-const horizons = [3, 6, 12] as const;
 type Tab = keyof typeof tabs;
 
 export default function Reports() {
@@ -37,15 +36,17 @@ export default function Reports() {
   const { data: tags } = useTags();
 
   // Estado dos filtros fica no endereço (dá pra voltar, recarregar e salvar o link)
-  const tab: Tab = (params.get('r') as Tab) in tabs ? (params.get('r') as Tab) : 'categoria';
+  // "previsao" era o nome antigo da aba Contas a pagar: links salvos continuam abrindo nela
+  const r = params.get('r') === 'previsao' ? 'a-pagar' : params.get('r');
+  const tab: Tab = (r as Tab) in tabs ? (r as Tab) : 'categoria';
   const preset: PresetKey = (params.get('p') as PresetKey) in presets ? (params.get('p') as PresetKey) : '6m';
   const type: TransactionType = params.get('tipo') === 'receitas' ? 'income' : 'expense';
   const accountId = params.get('conta') ?? '';
   const tagId = params.get('tag') ?? '';
   const paidOnly = params.get('pagos') === '1';
   const basis: MonthlyBasis = params.get('base') === 'caixa' ? 'cash' : 'purchase';
-  const months = horizons.find((h) => String(h) === params.get('meses')) ?? 6;
-  const isForecast = tab === 'previsao';
+  const isForecast = tab === 'a-pagar';
+  const payables = parsePayablesFilter(params);
 
   const fallback = presetPeriod('6m');
   const period: Period =
@@ -69,52 +70,34 @@ export default function Reports() {
 
   const filters: ReportFilters = { period, paidOnly, accountId, tagId: tab === 'tags' ? undefined : tagId };
   const periodLabel =
-    monthCount(period) === 1
-      ? formatMonth(period.from)
-      : `${formatMonth(period.from)} – ${formatMonth(period.to)}`;
+    monthCount(period) === 1 ? formatMonth(period.from) : `${formatMonth(period.from)} – ${formatMonth(period.to)}`;
 
   return (
     <div className="space-y-3">
-      <PageHeader title="Relatórios">
-        <div className="bg-muted inline-flex rounded-md p-0.5">
-          {(Object.keys(tabs) as Tab[]).map((t) => (
-            <button
-              key={t}
-              type="button"
-              aria-pressed={tab === t}
-              onClick={() => update({ r: t === 'categoria' ? null : t })}
-              className={cn(
-                'text-muted-foreground rounded-sm px-3 py-1 text-xs font-medium transition-colors',
-                tab === t && 'bg-background text-foreground shadow-xs',
-              )}
-            >
-              {tabs[t]}
-            </button>
-          ))}
-        </div>
-        {!isForecast && <span className="text-muted-foreground text-xs">{periodLabel}</span>}
-      </PageHeader>
-
-      {isForecast && (
-        <div className="flex items-center gap-2">
-          <div className="bg-muted inline-flex rounded-md p-0.5">
-            {horizons.map((h) => (
+      {/* Na impressão de Contas a pagar, o relatório traz o próprio cabeçalho */}
+      <div className={cn(isForecast && 'print:hidden')}>
+        <PageHeader title="Relatórios">
+          <div className="inline-flex gap-0.5">
+            {(Object.keys(tabs) as Tab[]).map((t) => (
               <button
-                key={h}
+                key={t}
                 type="button"
-                aria-pressed={months === h}
-                onClick={() => update({ meses: h === 6 ? null : String(h) })}
+                aria-pressed={tab === t}
+                onClick={() => update({ r: t === 'categoria' ? null : t })}
                 className={cn(
-                  'text-muted-foreground rounded-sm px-2.5 py-1 text-xs font-medium transition-colors',
-                  months === h && 'bg-background text-foreground shadow-xs',
+                  'text-muted-foreground rounded-sm px-3 py-1 text-xs font-medium transition-colors',
+                  tab === t && 'bg-primary/10 text-primary',
                 )}
               >
-                {h} meses
+                {tabs[t]}
               </button>
             ))}
           </div>
-        </div>
-      )}
+          {!isForecast && <span className="text-muted-foreground text-xs">{periodLabel}</span>}
+        </PageHeader>
+      </div>
+
+      {isForecast && <PayablesFilters filter={payables} onChange={update} />}
 
       {/* Uma linha de filtros para tudo que está abaixo */}
       <div className={cn('flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center', isForecast && 'hidden')}>
@@ -126,7 +109,11 @@ export default function Reports() {
             onChange={(e) => {
               const p = e.target.value as PresetKey;
               // Ao escolher "Personalizado", começa do período que estava na tela
-              update(p === 'custom' ? { p, de: period.from, ate: period.to } : { p: p === '6m' ? null : p, de: null, ate: null });
+              update(
+                p === 'custom'
+                  ? { p, de: period.from, ate: period.to }
+                  : { p: p === '6m' ? null : p, de: null, ate: null },
+              );
             }}
           >
             {(Object.keys(presets) as PresetKey[]).map((k) => (
@@ -158,7 +145,7 @@ export default function Reports() {
         )}
 
         {tab === 'mensal' && (
-          <div className="bg-muted inline-flex shrink-0 rounded-md p-0.5" title="Quando uma compra no cartão conta">
+          <div className="inline-flex shrink-0 gap-0.5" title="Quando uma compra no cartão conta">
             {(['purchase', 'cash'] as const).map((b) => (
               <button
                 key={b}
@@ -167,7 +154,7 @@ export default function Reports() {
                 onClick={() => update({ base: b === 'cash' ? 'caixa' : null })}
                 className={cn(
                   'text-muted-foreground rounded-sm px-2.5 py-1 text-xs font-medium transition-colors',
-                  basis === b && 'bg-background text-foreground shadow-xs',
+                  basis === b && 'bg-primary/10 text-primary',
                 )}
               >
                 {b === 'cash' ? 'Saída do caixa' : 'Data da compra'}
@@ -177,7 +164,7 @@ export default function Reports() {
         )}
 
         {tab !== 'mensal' && (
-          <div className="bg-muted inline-flex shrink-0 rounded-md p-0.5">
+          <div className="inline-flex shrink-0 gap-0.5">
             {(['expense', 'income'] as const).map((t) => (
               <button
                 key={t}
@@ -186,7 +173,7 @@ export default function Reports() {
                 onClick={() => update({ tipo: t === 'income' ? 'receitas' : null })}
                 className={cn(
                   'text-muted-foreground flex items-center gap-1.5 rounded-sm px-2.5 py-1 text-xs font-medium transition-colors',
-                  type === t && 'bg-background text-foreground shadow-xs',
+                  type === t && 'bg-primary/10 text-primary',
                 )}
               >
                 <span
@@ -200,7 +187,12 @@ export default function Reports() {
         )}
 
         <div className="sm:w-44">
-          <Select aria-label="Conta" className="h-8 text-xs" value={accountId} onChange={(e) => update({ conta: e.target.value })}>
+          <Select
+            aria-label="Conta"
+            className="h-8 text-xs"
+            value={accountId}
+            onChange={(e) => update({ conta: e.target.value })}
+          >
             <option value="">Todas as contas</option>
             {accounts?.map((a) => (
               <option key={a.id} value={a.id}>
@@ -212,7 +204,12 @@ export default function Reports() {
 
         {tab !== 'tags' && (tags?.length ?? 0) > 0 && (
           <div className="sm:w-40">
-            <Select aria-label="Tag" className="h-8 text-xs" value={tagId} onChange={(e) => update({ tag: e.target.value })}>
+            <Select
+              aria-label="Tag"
+              className="h-8 text-xs"
+              value={tagId}
+              onChange={(e) => update({ tag: e.target.value })}
+            >
               <option value="">Todas as tags</option>
               {tags?.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -237,7 +234,9 @@ export default function Reports() {
       {tab === 'categoria' && <CategoryReport filters={filters} type={type} />}
       {tab === 'mensal' && <MonthlyReport filters={filters} basis={basis} />}
       {tab === 'tags' && <TagReport filters={filters} type={type} />}
-      {isForecast && <ForecastReport months={months} />}
+      {isForecast && (
+        <ForecastReport filter={payables} onSelectMonth={(m) => update({ mes: m, inicio: null, fim: null })} />
+      )}
     </div>
   );
 }

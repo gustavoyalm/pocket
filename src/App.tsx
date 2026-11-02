@@ -11,6 +11,7 @@ import { Imports } from '@/pages/Imports';
 import { Invoices } from '@/pages/Invoices';
 import { Login } from '@/pages/Login';
 import { NotConfigured } from '@/pages/NotConfigured';
+import { Settings } from '@/pages/Settings';
 import { Tags } from '@/pages/Tags';
 import { Transactions } from '@/pages/Transactions';
 
@@ -45,6 +46,7 @@ export default function App() {
               <Route path="contas" element={<Accounts />} />
               <Route path="categorias" element={<Categories />} />
               <Route path="tags" element={<Tags />} />
+              <Route path="configuracoes" element={<Settings />} />
               <Route
                 path="relatorios"
                 element={

@@ -142,9 +142,10 @@ export type InstallmentPurchase = {
   tags?: string[];
   notes?: string | null;
   firstInvoice?: string | null; // "YYYY-MM"; vazio = calculada pelo banco
+  firstPaid?: boolean | null; // 1ª parcela paga? null = padrão da conta
 };
 
-/** Compra parcelada no cartão: o banco cria uma transação por parcela, cada uma na sua fatura. */
+/** Compra parcelada: uma transação por parcela, mês a mês (no cartão, cada uma na sua fatura). */
 export function useCreateInstallments() {
   const invalidate = useInvalidate();
   return useMutation({
@@ -159,6 +160,44 @@ export function useCreateInstallments() {
         p_tags: p.tags ?? [],
         p_notes: p.notes ?? undefined,
         p_first_invoice: p.firstInvoice ? `${p.firstInvoice}-01` : undefined,
+        p_first_paid: p.firstPaid ?? undefined,
+      });
+      if (error) throw error;
+    },
+    onSuccess: invalidate,
+  });
+}
+
+export type CustomInstallment = {
+  date: string; // "YYYY-MM-DD"
+  amount: number;
+  invoice?: string | null; // "YYYY-MM" (só cartão)
+  paid?: boolean | null; // null = padrão da conta
+};
+
+/** Parcelas personalizadas: cada uma com sua data, valor e fatura (ex.: agora, daqui 3 e daqui 7 meses). */
+export function useCreateCustomInstallments() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: async (p: {
+      accountId: string;
+      categoryId: string;
+      parts: CustomInstallment[];
+      description?: string | null;
+      tags?: string[];
+      notes?: string | null;
+    }) => {
+      const card = p.parts.some((x) => x.invoice);
+      const { error } = await supabase.rpc('create_custom_installments', {
+        p_account_id: p.accountId,
+        p_category_id: p.categoryId,
+        p_dates: p.parts.map((x) => x.date),
+        p_amounts: p.parts.map((x) => x.amount),
+        p_invoices: card ? p.parts.map((x) => `${x.invoice}-01`) : undefined,
+        p_paid: p.parts.every((x) => x.paid == null) ? undefined : p.parts.map((x) => !!x.paid),
+        p_description: p.description ?? undefined,
+        p_tags: p.tags ?? [],
+        p_notes: p.notes ?? undefined,
       });
       if (error) throw error;
     },

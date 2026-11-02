@@ -13,7 +13,7 @@ type Editing =
 type Ctx = {
   openTransaction: (transaction?: Transaction) => void;
   openTransfer: (transfer?: Transfer, defaults?: TransferDefaults) => void;
-  /** Uma tela pode assumir o atalho "N" (ex.: digitação rápida na tabela); null devolve ao diálogo */
+  /** Uma tela pode assumir o atalho "N" (ex.: digitação rápida na tabela); null devolve ao diálogo. Shift+N sempre abre o diálogo. */
   setNewTransactionHandler: (handler: (() => void) | null) => void;
 };
 
@@ -53,7 +53,7 @@ export function TransactionDialogProvider({ children }: { children: ReactNode })
       if (e.key.toLowerCase() !== 'n' || e.ctrlKey || e.metaKey || e.altKey) return;
       if (isTyping(e.target) || document.querySelector('dialog[open]')) return;
       e.preventDefault();
-      if (handlerRef.current) handlerRef.current();
+      if (handlerRef.current && !e.shiftKey) handlerRef.current();
       else setEditing({ kind: 'transaction' });
     }
     window.addEventListener('keydown', onKey);
