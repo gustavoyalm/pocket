@@ -1,217 +1,240 @@
-import { Link } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Plus } from 'lucide-react';
-import { PageHeader } from '@/components/PageHeader';
-import { PayableWidget } from '@/components/PayableWidget';
-import { TopCategoriesWidget } from '@/components/TopCategoriesWidget';
-import { UpcomingWidget } from '@/components/UpcomingWidget';
+import { DailySpendingCard } from '@/components/DailySpendingCard';
+import { MonthHealthCard } from '@/components/MonthHealthCard';
+import { PayablesDetail } from '@/components/PayablesDetail';
+import { PayableSplitCard } from '@/components/PayableSplitCard';
 import { useTransactionDialog } from '@/components/TransactionDialog';
-import { TransactionTable } from '@/components/TransactionTable';
+import { MBar, MNote, MonthStepper, MSkeleton, fmt, monthAbbr } from '@/components/mobile/m';
 import { Button } from '@/components/ui/button';
-import { Table, Td, Th, THead, Tr } from '@/components/ui/table';
 import { useAccounts } from '@/lib/accounts';
-import { isCard } from '@/lib/cards';
-import { currentMonth, formatMonth } from '@/lib/dates';
-import { useForecast } from '@/lib/forecast';
-import { summarize, useTransactions } from '@/lib/transactions';
+import { currentMonth, isValidMonth, shiftMonth } from '@/lib/dates';
+import { useMonthCash, type MonthCash } from '@/lib/monthCash';
+import { useIsMobile } from '@/lib/useMediaQuery';
 import { cn, formatMoney } from '@/lib/utils';
+import {
+  AccountsSection,
+  CategoriesSection,
+  DashboardMobile,
+  LimitSection,
+  NextMonthsSection,
+  UpcomingSection,
+} from './mobile/DashboardMobile';
 
 export function Dashboard() {
-  const month = currentMonth();
+  // Mês da tela no endereço (?mes=YYYY-MM); sem ele, o mês atual
+  const [params, setParams] = useSearchParams();
+  const today = currentMonth();
+  const month = isValidMonth(params.get('mes')) ? params.get('mes')! : today;
+  const setMonth = (m: string) => setParams(m === today ? {} : { mes: m }, { replace: true });
+
+  if (useIsMobile()) return <DashboardMobile month={month} setMonth={setMonth} />;
+  return <DashboardDesktop month={month} setMonth={setMonth} />;
+}
+
+/*
+ * Visão geral no PC, no visual do redesenho mobile (design/novo): sem cartões, blocos de largura total
+ * separados por linhas finas, títulos de 15px e números sem "R$" (fica só no destaque principal).
+ * As seções que também existem no celular são as mesmas (DashboardMobile), aqui lado a lado.
+ */
+
+/** Célula da grade: padding próprio; seções do celular dentro dela perdem a borda e o padding delas. */
+function Cell({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={cn('min-w-0 px-7 py-6 [&>section]:border-0 [&>section]:p-0', className)}>{children}</div>
+  );
+}
+
+/** Linha da grade: colunas separadas por traço vertical; empilhadas, por traço horizontal. */
+function Row({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn('grid divide-y border-t xl:divide-x xl:divide-y-0', className)}>{children}</div>;
+}
+
+function DashboardDesktop({ month, setMonth }: { month: string; setMonth: (m: string) => void }) {
+  const today = currentMonth();
   const { data: accounts } = useAccounts();
-  const { data: transactions } = useTransactions(month);
   const { openTransaction } = useTransactionDialog();
-  // Mesmo horizonte dos cards de contas a pagar: as consultas são compartilhadas
-  const { data: forecast } = useForecast(6);
-
   const active = accounts?.filter((a) => !a.archived) ?? [];
-  const banks = active.filter((a) => !isCard(a));
-  const cards = active.filter(isCard);
-  const bankIds = new Set(banks.map((a) => a.id));
-  const { income, expense, net, pendingIncome, pendingExpense } = summarize(transactions);
-  const recent = transactions?.slice(0, 12) ?? [];
-
-  // Saldo só do que é dinheiro em conta; o cartão é dívida e fica no card dele
-  const balance = banks.reduce((sum, a) => sum + a.balance, 0);
-  // Fim do mês: saldo − contas a pagar do mês (com a fatura que vence nele e atrasadas) + receitas pendentes do mês
-  const incoming = (transactions ?? [])
-    .filter((t) => t.type === 'income' && !t.paid && bankIds.has(t.account_id))
-    .reduce((sum, t) => sum + t.amount, 0);
-  const monthEnd = forecast ? balance - (forecast.months[0]?.payable ?? 0) + incoming : null;
-
-  // Próxima fatura: a de vencimento mais próximo ainda em aberto (somando cartões que vencem no mesmo mês)
-  const invoices = forecast?.events.filter((e) => e.key.startsWith('inv-')) ?? [];
-  const nextDue = invoices[0]?.date;
-  const nextInvoice = invoices
-    .filter((e) => nextDue && e.date.slice(0, 7) === nextDue.slice(0, 7))
-    .reduce((sum, e) => sum - e.amount, 0);
-  const debt = -cards.reduce((sum, a) => sum + a.balance, 0);
-
-  const tone = (v: number) => (v < 0 ? 'text-destructive' : v > 0 ? 'text-success' : '');
-  // `note`: linha pequena embaixo do valor (previsto / pendentes)
-  const stats = [
-    {
-      label: 'Saldo em conta',
-      value: balance,
-      className: balance < 0 ? 'text-destructive' : '',
-      note:
-        monthEnd !== null && Math.abs(monthEnd - balance) > 0.004 ? (
-          <span className={cn(monthEnd < 0 && 'text-destructive')}>fim do mês {formatMoney(monthEnd)}</span>
-        ) : null,
-      title: 'Soma das contas de banco (sem cartões). Fim do mês: saldo − contas a pagar do mês (inclui a fatura que vence no mês e atrasadas) + receitas pendentes do mês.',
-    },
-    ...(cards.length > 0
-      ? [
-          {
-            label: nextDue ? `Fatura · vence ${nextDue.slice(8, 10)}/${nextDue.slice(5, 7)}` : 'Fatura do cartão',
-            value: nextInvoice,
-            className: '',
-            note: debt > 0.004 ? `dívida total ${formatMoney(debt)}` : null,
-            title: 'Próxima fatura em aberto. Dívida total: tudo já lançado nos cartões, incluindo parcelas futuras.',
-          },
-        ]
-      : []),
-    {
-      label: 'Receitas do mês',
-      value: income,
-      className: 'text-success',
-      note: pendingIncome > 0 ? `${formatMoney(pendingIncome)} a receber` : null,
-    },
-    {
-      label: 'Despesas do mês',
-      value: expense,
-      className: 'text-destructive',
-      note: pendingExpense > 0 ? `${formatMoney(pendingExpense)} a pagar` : null,
-    },
-    { label: 'Resultado do mês', value: net, className: tone(net), note: null },
-  ] as { label: string; value: number; className: string; note: React.ReactNode; title?: string }[];
 
   return (
-    <div className="space-y-4">
-      <PageHeader
-        title="Visão geral"
-        actions={
-          active.length > 0 && (
-            <Button size="sm" onClick={() => openTransaction()}>
-              <Plus />
-              Nova transação
-            </Button>
-          )
-        }
-      >
-        <span className="text-muted-foreground text-sm">{formatMonth(month)}</span>
-      </PageHeader>
-
-      {/* gap-px sobre fundo de borda: divisórias entre as células com qualquer quantidade de colunas */}
-      <div
-        className={cn(
-          'bg-border grid grid-cols-2 gap-px overflow-hidden rounded-lg border',
-          stats.length === 5 ? 'lg:grid-cols-5' : 'lg:grid-cols-4',
+    // Sai do padding do <main> para as linhas irem de ponta a ponta, como no celular
+    <div className="-mx-8 -mt-7 -mb-7">
+      <header className="flex items-center gap-3 px-7 pt-6 pb-4">
+        <h1 className="text-[26px] leading-8 font-semibold tracking-[-0.015em]">Visão geral</h1>
+        <MonthStepper month={month} onChange={(d) => setMonth(shiftMonth(month, d))} />
+        {month !== today && (
+          <button type="button" onClick={() => setMonth(today)} className="text-primary text-[13px]">
+            voltar para hoje
+          </button>
         )}
-      >
-        {stats.map(({ label, value, className, note, title }, i) => (
-          <div
-            key={label}
-            title={title}
-            className={cn('bg-card px-4 py-3', stats.length % 2 === 1 && i === stats.length - 1 && 'col-span-2 lg:col-span-1')}
-          >
-            <p className="text-muted-foreground text-xs">{label}</p>
-            <p className={cn('money mt-0.5 text-lg font-semibold', className)}>{formatMoney(value)}</p>
-            <p className="money text-muted-foreground h-4 text-[11px]">{note}</p>
-          </div>
+        {active.length > 0 && (
+          <Button size="sm" className="ml-auto" onClick={() => openTransaction()}>
+            <Plus />
+            Nova transação
+          </Button>
+        )}
+      </header>
+
+      {accounts && active.length === 0 ? (
+        <Row>
+          <Cell>
+            <MNote className="text-sm">
+              Comece cadastrando suas contas.{' '}
+              <Link to="/contas" className="text-primary">
+                Ir para Contas
+              </Link>
+            </MNote>
+          </Cell>
+        </Row>
+      ) : (
+        <>
+          <BalanceRow month={month} />
+
+          <Row className="xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_340px]">
+            <Cell className="space-y-6">
+              <PayablesDetail month={month} />
+              <PayableSplitCard month={month} />
+            </Cell>
+            <Cell>
+              <CategoriesSection month={month} top={8} />
+            </Cell>
+            <Cell>
+              <MonthHealthCard month={month} />
+            </Cell>
+          </Row>
+
+          <Row>
+            <Cell className="py-0 pr-0">
+              <DailySpendingCard month={month} />
+            </Cell>
+          </Row>
+
+          <Row className="xl:grid-cols-3">
+            <Cell>
+              <UpcomingSection />
+            </Cell>
+            <Cell>
+              <NextMonthsSection />
+            </Cell>
+            <Cell>
+              <AccountsSection />
+            </Cell>
+          </Row>
+        </>
+      )}
+    </div>
+  );
+}
+
+const pct = (v: number) => `${Math.round(v * 100)}%`;
+const ddmm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+
+/**
+ * Faixa de cima: saldo do mês em destaque, receitas e contas a pagar com barra de progresso e o limite.
+ * Visão de caixa: no cartão conta a fatura que vence no mês, não a data da compra.
+ */
+function BalanceRow({ month }: { month: string }) {
+  const { data: cash } = useMonthCash(month);
+  const prevMonth = shiftMonth(month, -1);
+  const { data: prev } = useMonthCash(prevMonth);
+  const closed = month < currentMonth();
+
+  if (!cash)
+    return (
+      <Row className="xl:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <Cell key={i}>
+            <MSkeleton className="h-[104px]" />
+          </Cell>
         ))}
-      </div>
+      </Row>
+    );
 
-      {active.length > 0 && (
-        <div className="grid gap-4 md:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)_360px]">
-          <PayableWidget />
-          <TopCategoriesWidget />
-          <div className="min-w-0 md:col-span-2 xl:col-span-1">
-            <UpcomingWidget />
-          </div>
-        </div>
-      )}
+  const balance = cash.income - cash.payable;
+  const prevBalance = prev ? prev.income - prev.payable : null;
+  const receivedPct = cash.income > 0 ? cash.incomeReceived / cash.income : 0;
+  const paidPct = cash.payable > 0 ? cash.paid / cash.payable : 0;
 
-      <div className="grid gap-4 xl:grid-cols-[1fr_340px]">
-        <section className="min-w-0 space-y-2">
-          <SectionTitle title="Últimas transações" link={recent.length > 0 ? '/transacoes' : undefined} />
-          {recent.length > 0 ? (
-            <TransactionTable transactions={recent} onSelect={openTransaction} compact />
-          ) : (
-            <Empty>
-              {accounts && active.length === 0 ? (
-                <>
-                  Comece cadastrando suas contas.{' '}
-                  <Link to="/contas" className="text-foreground font-medium underline-offset-4 hover:underline">
-                    Ir para Contas
-                  </Link>
-                </>
-              ) : (
-                'Nenhuma transação este mês.'
-              )}
-            </Empty>
-          )}
-        </section>
-
-        <div className="min-w-0 space-y-4">
-          <section className="min-w-0 space-y-2">
-            <SectionTitle title="Contas" link="/contas" />
-            {active.length > 0 ? (
-              <Table>
-                <THead>
-                  <tr>
-                    <Th>Conta</Th>
-                    <Th className="text-right">Saldo</Th>
-                  </tr>
-                </THead>
-                <tbody>
-                  {active.map((a) => (
-                    <Tr key={a.id}>
-                      <Td className="w-full max-w-0">
-                        <span className="flex items-center gap-2">
-                          <span
-                            className="size-2 shrink-0 rounded-full"
-                            style={{ backgroundColor: a.color ?? '#71717a' }}
-                          />
-                          <span className="truncate">{a.name}</span>
-                        </span>
-                      </Td>
-                      <Td className={cn('money text-right', a.balance < 0 && 'text-destructive')}>
-                        {formatMoney(a.balance)}
-                      </Td>
-                    </Tr>
-                  ))}
-                </tbody>
-              </Table>
-            ) : (
-              <Empty>Nenhuma conta cadastrada.</Empty>
-            )}
-          </section>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function SectionTitle({ title, link }: { title: string; link?: string }) {
   return (
-    <div className="flex h-6 items-center justify-between">
-      <h2 className="text-sm font-medium">{title}</h2>
-      {link && (
-        <Link
-          to={link}
-          className="text-muted-foreground hover:text-foreground text-xs underline-offset-4 hover:underline"
+    <Row className="xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)]">
+      <Cell>
+        <p
+          className="text-muted-foreground text-xs"
+          title="Receitas do mês − contas a pagar do mês. No cartão conta a fatura que vence no mês (não a data da compra). Inclui o que ainda está pendente."
         >
-          Ver todas
-        </Link>
-      )}
+          {closed ? 'Saldo do mês' : 'Saldo previsto do mês'}
+        </p>
+        <p
+          className={cn(
+            'money mt-1 text-[34px] leading-10 font-semibold tracking-[-0.02em]',
+            balance > 0 ? 'text-success' : balance < 0 && 'text-destructive',
+          )}
+        >
+          {formatMoney(balance)}
+        </p>
+        <MNote className="mt-1">
+          {cash.income > 0 && `${pct(balance / cash.income)} das receitas`}
+          {cash.income > 0 && prevBalance !== null && ' · '}
+          {prevBalance !== null && `${monthAbbr(prevMonth)} fechou em ${formatMoney(prevBalance)}`}
+        </MNote>
+      </Cell>
+      <Cell>
+        <IncomeStat cash={cash} pct={receivedPct} />
+      </Cell>
+      <Cell>
+        <PayableStat cash={cash} pct={paidPct} month={month} />
+      </Cell>
+      <Cell>
+        <LimitSection month={month} />
+      </Cell>
+    </Row>
+  );
+}
+
+function IncomeStat({ cash, pct: p }: { cash: MonthCash; pct: number }) {
+  const breakdown = cash.incomes
+    .map((t) => `${ddmm(t.date)} ${t.description || 'Receita'}: ${formatMoney(t.amount)} · ${t.paid ? 'recebida' : 'a receber'}`)
+    .join('\n');
+  return (
+    <div title={breakdown ? `Receitas do mês:\n${breakdown}` : 'Nenhuma receita lançada no mês.'}>
+      <div className="text-muted-foreground flex items-baseline justify-between text-xs">
+        <span>Receitas</span>
+        <span>{pct(p)}</span>
+      </div>
+      <p className="money mt-1 text-[22px] leading-7 font-semibold">{fmt(cash.income)}</p>
+      <MBar value={p} color="var(--success)" className="mt-3" />
+      <MNote className="mt-2">
+        recebido {fmt(cash.incomeReceived)} · falta {fmt(cash.income - cash.incomeReceived)}
+      </MNote>
     </div>
   );
 }
 
-function Empty({ children }: { children: React.ReactNode }) {
+function PayableStat({ cash, pct: p, month }: { cash: MonthCash; pct: number; month: string }) {
+  const breakdown = cash.items
+    .map(
+      (i) =>
+        `${i.label}${i.due ? ` (vence ${ddmm(i.due)})` : ''}: ${formatMoney(i.total)}` +
+        (i.paid >= i.total - 0.004 ? ' · paga' : i.paid > 0 ? ` · falta ${formatMoney(i.total - i.paid)}` : ' · em aberto'),
+    )
+    .join('\n');
   return (
-    <div className="text-muted-foreground rounded-lg border border-dashed px-4 py-10 text-center text-sm">
-      {children}
-    </div>
+    <Link
+      to={month === currentMonth() ? '/contas-a-pagar' : `/contas-a-pagar?mes=${month}`}
+      title={breakdown ? `De onde vem:\n${breakdown}` : undefined}
+      className="group block"
+    >
+      <div className="text-muted-foreground flex items-baseline justify-between text-xs">
+        <span>Contas a pagar</span>
+        <span>{pct(p)}</span>
+      </div>
+      <p className="money mt-1 text-[22px] leading-7 font-semibold">{fmt(cash.payable)}</p>
+      <MBar value={p} className="mt-3" />
+      <MNote className="mt-2">
+        pago {fmt(cash.paid)} · em aberto {fmt(cash.open)}{' '}
+        <span className="text-primary group-hover:underline">· ver ›</span>
+      </MNote>
+    </Link>
   );
 }

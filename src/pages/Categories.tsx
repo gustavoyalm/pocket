@@ -15,6 +15,9 @@ import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { Table, Td, Th, THead, Tr } from '@/components/ui/table';
+import { CategoryMark } from '@/components/CategoryMark';
+import { useIsMobile } from '@/lib/useMediaQuery';
+import { CategoriesMobile } from './mobile/CategoriesMobile';
 
 const titles: Record<TransactionType, string> = { expense: 'Despesas', income: 'Receitas' };
 
@@ -23,6 +26,7 @@ export function Categories() {
   const [target, setTarget] = useState<CategoryFormTarget | null>(null);
   const [showArchived, setShowArchived] = useState(false);
   const archivedCount = categories?.filter((c) => c.archived).length ?? 0;
+  const isMobile = useIsMobile();
 
   const dialogTitle = !target
     ? ''
@@ -33,6 +37,19 @@ export function Categories() {
       : target.parentId
         ? 'Nova subcategoria'
         : `Nova categoria de ${titles[target.type].toLowerCase()}`;
+
+  if (isMobile)
+    return (
+      <>
+        <CategoriesMobile
+          onNew={(type, parentId) => setTarget({ mode: 'new', type, parentId })}
+          onEdit={(category) => setTarget({ mode: 'edit', category })}
+        />
+      <Dialog open={target !== null} onClose={() => setTarget(null)} title={dialogTitle}>
+        {target && <CategoryForm target={target} onDone={() => setTarget(null)} />}
+      </Dialog>
+      </>
+    );
 
   return (
     <div className="space-y-3">
@@ -122,7 +139,7 @@ function CategoryTable({ type, groups, showArchived, onNew, onEdit }: TableProps
               >
                 <Td className="w-full max-w-0 font-medium">
                   <span className="flex items-center gap-2">
-                    <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: color }} />
+                    <CategoryMark icon={group.icon} color={color} size="md" />
                     <span className="truncate">{group.name}</span>
                     {group.archived && <span className="text-muted-foreground text-xs font-normal">arquivada</span>}
                   </span>
@@ -147,10 +164,9 @@ function CategoryTable({ type, groups, showArchived, onNew, onEdit }: TableProps
                 <Tr key={sub.id} onClick={() => onEdit(sub)} className={cn(sub.archived && 'opacity-50')}>
                   <Td className="w-full max-w-0 pl-8">
                     <span className="flex items-center gap-2">
-                      <span
-                        className="size-1.5 shrink-0 rounded-full opacity-70"
-                        style={{ backgroundColor: color }}
-                      />
+                      <span title={sub.icon ? undefined : 'Ícone da categoria'}>
+                        <CategoryMark icon={sub.icon ?? group.icon} color={color} className={cn(!sub.icon && 'opacity-50')} />
+                      </span>
                       <span className="truncate">{sub.name}</span>
                       {sub.archived && <span className="text-muted-foreground text-xs">arquivada</span>}
                     </span>

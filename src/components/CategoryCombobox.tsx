@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { groupCategories, useCategories, type Category } from '@/lib/categories';
 import type { TransactionType } from '@/lib/transactions';
 import { cn } from '@/lib/utils';
+import { CategoryMark } from './CategoryMark';
 
 type Option = { sub: Category; parent: Category; label: string; search: string };
 
@@ -130,7 +131,7 @@ export const CategoryCombobox = forwardRef<CategoryComboboxHandle, Props>(functi
                   i === highlight && 'bg-accent',
                 )}
               >
-                <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: o.parent.color ?? '#71717a' }} />
+                <CategoryMark icon={o.sub.icon ?? o.parent.icon} color={o.parent.color ?? '#71717a'} />
                 <span className="text-muted-foreground">{o.parent.name} ›</span>
                 <span>{o.sub.name}</span>
                 {o.sub.type === 'income' && <span className="text-success ml-auto pl-3 text-xs">receita</span>}

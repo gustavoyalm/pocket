@@ -230,7 +230,7 @@ export function TransactionInlineRow({ month, onClose }: Props) {
         </td>
       </tr>
       <tr className="border-b">
-        <td colSpan={6} className="text-muted-foreground px-3 py-1 text-[11px]">
+        <td colSpan={7} className="text-muted-foreground px-3 py-1 text-[11px]">
           {error ? (
             <span className="text-destructive">{error}</span>
           ) : save.isPending || createInstallments.isPending ? (

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ChevronRight, ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
-import { DEFAULT_COLOR, useCategories } from '@/lib/categories';
+import { DEFAULT_COLOR, useCategories, useCategoryLookup } from '@/lib/categories';
+import { CategoryMark } from '@/components/CategoryMark';
 import { change, monthCount, previousPeriod, useCategoryReport, type ReportFilters } from '@/lib/reports';
 import type { TransactionType } from '@/lib/transactions';
 import { cn, formatMoney } from '@/lib/utils';
@@ -18,6 +19,7 @@ type Group = Sub & { color: string; children: Sub[] };
  */
 export function CategoryReport({ filters, type }: { filters: ReportFilters; type: TransactionType }) {
   const { data: categories } = useCategories();
+  const lookup = useCategoryLookup();
   const current = useCategoryReport({ ...filters, type });
   const previous = useCategoryReport({ ...filters, type, period: previousPeriod(filters.period) });
   const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
@@ -151,7 +153,7 @@ export function CategoryReport({ filters, type }: { filters: ReportFilters; type
                     <ChevronRight
                       className={cn('text-muted-foreground size-3.5 shrink-0 transition-transform', groupOpen && 'rotate-90')}
                     />
-                    <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: g.color }} />
+                    <CategoryMark icon={lookup.get(g.id)?.icon} color={g.color} />
                     <span className="truncate">{g.name}</span>
                   </span>
                 </Td>
@@ -175,7 +177,7 @@ export function CategoryReport({ filters, type }: { filters: ReportFilters; type
                                 subOpen && 'rotate-90',
                               )}
                             />
-                            <span className="size-1.5 shrink-0 rounded-full opacity-70" style={{ backgroundColor: g.color }} />
+                            <CategoryMark icon={lookup.iconOf(lookup.get(c.id))} color={g.color} className="opacity-80" />
                             <span className="truncate">{c.name}</span>
                           </span>
                         </Td>

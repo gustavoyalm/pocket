@@ -56,7 +56,7 @@ export function groupCategories(categories: Category[] | undefined, type?: Trans
   return groups;
 }
 
-/** Acesso rápido por id + nome completo ("Alimentação › Delivery") e cor herdada do pai. */
+/** Acesso rápido por id + nome completo ("Alimentação › Delivery"), cor e ícone herdados do pai. */
 export function useCategoryLookup() {
   const { data: categories } = useCategories();
   return useMemo(() => {
@@ -66,6 +66,9 @@ export function useCategoryLookup() {
       parentOf: (c: Category | undefined) => (c?.parent_id ? byId.get(c.parent_id) : undefined),
       colorOf: (c: Category | undefined) =>
         c?.color ?? (c?.parent_id ? byId.get(c.parent_id)?.color : null) ?? DEFAULT_COLOR,
+      /** Ícone da categoria; subcategoria sem ícone próprio usa o da categoria-pai */
+      iconOf: (c: Category | undefined) =>
+        c?.icon ?? (c?.parent_id ? byId.get(c.parent_id)?.icon : null) ?? null,
     };
   }, [categories]);
 }

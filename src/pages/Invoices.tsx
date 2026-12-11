@@ -21,6 +21,8 @@ import { PageHeader } from '@/components/PageHeader';
 import { useTransactionDialog } from '@/components/TransactionDialog';
 import { TransactionTable } from '@/components/TransactionTable';
 import { Button } from '@/components/ui/button';
+import { useIsMobile } from '@/lib/useMediaQuery';
+import { InvoicesMobile } from './mobile/InvoicesMobile';
 
 const statusDot: Record<InvoiceStatus, string> = {
   open: 'bg-sky-500',
@@ -45,6 +47,7 @@ export function Invoices() {
   const card = cards.find((c) => c.id === params.get('cartao')) ?? cards[0];
   const { data: invoices } = useInvoices(card?.id);
   const { openTransaction, openTransfer } = useTransactionDialog();
+  const isMobile = useIsMobile();
 
   const today = todayISO();
   const openMonth = card ? invoiceFor(today, card) : '';
@@ -79,6 +82,20 @@ export function Invoices() {
   }
 
   if (isLoading) return <div className="bg-muted/50 h-64 animate-pulse rounded-lg border" />;
+
+  if (isMobile)
+    return (
+      <InvoicesMobile
+        cards={cards}
+        card={card}
+        list={list}
+        selected={selected}
+        openMonth={openMonth}
+        today={today}
+        transactions={transactions}
+        select={select}
+      />
+    );
 
   if (!card) {
     return (

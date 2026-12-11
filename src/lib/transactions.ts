@@ -74,6 +74,13 @@ export function useInstallments(group: string | null | undefined) {
   });
 }
 
+/**
+ * Compra feita no próprio período: à vista ou 1ª parcela. Da 2ª parcela em diante é compra antiga
+ * (dinheiro que sai agora, mas não é um gasto decidido agora).
+ */
+export const isNewPurchase = (t: Pick<Transaction, 'installment_number'>) =>
+  !t.installment_number || t.installment_number === 1;
+
 /** Totais do período (pagos + pendentes) e quanto ainda está pendente de cada lado. */
 export function summarize(transactions: Transaction[] | undefined) {
   let income = 0;

@@ -9,6 +9,8 @@ import { Dialog } from '@/components/ui/dialog';
 import { Field, FormFooter } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Table, Td, Th, THead, Tr } from '@/components/ui/table';
+import { useIsMobile } from '@/lib/useMediaQuery';
+import { TagsMobile } from './mobile/TagsMobile';
 
 type Editing = { tag?: Tag } | null;
 
@@ -19,6 +21,21 @@ export function Tags() {
   const [editing, setEditing] = useState<Editing>(null);
   const used = tags?.filter((t) => t.uses > 0).length ?? 0;
   const maxUses = Math.max(0, ...(tags?.map((t) => t.uses) ?? []));
+  const isMobile = useIsMobile();
+
+  if (isMobile)
+    return (
+      <>
+        <TagsMobile tags={tags} isLoading={isLoading} onNew={() => setEditing({})} onEdit={(tag) => setEditing({ tag })} />
+      <Dialog
+        open={editing !== null}
+        onClose={() => setEditing(null)}
+        title={editing?.tag ? 'Editar tag' : 'Nova tag'}
+      >
+        {editing && <TagForm tag={editing.tag} onDone={() => setEditing(null)} />}
+      </Dialog>
+      </>
+    );
 
   return (
     <div className="space-y-3">

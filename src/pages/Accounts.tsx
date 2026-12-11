@@ -7,6 +7,8 @@ import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { Table, Td, Th, THead, Tr } from '@/components/ui/table';
+import { useIsMobile } from '@/lib/useMediaQuery';
+import { AccountsMobile } from './mobile/AccountsMobile';
 
 type Editing = { account?: Account } | null;
 
@@ -20,6 +22,26 @@ export function Accounts() {
   const visible = showArchived ? [...active, ...archived] : active;
   const total = active.reduce((sum, a) => sum + a.balance, 0);
   const projectedTotal = active.reduce((sum, a) => sum + a.projectedBalance, 0);
+  const isMobile = useIsMobile();
+
+  if (isMobile)
+    return (
+      <>
+        <AccountsMobile
+          accounts={accounts}
+          isLoading={isLoading}
+          onEdit={(account) => setEditing({ account })}
+          onNew={() => setEditing({})}
+        />
+      <Dialog
+        open={editing !== null}
+        onClose={() => setEditing(null)}
+        title={editing?.account ? 'Editar conta' : 'Nova conta'}
+      >
+        {editing && <AccountForm account={editing.account} onDone={() => setEditing(null)} />}
+      </Dialog>
+      </>
+    );
 
   return (
     <div className="space-y-3">

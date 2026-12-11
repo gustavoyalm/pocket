@@ -4,6 +4,8 @@ import type { Transfer } from '@/lib/transfers';
 import { TransactionForm } from './TransactionForm';
 import { TransferForm, type TransferDefaults } from './TransferForm';
 import { Dialog } from './ui/dialog';
+import { TransactionSheet } from './mobile/TransactionSheet';
+import { useIsMobile } from '@/lib/useMediaQuery';
 
 type Editing =
   | { kind: 'transaction'; transaction?: Transaction }
@@ -61,6 +63,7 @@ export function TransactionDialogProvider({ children }: { children: ReactNode })
   }, []);
 
   const close = () => setEditing(null);
+  const isMobile = useIsMobile();
   const title =
     editing?.kind === 'transfer'
       ? editing.transfer
@@ -75,8 +78,19 @@ export function TransactionDialogProvider({ children }: { children: ReactNode })
   return (
     <TransactionDialogContext.Provider value={{ openTransaction, openTransfer, setNewTransactionHandler }}>
       {children}
+      {/* Celular: formulário em tela cheia (redesenho de nov/2026) */}
+      {isMobile && editing && (
+        <TransactionSheet
+          key={editing.kind === 'transaction' ? (editing.transaction?.id ?? 'new') : (editing.transfer?.id ?? 'new-transfer')}
+          transaction={editing.kind === 'transaction' ? editing.transaction : undefined}
+          transfer={editing.kind === 'transfer' ? editing.transfer : undefined}
+          transferDefaults={editing.kind === 'transfer' ? editing.defaults : undefined}
+          startAs={editing.kind === 'transfer' ? 'transfer' : undefined}
+          onClose={close}
+        />
+      )}
       <Dialog
-        open={editing !== null}
+        open={!isMobile && editing !== null}
         onClose={close}
         title={title}
         className={editing?.kind === 'transaction' ? 'max-w-2xl' : undefined}

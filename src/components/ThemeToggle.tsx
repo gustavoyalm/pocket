@@ -11,7 +11,7 @@ const options: { value: Theme; icon: typeof Sun; label: string }[] = [
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
   return (
-    <div className="inline-flex gap-0.5">
+    <div className="bg-muted inline-flex gap-0.5 rounded-md border p-0.5">
       {options.map(({ value, icon: Icon, label }) => (
         <button
           key={value}
@@ -21,8 +21,8 @@ export function ThemeToggle() {
           aria-pressed={theme === value}
           onClick={() => setTheme(value)}
           className={cn(
-            'text-muted-foreground rounded-sm p-1.5 transition-colors [&_svg]:size-3.5',
-            theme === value && 'bg-primary/10 text-primary',
+            'text-muted-foreground hover:text-foreground rounded-sm p-1 transition-colors [&_svg]:size-3.5',
+            theme === value && 'bg-card text-foreground',
           )}
         >
           <Icon />

@@ -53,18 +53,30 @@ export function previousPeriod(p: Period): Period {
   return { from: shiftMonth(p.from, -n), to: shiftMonth(p.to, -n) };
 }
 
-/** Intervalo de datas para o banco: [início, fim) */
-const range = ({ from, to }: Period) => ({ p_start: `${from}-01`, p_end: `${shiftMonth(to, 1)}-01` });
+/**
+ * Intervalo de datas para o banco: [início, fim).
+ * `throughDay`: corta o último mês nesse dia (inclusive), para comparar "até hoje" com o mesmo trecho do mês anterior.
+ */
+const range = ({ from, to }: Period, throughDay?: number) => {
+  const next = `${shiftMonth(to, 1)}-01`;
+  if (!throughDay) return { p_start: `${from}-01`, p_end: next };
+  const [y, m] = to.split('-').map(Number);
+  const last = new Date(y, m, 0).getDate();
+  if (throughDay >= last) return { p_start: `${from}-01`, p_end: next };
+  return { p_start: `${from}-01`, p_end: `${to}-${String(throughDay + 1).padStart(2, '0')}` };
+};
 
 export type ReportFilters = {
   period: Period;
   paidOnly: boolean;
   accountId?: string;
   tagId?: string;
+  /** Só até este dia do último mês do período (inclusive). */
+  throughDay?: number;
 };
 
 const common = (f: ReportFilters) => ({
-  ...range(f.period),
+  ...range(f.period, f.throughDay),
   p_paid_only: f.paidOnly,
   p_account_id: f.accountId || undefined,
 });
@@ -164,7 +176,7 @@ export function useReportTransactions(
         ids = data.map((r) => r.transaction_id);
         if (!ids.length) return { rows: [], total: 0 };
       }
-      const { p_start, p_end } = range(f.period);
+      const { p_start, p_end } = range(f.period, f.throughDay);
       let q = supabase
         .from('transactions')
         .select(TRANSACTION_SELECT, { count: 'exact' })

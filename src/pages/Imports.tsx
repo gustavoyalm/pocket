@@ -3,6 +3,7 @@ import { AlertTriangle, Check, Link2, RefreshCw, RotateCcw, X } from 'lucide-rea
 import { useAccounts } from '@/lib/accounts';
 import { formatInvoice, invoiceFor, isCard } from '@/lib/cards';
 import { useCategoryLookup } from '@/lib/categories';
+import { useCategoryRules } from '@/lib/categoryRules';
 import { formatShortDate } from '@/lib/dates';
 import {
   useAddCardFinal,
@@ -26,6 +27,8 @@ import { PluggySetup } from '@/components/PluggySetup';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { Table, Td, Th, THead, Tr } from '@/components/ui/table';
+import { useIsMobile } from '@/lib/useMediaQuery';
+import { ImportsMobile } from './mobile/ImportsMobile';
 
 const tabs: Record<ImportStatus, string> = { pending: 'Pendentes', approved: 'Aprovadas', rejected: 'Rejeitadas' };
 
@@ -33,6 +36,10 @@ const cellInput =
   'h-7 w-full rounded-md border border-border bg-background/60 px-2 text-xs outline-none focus:border-ring focus:ring-1 focus:ring-ring';
 
 export function Imports() {
+  return useIsMobile() ? <ImportsMobile /> : <ImportsDesktop />;
+}
+
+function ImportsDesktop() {
   const [tab, setTab] = useState<ImportStatus>('pending');
   const [setupOpen, setSetupOpen] = useState(false);
   const { data: items, isLoading, error } = useImportItems(tab);
@@ -153,6 +160,11 @@ function PendingTable({ items }: { items: ImportItem[] }) {
   const approve = useApproveImports();
   const setStatus = useSetImportStatus();
   const addFinal = useAddCardFinal();
+  const cat = useCategoryLookup();
+  const { data: rules } = useCategoryRules();
+  // Sugestão de categoria vinda dos Parâmetros (só quando o item ainda não tem categoria)
+  const ruleById = new Map(rules?.map((r) => [r.id, r]));
+  const suggestionOf = (i: ImportItem) => (!i.category_id && i.suggested_rule_id ? ruleById.get(i.suggested_rule_id) : undefined);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [message, setMessage] = useState<string | null>(null);
 
@@ -378,6 +390,16 @@ function PendingTable({ items }: { items: ImportItem[] }) {
                     placeholder="Escolher categoria…"
                     className={cn(cellInput, !i.category_id && 'border-destructive')}
                   />
+                  {suggestionOf(i) && (
+                    <button
+                      type="button"
+                      title={`Regra: ${suggestionOf(i)!.op === 'equals' ? 'é igual a' : 'contém'} ${suggestionOf(i)!.pattern}`}
+                      onClick={() => setCategory([i.id], suggestionOf(i)!.category_id)}
+                      className="text-primary w-fit text-left text-[11px] hover:underline"
+                    >
+                      sugestão: {cat.get(suggestionOf(i)!.category_id)?.name} · usar
+                    </button>
+                  )}
                   <DraftInput
                     value={(i.tags ?? []).join(', ')}
                     onSave={(v) => setTags(i, v)}

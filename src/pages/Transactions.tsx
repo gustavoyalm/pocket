@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ArrowLeftRight, ChevronLeft, ChevronRight, Plus, Search } from 'lucide-react';
+import { ArrowLeftRight, ChevronLeft, ChevronRight, ListFilter, Plus, Search } from 'lucide-react';
 import { useAccounts } from '@/lib/accounts';
 import { groupCategories, useCategories } from '@/lib/categories';
 import { currentMonth, formatMonth, isValidMonth, shiftMonth, todayISO } from '@/lib/dates';
@@ -15,6 +15,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { PageHeader } from '@/components/PageHeader';
+import { useIsMobile } from '@/lib/useMediaQuery';
+import { TransactionsMobile } from './mobile/TransactionsMobile';
 
 type TypeFilter = 'all' | TransactionType;
 type StatusFilter = 'all' | 'paid' | 'pending' | 'overdue';
@@ -30,6 +32,11 @@ export function Transactions() {
   const month = isValidMonth(params.get('mes')) ? params.get('mes')! : currentMonth();
   const setMonth = (m: string) =>
     setParams(m === currentMonth() ? {} : { mes: m }, { replace: true });
+  if (useIsMobile()) return <TransactionsMobile month={month} setMonth={setMonth} />;
+  return <TransactionsDesktop month={month} setMonth={setMonth} />;
+}
+
+function TransactionsDesktop({ month, setMonth }: { month: string; setMonth: (m: string) => void }) {
 
   const { data: transactions, isLoading, error } = useTransactions(month);
   const { data: accounts } = useAccounts();
@@ -57,6 +64,8 @@ export function Transactions() {
   const tagLookup = useTagLookup();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [showFilters, setShowFilters] = useState(false);
+  const activeSelects = [accountFilter, categoryFilter, tagFilter, statusFilter !== 'all'].filter(Boolean).length;
   const today = todayISO();
   const matchesStatus = (item: { paid: boolean; date: string }) =>
     statusFilter === 'all' ||
@@ -117,11 +126,11 @@ export function Transactions() {
         actions={
           <>
             <Totals totals={totals} className="mr-3 hidden lg:flex" />
-            <Button size="sm" variant="outline" onClick={() => openTransfer()}>
+            <Button size="sm" variant="outline" className="max-md:hidden" onClick={() => openTransfer()}>
               <ArrowLeftRight />
               Transferência
             </Button>
-            <Button size="sm" onClick={startNew}>
+            <Button size="sm" className="max-md:hidden" onClick={startNew}>
               <Plus />
               Nova transação
             </Button>
@@ -150,6 +159,7 @@ export function Transactions() {
 
       <div>
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="flex items-center gap-2">
           <div className="inline-flex shrink-0 gap-0.5">
             {typeFilters.map(({ value, label }) => (
               <button
@@ -166,7 +176,19 @@ export function Transactions() {
               </button>
             ))}
           </div>
-          <div className="sm:w-44">
+          {/* Celular: os filtros de lista ficam recolhidos atrás deste botão */}
+          <Button
+            variant="outline"
+            size="sm"
+            className={cn('ml-auto sm:hidden', (showFilters || activeSelects > 0) && 'text-primary')}
+            aria-expanded={showFilters}
+            onClick={() => setShowFilters((v) => !v)}
+          >
+            <ListFilter />
+            Filtros{activeSelects > 0 && ` (${activeSelects})`}
+          </Button>
+          </div>
+          <div className={cn('sm:w-44', !showFilters && 'max-sm:hidden')}>
             <Select
               value={accountFilter}
               onChange={(e) => setAccountFilter(e.target.value)}
@@ -181,7 +203,7 @@ export function Transactions() {
               ))}
             </Select>
           </div>
-          <div className="sm:w-52">
+          <div className={cn('sm:w-52', !showFilters && 'max-sm:hidden')}>
             <Select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
@@ -202,7 +224,7 @@ export function Transactions() {
             </Select>
           </div>
           {(tags?.length ?? 0) > 0 && (
-            <div className="sm:w-40">
+            <div className={cn('sm:w-40', !showFilters && 'max-sm:hidden')}>
               <Select
                 value={tagFilter}
                 onChange={(e) => setTagFilter(e.target.value)}
@@ -218,7 +240,7 @@ export function Transactions() {
               </Select>
             </div>
           )}
-          <div className="sm:w-36">
+          <div className={cn('sm:w-36', !showFilters && 'max-sm:hidden')}>
             <Select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
@@ -272,6 +294,7 @@ export function Transactions() {
             transfers={filteredTransfers}
             onSelectTransfer={(t) => openTransfer(t)}
             onTagClick={setTagFilter}
+            sortable
             newRow={adding && <TransactionInlineRow month={month} onClose={() => setAdding(false)} />}
           />
           <p className="text-muted-foreground text-xs">

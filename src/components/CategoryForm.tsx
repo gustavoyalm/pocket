@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Check } from 'lucide-react';
 import {
   categoryColors,
+  DEFAULT_COLOR,
   groupCategories,
   useCategories,
   useCategoryUsage,
@@ -10,6 +11,7 @@ import {
   type Category,
 } from '@/lib/categories';
 import type { TransactionType } from '@/lib/transactions';
+import { categoryIcons } from '@/lib/categoryIcons';
 import { cn } from '@/lib/utils';
 import { Button } from './ui/button';
 import { Field, FormFooter, SwitchRow } from './ui/form';
@@ -35,6 +37,9 @@ export function CategoryForm({ target, onDone }: Props) {
   const [name, setName] = useState(editing?.name ?? '');
   const [parentId, setParentId] = useState(initialParent ?? '');
   const [color, setColor] = useState(editing?.color ?? categoryColors[0]);
+  // Subcategoria: null = usa o ícone da categoria-pai
+  const [icon, setIcon] = useState<string | null>(editing?.icon ?? null);
+  const parent = isSub ? categories?.find((c) => c.id === parentId) : undefined;
   const [archived, setArchived] = useState(editing?.archived ?? false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -62,6 +67,7 @@ export function CategoryForm({ target, onDone }: Props) {
         parent_id: isSub ? parentId : null,
         // Subcategoria usa a cor da categoria-pai
         color: isSub ? null : color,
+        icon,
         archived,
       });
       onDone();
@@ -126,6 +132,15 @@ export function CategoryForm({ target, onDone }: Props) {
         </Field>
       )}
 
+      <Field label="Ícone">
+        <IconPicker
+          value={icon}
+          onChange={setIcon}
+          color={isSub ? (parent?.color ?? DEFAULT_COLOR) : color}
+          inherited={isSub ? (parent?.icon ?? null) : undefined}
+        />
+      </Field>
+
       {editing && (
         <SwitchRow
           checked={archived}
@@ -171,5 +186,67 @@ export function CategoryForm({ target, onDone }: Props) {
         </Button>
       </FormFooter>
     </form>
+  );
+}
+
+/**
+ * Escolha do ícone (traço, na cor da categoria). Na subcategoria, a primeira opção é usar o da
+ * categoria-pai (`inherited`); na categoria-pai, é ficar sem ícone (aparece a bolinha da cor).
+ */
+function IconPicker({
+  value,
+  onChange,
+  color,
+  inherited,
+}: {
+  value: string | null;
+  onChange: (v: string | null) => void;
+  color: string;
+  inherited?: string | null;
+}) {
+  const isSub = inherited !== undefined;
+  const Inherited = inherited ? categoryIcons[inherited] : undefined;
+  return (
+    <div className="flex flex-wrap gap-1">
+      <button
+        type="button"
+        aria-pressed={value === null}
+        onClick={() => onChange(null)}
+        title={isSub ? 'Usa o ícone da categoria' : 'Sem ícone'}
+        className={cn(
+          'text-muted-foreground flex h-8 items-center gap-1.5 rounded-md border px-2 text-xs transition-colors',
+          value === null ? 'border-primary bg-primary/10 text-primary' : 'hover:bg-muted',
+        )}
+      >
+        {isSub ? (
+          <>
+            {Inherited ? (
+              <Inherited className="size-4" style={{ color }} />
+            ) : (
+              <span className="size-2 rounded-full" style={{ backgroundColor: color }} />
+            )}
+            da categoria
+          </>
+        ) : (
+          'Nenhum'
+        )}
+      </button>
+      {Object.entries(categoryIcons).map(([name, Icon]) => (
+        <button
+          key={name}
+          type="button"
+          aria-label={`Ícone ${name}`}
+          title={name}
+          aria-pressed={value === name}
+          onClick={() => onChange(name)}
+          className={cn(
+            'flex size-8 items-center justify-center rounded-md border transition-colors',
+            value === name ? 'border-primary bg-primary/10' : 'border-transparent hover:bg-muted',
+          )}
+        >
+          <Icon className="size-4" style={{ color }} />
+        </button>
+      ))}
+    </div>
   );
 }

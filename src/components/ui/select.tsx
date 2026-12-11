@@ -7,7 +7,7 @@ export function Select({ className, children, ...props }: SelectHTMLAttributes<H
     <div className="relative">
       <select
         className={cn(
-          'border-input h-8 w-full appearance-none rounded-md border bg-transparent pr-7 pl-2.5 text-[13px] transition-colors',
+          'border-input bg-card h-8 w-full appearance-none rounded-md border pr-7 pl-2.5 text-[13px] transition-colors',
           '[&_optgroup]:bg-card [&_optgroup]:text-foreground [&_option]:bg-card [&_option]:text-foreground',
           'focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] focus-visible:outline-none',
           className,

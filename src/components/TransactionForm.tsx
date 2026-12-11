@@ -290,15 +290,17 @@ export function TransactionForm({ transaction, onDone }: Props) {
         </div>
       )}
 
-      <Field label="Descrição" htmlFor="tx-desc">
-        <Input
-          id="tx-desc"
-          maxLength={200}
-          placeholder={type === 'expense' ? 'Ex.: Supermercado' : 'Ex.: Salário de outubro'}
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-        />
-      </Field>
+      <div className={cn('grid gap-4', type === 'expense' && 'sm:grid-cols-[1fr_14rem]')}>
+        <Field label="Descrição" htmlFor="tx-desc">
+          <Input
+            id="tx-desc"
+            maxLength={200}
+            placeholder={type === 'expense' ? 'Ex.: Supermercado' : 'Ex.: Salário de outubro'}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+        </Field>
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Categoria" htmlFor="tx-category">

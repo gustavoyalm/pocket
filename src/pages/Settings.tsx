@@ -12,10 +12,14 @@ import {
   useTestPluggyCredentials,
 } from '@/lib/imports';
 import { cn } from '@/lib/utils';
+import { useIsMobile } from '@/lib/useMediaQuery';
+import { SettingsMobile } from './mobile/SettingsMobile';
+import { useAppVersion, versionLabel } from '@/lib/appVersion';
 
 const when = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 
 export function Settings() {
+  if (useIsMobile()) return <SettingsMobile credentialsForm={<PluggyCredentialsForm />} />;
   return (
     <div className="max-w-3xl space-y-8">
       <PageHeader title="Configurações" />
@@ -34,8 +38,14 @@ export function Settings() {
       >
         <PluggyCards />
       </Section>
+      <AppVersionNote />
     </div>
   );
+}
+
+function AppVersionNote() {
+  const version = useAppVersion();
+  return <p className="text-muted-foreground text-xs">pocket {versionLabel(version)}</p>;
 }
 
 function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {

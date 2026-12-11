@@ -235,7 +235,7 @@ export function ForecastReport({ filter, onSelectMonth }: ReportProps) {
         <div>
           <Logo />
           <h1 className="mt-3 text-lg font-semibold tracking-tight">Contas a pagar</h1>
-          <p className="text-muted-foreground text-xs">{filterLabel}</p>
+          <p className="eyebrow">{filterLabel}</p>
         </div>
         <div className="text-right">
           <p className="text-muted-foreground text-xs">Total a pagar</p>
