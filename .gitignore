@@ -10,3 +10,6 @@ dist
 !.vscode/extensions.json
 .idea
 .claude/
+
+# APKs e pacotes gerados pelo Claude (vão para o Drive, não para o git)
+Claude outputs/
