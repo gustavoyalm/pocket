@@ -9,6 +9,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         // Plugins locais precisam ser registrados antes do super.onCreate
         registerPlugin(PocketWidgetPlugin.class);
+        registerPlugin(PocketPrintPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

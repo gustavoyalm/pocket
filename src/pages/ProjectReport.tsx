@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { Capacitor } from '@capacitor/core';
 import { ArrowLeft, Printer } from 'lucide-react';
 import { LogoMark } from '@/components/Logo';
+import { printPage } from '@/lib/print';
 import { useAccounts } from '@/lib/accounts';
 import { todayISO } from '@/lib/dates';
 import { DEFAULT_PROJECT_COLOR, useProjects, useProjectTransactions } from '@/lib/projects';
@@ -59,8 +59,6 @@ export function ProjectReport() {
   const { data: accounts } = useAccounts();
   const today = todayISO();
   const accent = project?.color ?? DEFAULT_PROJECT_COLOR;
-  // O WebView do app Android não abre o diálogo de impressão
-  const native = Capacitor.isNativePlatform();
   // Na tela, a folha A4 (~794px) encolhe para caber em telas estreitas; na impressão volta ao tamanho real
   const [zoom, setZoom] = useState(1);
   useEffect(() => {
@@ -143,26 +141,19 @@ export function ProjectReport() {
           Voltar
         </Link>
         <span className="hidden text-sm md:inline" style={{ color: C.faint }}>
-          Prévia do PDF · no diálogo de impressão escolha “Salvar como PDF”
+          Prévia do PDF · na impressão escolha “Salvar como PDF”
         </span>
-        {native && (
-          <span className="ml-auto text-right text-xs" style={{ color: C.muted }}>
-            Para salvar o PDF, abra o pocket no navegador.
-          </span>
-        )}
-        {!native && (
-          <button
-            type="button"
-            disabled={!ready}
-            onClick={() => window.print()}
-            className="ml-auto flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap text-white disabled:opacity-50"
-            style={{ background: C.ink }}
-          >
-            <Printer className="size-4" />
-            <span className="hidden md:inline">Imprimir / salvar PDF</span>
-            <span className="md:hidden">Salvar PDF</span>
-          </button>
-        )}
+        <button
+          type="button"
+          disabled={!ready}
+          onClick={() => printPage(`Projeto ${project?.name ?? ''} - ${br(today)}`).catch((e) => alert(e.message))}
+          className="ml-auto flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap text-white disabled:opacity-50"
+          style={{ background: C.ink }}
+        >
+          <Printer className="size-4" />
+          <span className="hidden md:inline">Imprimir / salvar PDF</span>
+          <span className="md:hidden">Salvar PDF</span>
+        </button>
       </div>
 
       <div

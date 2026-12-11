@@ -5,4 +5,5 @@
     <string name="package_name">app.pocket.finance</string>
     <string name="custom_url_scheme">app.pocket.finance</string>
     <string name="widget_limit_description">Quanto do limite do mês ainda está livre</string>
+    <string name="widget_bills_description">Contas a pagar dos próximos dias</string>
 </resources>

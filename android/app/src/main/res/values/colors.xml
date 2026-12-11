@@ -3,8 +3,9 @@
     <!-- Mesmo grafite do backgroundColor do capacitor.config.ts -->
     <color name="splash_background">#16181D</color>
 
-    <!-- Widget do limite, tema claro (88% de opacidade) -->
-    <color name="widget_bg">#E0FAFAFC</color>
-    <color name="widget_fg">#16171A</color>
-    <color name="widget_mute">#5E636D</color>
+    <!-- Widgets, tema claro: branco monocromático como o app (94% de opacidade) -->
+    <color name="widget_bg">#F0FFFFFF</color>
+    <color name="widget_fg">#111113</color>
+    <color name="widget_mute">#7C7C82</color>
+    <color name="widget_line">#EBEBEE</color>
 </resources>

@@ -1,8 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { App } from '@capacitor/app';
-import { currentMonth } from './dates';
+import { useAccounts } from './accounts';
+import { useCategoryLookup } from './categories';
+import { currentMonth, shiftMonth } from './dates';
+import { invoiceLabel } from '@/components/mobile/m';
 import { useMonthCash } from './monthCash';
 import { useMonthLimits } from './monthLimit';
 import { supabase } from './supabase';
@@ -10,6 +13,8 @@ import { supabase } from './supabase';
 /** Plugin local do APK (android/.../PocketWidgetPlugin.java). */
 type PocketWidgetPlugin = {
   update(data: { month: string; limit: number | null; used: number }): Promise<void>;
+  /** JSON de BillItem[] para o widget "A pagar" */
+  updateBills(data: { items: string }): Promise<void>;
   clear(): Promise<void>;
 };
 const PocketWidget = registerPlugin<PocketWidgetPlugin>('PocketWidget');
@@ -34,7 +39,41 @@ function useWidgetSyncNative() {
     if (limit === undefined || used === undefined) return;
     PocketWidget.update({ month, limit, used }).catch(() => {});
   }, [month, limit, used]);
+
+  // Widget "A pagar": contas em aberto deste mês e do próximo (o widget recorta os próximos dias)
+  const next = useMonthCash(shiftMonth(month, 1));
+  const { data: accounts } = useAccounts();
+  const categories = useCategoryLookup();
+  const bills = useMemo(() => {
+    if (!cash.data || !next.data || !accounts) return null;
+    const nameOf = new Map(accounts.map((a) => [a.id, a.name]));
+    const items: BillItem[] = [];
+    for (const [m, c] of [
+      [month, cash.data],
+      [shiftMonth(month, 1), next.data],
+    ] as const) {
+      for (const i of c.items)
+        if (i.kind === 'invoice' && i.total - i.paid > 0.004)
+          items.push({ date: i.due ?? `${m}-01`, title: i.label, sub: `fatura ${invoiceLabel(m)}`, value: i.total - i.paid });
+      for (const t of c.bills)
+        if (!t.paid)
+          items.push({
+            date: t.date,
+            title: t.description || categories.get(t.category_id)?.name || 'Sem descrição',
+            sub: nameOf.get(t.account_id) ?? '',
+            value: t.amount,
+          });
+    }
+    return JSON.stringify(items.sort((a, b) => a.date.localeCompare(b.date) || b.value - a.value));
+  }, [month, cash.data, next.data, accounts, categories]);
+
+  useEffect(() => {
+    if (bills !== null) PocketWidget.updateBills({ items: bills }).catch(() => {});
+  }, [bills]);
 }
+
+/** Uma conta em aberto no widget "A pagar" (o "vence em N dias" é calculado no widget). */
+type BillItem = { date: string; title: string; sub: string; value: number };
 
 // Na web não há widget: nem faz as consultas (isNative é fixo durante a execução, então a ordem dos hooks não muda)
 export const useWidgetSync: () => void = isNative ? useWidgetSyncNative : () => {};

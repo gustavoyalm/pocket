@@ -7,7 +7,7 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
-/** Ponte app → widget: o JS manda o limite do mês corrente e o widget se redesenha (src/lib/widget.ts). */
+/** Ponte app → widgets: o JS manda o limite do mês e as contas em aberto, e os widgets se redesenham (src/lib/widget.ts). */
 @CapacitorPlugin(name = "PocketWidget")
 public class PocketWidgetPlugin extends Plugin {
 
@@ -31,11 +31,25 @@ public class PocketWidgetPlugin extends Plugin {
         call.resolve();
     }
 
-    /** Ao sair da conta: o widget volta a pedir para abrir o app. */
+    /** Widget "A pagar": lista de contas em aberto em JSON ([{date, title, sub, value}]). */
+    @PluginMethod
+    public void updateBills(PluginCall call) {
+        String items = call.getString("items");
+        if (items == null) {
+            call.reject("items é obrigatório");
+            return;
+        }
+        prefs().edit().putString(BillsWidget.KEY_ITEMS, items).apply();
+        BillsWidget.updateAll(getContext());
+        call.resolve();
+    }
+
+    /** Ao sair da conta: os widgets voltam a pedir para abrir o app. */
     @PluginMethod
     public void clear(PluginCall call) {
         prefs().edit().clear().apply();
         LimitWidget.updateAll(getContext());
+        BillsWidget.updateAll(getContext());
         call.resolve();
     }
 

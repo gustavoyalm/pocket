@@ -141,8 +141,8 @@
 
 /* Monocromático: as cores que o usuário escolhe (categorias, contas, tags, projetos) ficam guardadas,
    mas aparecem em cinza. Pega os elementos que pintam com estilo inline e os gráficos/ícones SVG preenchidos. */
-#root [style*='background'],
-#root [style*='color'],
+#root [style*='background']:not(.report-root),
+#root [style*='color']:not(.report-root),
 #root svg:has([fill]:not([fill='none']):not([fill='currentColor'])) {
   filter: grayscale(1);
 }
