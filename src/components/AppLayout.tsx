@@ -17,6 +17,7 @@ import {
   Shapes,
   ListFilter,
   SlidersHorizontal,
+  FolderKanban,
   Tag,
   type LucideIcon,
 } from 'lucide-react';
@@ -61,6 +62,7 @@ const nav: { label: string | null; items: NavItem[] }[] = [
       { to: '/contas', label: 'Contas', icon: Landmark },
       { to: '/categorias', label: 'Categorias', icon: Shapes },
       { to: '/tags', label: 'Tags', icon: Tag },
+      { to: '/projetos', label: 'Projetos', icon: FolderKanban },
     ],
   },
   {

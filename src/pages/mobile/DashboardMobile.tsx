@@ -16,6 +16,7 @@ import {
   invoiceLabel,
   monthAbbr,
 } from '@/components/mobile/m';
+import { SpendingHeatmap } from '@/components/mobile/SpendingHeatmap';
 import { useAccounts } from '@/lib/accounts';
 import { invoiceFor, isCard } from '@/lib/cards';
 import { useCategories } from '@/lib/categories';
@@ -28,7 +29,7 @@ import { cn, formatMoney } from '@/lib/utils';
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 
-/** Visão geral no celular: uma coluna de seções, do saldo do mês às contas. */
+/** Visão geral no celular: saldo do mês, limite do mês e mapa de dias com gasto. As demais seções ficam só no desktop. */
 export function DashboardMobile({ month, setMonth }: { month: string; setMonth: (m: string) => void }) {
   const { data: accounts } = useAccounts();
   const active = accounts?.filter((a) => !a.archived) ?? [];
@@ -49,10 +50,7 @@ export function DashboardMobile({ month, setMonth }: { month: string; setMonth: 
         <>
           <BalanceSection month={month} />
           <LimitSection month={month} />
-          <CategoriesSection month={month} />
-          <UpcomingSection />
-          <NextMonthsSection />
-          <AccountsSection />
+          <SpendingHeatmap month={month} />
         </>
       )}
     </div>

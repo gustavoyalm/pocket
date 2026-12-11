@@ -110,6 +110,7 @@ function useInvalidate() {
       qc.invalidateQueries({ queryKey: ['accounts'] }),
       qc.invalidateQueries({ queryKey: ['invoices'] }),
       qc.invalidateQueries({ queryKey: ['categories', 'usage'] }),
+      qc.invalidateQueries({ queryKey: ['projects'] }),
     ]);
 }
 
@@ -117,12 +118,14 @@ type SaveTransaction = TablesInsert<'transactions'> &
   TablesUpdate<'transactions'> & {
     /** Nomes das tags; as que não existem são criadas. Omitir = não mexe nas tags. */
     tags?: string[];
+    /** Parcela: leva o project_id para todas as parcelas da compra */
+    projectToGroup?: string | null;
   };
 
 export function useSaveTransaction() {
   const invalidate = useInvalidate();
   return useMutation({
-    mutationFn: async ({ id, tags, ...values }: SaveTransaction) => {
+    mutationFn: async ({ id, tags, projectToGroup, ...values }: SaveTransaction) => {
       const { data, error } = id
         ? await supabase.from('transactions').update(values).eq('id', id).select('id').single()
         : await supabase.from('transactions').insert(values).select('id').single();
@@ -134,6 +137,7 @@ export function useSaveTransaction() {
         });
         if (tagError) throw tagError;
       }
+      if (projectToGroup) await setGroupProject(projectToGroup, values.project_id ?? null);
     },
     onSuccess: invalidate,
   });
@@ -150,14 +154,22 @@ export type InstallmentPurchase = {
   notes?: string | null;
   firstInvoice?: string | null; // "YYYY-MM"; vazio = calculada pelo banco
   firstPaid?: boolean | null; // 1ª parcela paga? null = padrão da conta
+  projectId?: string | null;
 };
+
+/** Coloca (ou tira, com null) todas as parcelas de uma compra no projeto. */
+export async function setGroupProject(group: string | null, projectId: string | null | undefined) {
+  if (!group || projectId === undefined) return;
+  const { error } = await supabase.from('transactions').update({ project_id: projectId }).eq('installment_group', group);
+  if (error) throw error;
+}
 
 /** Compra parcelada: uma transação por parcela, mês a mês (no cartão, cada uma na sua fatura). */
 export function useCreateInstallments() {
   const invalidate = useInvalidate();
   return useMutation({
     mutationFn: async (p: InstallmentPurchase) => {
-      const { error } = await supabase.rpc('create_installment_purchase', {
+      const { data: group, error } = await supabase.rpc('create_installment_purchase', {
         p_account_id: p.accountId,
         p_category_id: p.categoryId,
         p_amount: p.amount,
@@ -170,6 +182,7 @@ export function useCreateInstallments() {
         p_first_paid: p.firstPaid ?? undefined,
       });
       if (error) throw error;
+      if (p.projectId) await setGroupProject(group, p.projectId);
     },
     onSuccess: invalidate,
   });
@@ -193,9 +206,10 @@ export function useCreateCustomInstallments() {
       description?: string | null;
       tags?: string[];
       notes?: string | null;
+      projectId?: string | null;
     }) => {
       const card = p.parts.some((x) => x.invoice);
-      const { error } = await supabase.rpc('create_custom_installments', {
+      const { data: group, error } = await supabase.rpc('create_custom_installments', {
         p_account_id: p.accountId,
         p_category_id: p.categoryId,
         p_dates: p.parts.map((x) => x.date),
@@ -207,6 +221,7 @@ export function useCreateCustomInstallments() {
         p_notes: p.notes ?? undefined,
       });
       if (error) throw error;
+      if (p.projectId) await setGroupProject(group, p.projectId);
     },
     onSuccess: invalidate,
   });

@@ -10,6 +10,7 @@ import {
   Settings,
   Shapes,
   SlidersHorizontal,
+  FolderKanban,
   Tag,
   type LucideIcon,
 } from 'lucide-react';
@@ -25,6 +26,7 @@ import { useMonthLimit } from '@/lib/monthLimit';
 import { useIsMobile } from '@/lib/useMediaQuery';
 import { supabase } from '@/lib/supabase';
 import { useTags } from '@/lib/tags';
+import { useProjects } from '@/lib/projects';
 import { useTheme, type Theme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 
@@ -44,6 +46,7 @@ function MoreMobile() {
   const { data: accounts } = useAccounts();
   const { data: categories } = useCategories();
   const { data: tags } = useTags();
+  const { data: projects } = useProjects();
   const { data: items } = usePluggyItems();
   const { data: rules } = useCategoryRules();
   const { status } = useMonthLimit(currentMonth());
@@ -91,6 +94,12 @@ function MoreMobile() {
         },
         { to: '/categorias', label: 'Categorias', icon: Shapes, info: parents != null ? String(parents) : undefined },
         { to: '/tags', label: 'Tags', icon: Tag, info: tags ? String(tags.length) : undefined },
+        {
+          to: '/projetos',
+          label: 'Projetos',
+          icon: FolderKanban,
+          info: projects ? String(projects.filter((p) => !p.archived).length) : undefined,
+        },
       ],
     },
     {

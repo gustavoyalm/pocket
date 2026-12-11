@@ -287,6 +287,36 @@ export type Database = {
         }
         Relationships: []
       }
+      projects: {
+        Row: {
+          archived: boolean
+          color: string | null
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          user_id: string
+        }
+        Insert: {
+          archived?: boolean
+          color?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          user_id?: string
+        }
+        Update: {
+          archived?: boolean
+          color?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       month_limits: {
         Row: {
           amount: number
@@ -510,6 +540,7 @@ export type Database = {
           invoice_month: string | null
           notes: string | null
           paid: boolean
+          project_id: string | null
           purchased_at: string | null
           type: Database["public"]["Enums"]["transaction_type"]
           updated_at: string
@@ -530,6 +561,7 @@ export type Database = {
           invoice_month?: string | null
           notes?: string | null
           paid?: boolean
+          project_id?: string | null
           purchased_at?: string | null
           type: Database["public"]["Enums"]["transaction_type"]
           updated_at?: string
@@ -550,6 +582,7 @@ export type Database = {
           invoice_month?: string | null
           notes?: string | null
           paid?: boolean
+          project_id?: string | null
           purchased_at?: string | null
           type?: Database["public"]["Enums"]["transaction_type"]
           updated_at?: string

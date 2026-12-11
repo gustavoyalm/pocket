@@ -8,6 +8,7 @@ import { categoryIcons } from '@/lib/categoryIcons';
 import { shiftMonth, todayISO } from '@/lib/dates';
 import { addDays } from '@/lib/forecast';
 import { normalizeTag, useTagLookup } from '@/lib/tags';
+import { useProjects } from '@/lib/projects';
 import {
   useCreateInstallments,
   useDeleteTransaction,
@@ -125,6 +126,9 @@ function TxForm({ type, transaction, onClose }: { type: TransactionType; transac
     () => transaction?.tagIds.map((id) => tagLookup.get(id)?.name).filter(Boolean).join(', ') ?? '',
   );
   const [notes, setNotes] = useState(transaction?.notes ?? '');
+  const [projectId, setProjectId] = useState(transaction?.project_id ?? '');
+  const { data: projects } = useProjects();
+  const projectOptions = projects?.filter((p) => !p.archived || p.id === transaction?.project_id) ?? [];
   const [paidChoice, setPaidChoice] = useState<boolean | null>(transaction ? transaction.paid : null);
   const [picking, setPicking] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -193,6 +197,7 @@ function TxForm({ type, transaction, onClose }: { type: TransactionType; transac
           tags: tagList,
           notes: notes.trim() || null,
           firstPaid: card ? null : paid,
+          projectId: projectId || null,
         });
       } else {
         await save.mutateAsync({
@@ -208,6 +213,12 @@ function TxForm({ type, transaction, onClose }: { type: TransactionType; transac
           // Na edição mantém a fatura escolhida; no novo, o banco calcula pela data
           invoice_month: transaction && card ? transaction.invoice_month : null,
           paid,
+          project_id: projectId || null,
+          // Projeto vale para a compra inteira: mudou numa parcela, muda em todas
+          projectToGroup:
+            transaction?.installment_group && (projectId || null) !== transaction.project_id
+              ? transaction.installment_group
+              : null,
         });
       }
       try {
@@ -374,6 +385,27 @@ function TxForm({ type, transaction, onClose }: { type: TransactionType; transac
               className="placeholder:text-muted-foreground/60 min-w-0 flex-1 bg-transparent text-[15px] outline-none"
             />
           </Row>
+
+          {(projectOptions.length > 0 || projectId) && (
+            <Row label="Projeto" as="label">
+              <select
+                value={projectId}
+                onChange={(e) => setProjectId(e.target.value)}
+                className={cn(
+                  'min-w-0 flex-1 appearance-none bg-transparent text-[15px] outline-none',
+                  !projectId && 'text-muted-foreground/60',
+                )}
+              >
+                <option value="">Nenhum</option>
+                {projectOptions.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+              <ChevronRight className="text-muted-foreground size-4" />
+            </Row>
+          )}
 
           {!card && (
             <div className="flex min-h-[52px] items-center gap-3 border-b">

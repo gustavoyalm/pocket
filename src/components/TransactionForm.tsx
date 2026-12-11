@@ -14,6 +14,7 @@ import {
   type TransactionType,
 } from '@/lib/transactions';
 import { useTagLookup, useTags } from '@/lib/tags';
+import { useProjects } from '@/lib/projects';
 import { cn, formatMoney, parseMoney, toMoneyInput } from '@/lib/utils';
 import { SlidersHorizontal } from 'lucide-react';
 import { Button } from './ui/button';
@@ -40,6 +41,10 @@ export function TransactionForm({ transaction, onDone }: Props) {
   const [accountId, setAccountId] = useState(transaction?.account_id ?? '');
   const [categoryId, setCategoryId] = useState(transaction?.category_id ?? '');
   const [notes, setNotes] = useState(transaction?.notes ?? '');
+  const [projectId, setProjectId] = useState(transaction?.project_id ?? '');
+  const { data: projects } = useProjects();
+  // Arquivados somem do seletor (exceto o já usado na transação)
+  const projectOptions = projects?.filter((p) => !p.archived || p.id === transaction?.project_id) ?? [];
   const tagLookup = useTagLookup();
   const [tags, setTags] = useState<string[]>(
     () => transaction?.tagIds.map((id) => tagLookup.get(id)?.name).filter((n): n is string => !!n) ?? [],
@@ -158,6 +163,7 @@ export function TransactionForm({ transaction, onDone }: Props) {
           description: description.trim() || null,
           tags,
           notes: notes.trim() || null,
+          projectId: projectId || null,
         });
       } else if (parts > 1) {
         await createInstallments.mutateAsync({
@@ -172,6 +178,7 @@ export function TransactionForm({ transaction, onDone }: Props) {
           firstInvoice: card ? invoice || null : null,
           // Fora do cartão as parcelas são pagas mês a mês: só a 1ª pode já estar paga
           firstPaid: card ? null : paid,
+          projectId: projectId || null,
         });
       } else {
         await save.mutateAsync({
@@ -187,6 +194,10 @@ export function TransactionForm({ transaction, onDone }: Props) {
           // null = o banco calcula a fatura pela data (ou ignora, se não for cartão)
           invoice_month: card && invoice ? `${invoice}-01` : null,
           paid,
+          project_id: projectId || null,
+          // Projeto vale para a compra inteira: mudou numa parcela, muda em todas
+          projectToGroup:
+            isInstallment && (projectId || null) !== transaction.project_id ? transaction.installment_group : null,
         });
       }
       onDone();
@@ -356,7 +367,7 @@ export function TransactionForm({ transaction, onDone }: Props) {
             </Select>
           </Field>
         )}
-        <Field label="Tags" htmlFor="tx-tags" className={cn(!(card && autoInvoice && !customMode) && 'sm:col-span-2')}>
+        <Field label="Tags" htmlFor="tx-tags">
           <TagInput
             id="tx-tags"
             value={tags}
@@ -364,6 +375,30 @@ export function TransactionForm({ transaction, onDone }: Props) {
             suggestions={tagSuggestions}
             placeholder="Ex.: viagem, reembolsável"
           />
+        </Field>
+        <Field
+          label="Projeto"
+          htmlFor="tx-project"
+          optional
+          className={cn(card && autoInvoice && !customMode && 'sm:col-span-2')}
+        >
+          <Select
+            id="tx-project"
+            value={projectId}
+            onChange={(e) => setProjectId(e.target.value)}
+            className={cn(!projectId && 'text-muted-foreground')}
+          >
+            <option value="">Nenhum</option>
+            {projectOptions.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+                {p.archived ? ' (arquivado)' : ''}
+              </option>
+            ))}
+          </Select>
+          {isInstallment && projectId !== (transaction.project_id ?? '') && (
+            <p className="text-muted-foreground mt-1 text-xs">Vale para todas as parcelas da compra.</p>
+          )}
         </Field>
       </div>
 

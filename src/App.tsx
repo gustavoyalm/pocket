@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
 import { isConfigured } from '@/lib/env';
@@ -18,6 +18,9 @@ import { Payables } from '@/pages/mobile/PayablesMobile';
 import { Parameters } from '@/pages/Parameters';
 import { Settings } from '@/pages/Settings';
 import { Tags } from '@/pages/Tags';
+import { Projects } from '@/pages/Projects';
+import { ProjectDetail } from '@/pages/ProjectDetail';
+import { ProjectReport } from '@/pages/ProjectReport';
 import { Transactions } from '@/pages/Transactions';
 
 // Relatórios carregam a biblioteca de gráficos: só baixa quando a tela é aberta
@@ -42,11 +45,12 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: false } },
 });
 
-function RequireAuth() {
+/** Exige login; `bare` = sem o menu do app (ex.: relatório para imprimir). */
+function RequireAuth({ bare = false }: { bare?: boolean }) {
   const { session, loading } = useAuth();
   if (loading) return null;
   if (!session) return <Navigate to="/login" replace />;
-  return <AppLayout />;
+  return bare ? <Outlet /> : <AppLayout />;
 }
 
 export default function App() {
@@ -58,6 +62,9 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/login" element={<Login />} />
+            <Route element={<RequireAuth bare />}>
+              <Route path="projetos/:id/relatorio" element={<ProjectReport />} />
+            </Route>
             <Route element={<RequireAuth />}>
               <Route index element={<Dashboard />} />
               {/* "Meu mês" virou parte da Visão geral */}
@@ -71,6 +78,8 @@ export default function App() {
               <Route path="contas" element={<Accounts />} />
               <Route path="categorias" element={<Categories />} />
               <Route path="tags" element={<Tags />} />
+              <Route path="projetos" element={<Projects />} />
+              <Route path="projetos/:id" element={<ProjectDetail />} />
               <Route path="configuracoes" element={<Settings />} />
               <Route path="limite" element={<MonthLimit />} />
               <Route path="contas-a-pagar" element={<Payables />} />
