@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Limite do mês — novo visual</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0F1013}
+button{font:inherit;cursor:pointer}
+.scroll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0F1013; color: #E8EAEE; font-family: Inter, system-ui, sans-serif; font-feature-settings: 'tnum' 1, 'cv11' 1">
+
+<div class="scroll" style="position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; padding: 44px 0 150px; box-sizing: border-box">
+
+<header style="display: flex; align-items: center; gap: 4px; padding: 0 12px 0 6px">
+<a href="mais.dc.html" aria-label="Voltar" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #A3A9B5">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+</a>
+<h1 style="margin: 0; flex: 1; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em">Limite do mês</h1>
+</header>
+<p style="margin: 4px 20px 0; font-size: 12px; line-height: 17px; color: #8B919D">Teto para as contas a pagar de cada mês: faturas que vencem no mês e contas fora do cartão.</p>
+
+<!-- Valor -->
+<div style="margin: 20px 20px 0; padding: 18px 0; border-top: 1px solid #1C1E23; border-bottom: 1px solid #1C1E23">
+<div style="display: flex; align-items: center; gap: 12px">
+<button type="button" aria-label="Diminuir 500" onClick="{{ minus }}" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid #2A2D34; background: transparent; color: #A3A9B5; font-size: 20px">−</button>
+<p style="margin: 0; flex: 1; text-align: center; font-size: 34px; line-height: 40px; font-weight: 600; letter-spacing: -0.02em"><span style="font-size: 18px; color: #8B919D; font-weight: 500; vertical-align: 8px">R$ </span>{{ limitText }}</p>
+<button type="button" aria-label="Aumentar 500" onClick="{{ plus }}" style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid #2A2D34; background: transparent; color: #A3A9B5; font-size: 20px">+</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 14px">
+<sc-for list="{{ suggestions }}" as="s" hint-placeholder-count="3">
+<button type="button" onClick="{{ s.pick }}" style="{{ s.style }}">{{ s.label }}</button>
+</sc-for>
+</div>
+</div>
+
+<!-- Novembro -->
+<section style="padding: 20px 20px 0">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Novembro</h2>
+<span style="{{ nowStyle }}">{{ nowText }}</span>
+</div>
+<div style="position: relative; height: 8px; border-radius: 4px; background: #23252B; margin-top: 12px">
+<div style="{{ nowBar }}"></div>
+<div style="position: absolute; left: 93%; top: -4px; width: 2px; height: 16px; background: #8B919D"></div>
+</div>
+<div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: #8B919D">
+<span>8.448,61 de contas a pagar</span>
+<span>dia 28 de 30</span>
+</div>
+</section>
+
+<!-- Histórico -->
+<section style="padding: 24px 20px 0">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Últimos 6 meses</h2>
+<span style="font-size: 12px; color: #8B919D">{{ histNote }}</span>
+</div>
+<div style="position: relative; height: 120px; margin-top: 16px">
+<div style="{{ limitLine }}"></div>
+<span style="{{ limitLabel }}">limite</span>
+<div style="position: absolute; inset: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; align-items: end">
+<sc-for list="{{ hist }}" as="h" hint-placeholder-count="6">
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%">
+<span style="{{ h.pctStyle }}">{{ h.pct }}</span>
+<div style="{{ h.bar }}"></div>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-top: 6px; border-top: 1px solid #2A2D34; padding-top: 6px">
+<sc-for list="{{ hist }}" as="h" hint-placeholder-count="6"><span style="font-size: 11px; color: #8B919D; text-align: center">{{ h.m }}</span></sc-for>
+</div>
+</section>
+
+<!-- Avisos -->
+<section style="margin-top: 24px">
+<h2 style="margin: 0; padding: 0 20px 4px; font-size: 12px; font-weight: 500; color: #8B919D">Avisos</h2>
+<sc-for list="{{ toggles }}" as="t" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 20px; border-top: 1px solid #1C1E23">
+<div style="flex: 1">
+<p style="margin: 0; font-size: 15px">{{ t.label }}</p>
+<p style="margin: 2px 0 0; font-size: 12px; color: #8B919D">{{ t.sub }}</p>
+</div>
+<button type="button" role="switch" aria-checked="{{ t.on }}" aria-label="{{ t.label }}" onClick="{{ t.toggle }}" style="{{ t.sw }}"><span style="width: 22px; height: 22px; border-radius: 99px; background: #FFFFFF"></span></button>
+</div>
+</sc-for>
+<div style="border-top: 1px solid #1C1E23; margin: 0 20px"></div>
+</section>
+
+<!-- Widget -->
+<section style="padding: 24px 20px 0; display: flex; gap: 16px; align-items: center">
+<a href="widget-home.dc.html" aria-label="Ver o widget na tela inicial" style="display: block; flex-shrink: 0; border-radius: 28px; background: #1C1D21">
+<dc-import name="WidgetLimite" used="{{ widgetUsed }}" elapsed="{{ 93 }}" days-left="{{ 2 }}" theme="dark" opacity="{{ 100 }}" hint-size="168px,168px"></dc-import>
+</a>
+<div>
+<p style="margin: 0; font-size: 15px; font-weight: 500">Widget 2x2</p>
+<p style="margin: 4px 0 0; font-size: 12px; line-height: 17px; color: #8B919D">Mostra só o percentual livre, sem valores. Adicione pelo menu de widgets da tela inicial.</p>
+</div>
+</section>
+</div>
+
+<div style="position: absolute; left: 0; right: 0; bottom: 64px; padding: 10px 20px; background: #0F1013; border-top: 1px solid #23252B">
+<button type="button" style="width: 100%; height: 46px; border-radius: 10px; border: 0; background: #E8EAEE; color: #0F1013; font-size: 15px; font-weight: 600">Salvar limite</button>
+</div>
+
+<nav aria-label="Navegação principal" style="position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: #0F1013; border-top: 1px solid #23252B; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center">
+<a href="visao-geral.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>Visão geral</a>
+<a href="transacoes.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"></path><path d="M4 7h16"></path><path d="m16 21 4-4-4-4"></path><path d="M20 17H4"></path></svg>Transações</a>
+<div style="display: flex; justify-content: center">
+<a href="nova-transacao.dc.html" aria-label="Nova transação" style="width: 44px; height: 44px; border-radius: 12px; background: #E8EAEE; color: #0F1013; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+</a>
+</div>
+<a href="faturas.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"></rect><path d="M2 10h20"></path></svg>Faturas</a>
+<a href="mais.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #E8EAEE; text-decoration: none; font-size: 10px; font-weight: 600">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"></path><path d="M4 6h16"></path><path d="M4 18h16"></path></svg>Mais</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { limit: 10000, alerts: { p80: true, pace: true } };
+  }
+  renderVals() {
+    const s = this.state;
+    const set = (p) => this.setState(p);
+    const fmt = (v) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const L = s.limit;
+    const months = [['jun', 7820], ['jul', 9104], ['ago', 8790], ['set', 9705], ['out', 10412], ['nov', 8448.61]];
+    const avg3 = Math.round((9705 + 10412 + 8448.61) / 3 / 100) * 100;
+    const sugg = [['Média de 3 meses', avg3], ['80% das receitas', 9800], ['Redondo', 10000]];
+    const suggestions = sugg.map(([label, v]) => ({
+      label: label + ' · ' + v.toLocaleString('pt-BR'),
+      pick: () => set({ limit: v }),
+      style: 'height: 32px; padding: 0 10px; border-radius: 8px; font-size: 12px; ' + (L === v ? 'border: 1px solid #6C70E0; background: #191A2B; color: #C7C9FF' : 'border: 1px solid #2A2D34; background: transparent; color: #C4C8D0'),
+    }));
+    const used = 8448.61 / L;
+    const pct = Math.round(used * 100);
+    const over = used > 1;
+    const ahead = !over && pct > 96;
+    const maxV = Math.max(L, ...months.map((m) => m[1])) * 1.08;
+    const hist = months.map(([m, v], i) => {
+      const r = v / L;
+      return {
+        m, pct: Math.round(r * 100) + '%',
+        pctStyle: 'font-size: 10px; color: ' + (r > 1 ? '#D16A6A' : '#8B919D'),
+        bar: 'width: 100%; max-width: 30px; height: ' + Math.round((v / maxV) * 100) + 'px; border-radius: 3px 3px 0 0; background: ' + (r > 1 ? '#D16A6A' : i === 5 ? '#E8EAEE' : '#3A3D45'),
+      };
+    });
+    const overCount = months.filter((m) => m[1] > L).length;
+    const lineBottom = Math.round((L / maxV) * 100) + 16;
+    const tg = [['p80', 'Avisar ao passar de 80%', 'notificação no celular'], ['pace', 'Avisar se ficar acima do ritmo', 'gasto maior que o esperado para o dia']];
+    const toggles = tg.map(([k, label, sub]) => {
+      const on = !!s.alerts[k];
+      return { label, sub, on, toggle: () => set({ alerts: { ...s.alerts, [k]: !on } }), sw: 'width: 48px; height: 28px; padding: 3px; border: 0; border-radius: 99px; display: flex; flex-shrink: 0; ' + (on ? 'background: #5CC28E; justify-content: flex-end' : 'background: #2A2D34; justify-content: flex-start') };
+    });
+    return {
+      limitText: fmt(L),
+      minus: () => set({ limit: Math.max(500, L - 500) }), plus: () => set({ limit: L + 500 }),
+      suggestions, hist, toggles,
+      nowText: over ? '+' + (pct - 100) + '% acima' : (100 - pct) + '% livre',
+      nowStyle: 'font-size: 14px; font-weight: 600; color: ' + (over ? '#D16A6A' : ahead ? '#D9A441' : '#E8EAEE'),
+      nowBar: 'position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; width: ' + Math.min(100, pct) + '%; background: ' + (over ? '#D16A6A' : ahead ? '#D9A441' : '#E8EAEE'),
+      histNote: overCount ? 'passou em ' + overCount + (overCount > 1 ? ' meses' : ' mês') : 'dentro em todos',
+      limitLine: 'position: absolute; left: 0; right: 0; bottom: ' + (lineBottom - 16) + 'px; border-top: 1px dashed #6B717D',
+      limitLabel: 'position: absolute; right: 0; bottom: ' + (lineBottom - 14) + 'px; font-size: 10px; color: #8B919D',
+      widgetUsed: Math.min(130, pct),
+    };
+  }
+}
+</script>
+</body>
+</html>

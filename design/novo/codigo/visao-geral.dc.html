@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Visão geral — novo visual</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0F1013}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 844px; position: relative; background: #0F1013; color: #E8EAEE; font-family: Inter, system-ui, sans-serif; font-feature-settings: 'tnum' 1, 'cv11' 1; padding: 48px 0 64px; box-sizing: border-box">
+
+<!-- Cabeçalho -->
+<header style="display: flex; align-items: center; padding: 0 8px 0 20px">
+<h1 style="margin: 0; flex: 1; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em">Visão geral</h1>
+<button type="button" aria-label="Mês anterior" style="width: 40px; height: 44px; border: 0; background: transparent; color: #A3A9B5; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+</button>
+<span style="font-size: 14px; font-weight: 500; min-width: 64px; text-align: center">nov 2026</span>
+<button type="button" aria-label="Próximo mês" style="width: 40px; height: 44px; border: 0; background: transparent; color: #A3A9B5; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+</button>
+</header>
+
+<!-- Saldo do mês -->
+<section style="padding: 20px 20px 24px; border-bottom: 1px solid #1C1E23">
+<p style="margin: 0; font-size: 12px; color: #8B919D">Saldo previsto do mês</p>
+<p style="margin: 4px 0 0; font-size: 34px; line-height: 40px; font-weight: 600; letter-spacing: -0.02em; color: #5CC28E">R$ 3.854,79</p>
+<p style="margin: 4px 0 0; font-size: 12px; color: #8B919D">31% das receitas · out fechou em R$ 2.910,02</p>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 20px">
+<div>
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<span style="font-size: 12px; color: #8B919D">Receitas</span>
+<span style="font-size: 12px; color: #8B919D">80%</span>
+</div>
+<p style="margin: 2px 0 0; font-size: 17px; font-weight: 600">12.303,40</p>
+<div style="height: 4px; border-radius: 2px; background: #23252B; margin-top: 8px; overflow: hidden"><div style="width: 80%; height: 100%; background: #5CC28E"></div></div>
+<p style="margin: 6px 0 0; font-size: 12px; color: #8B919D">falta receber 2.400,00</p>
+</div>
+<a href="contas-a-pagar.dc.html" aria-label="Ver contas a pagar" style="display: block; color: inherit; text-decoration: none">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<span style="font-size: 12px; color: #8B919D">Contas a pagar</span>
+<span style="font-size: 12px; color: #8B919D">85%</span>
+</div>
+<p style="margin: 2px 0 0; font-size: 17px; font-weight: 600">8.448,61</p>
+<div style="height: 4px; border-radius: 2px; background: #23252B; margin-top: 8px; overflow: hidden"><div style="width: 85%; height: 100%; background: #E8EAEE"></div></div>
+<p style="margin: 6px 0 0; font-size: 12px; color: #8B919D">em aberto 1.295,43 <span style="color: #9EA2FF">· ver ›</span></p>
+</a>
+</div>
+</section>
+
+<!-- Limite do mês -->
+<section style="padding: 20px 20px 24px; border-bottom: 1px solid #1C1E23">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Limite do mês</h2>
+<a href="metodologia.dc.html" style="font-size: 13px; color: #9EA2FF; text-decoration: none">Ajustar</a>
+</div>
+<div style="display: flex; align-items: baseline; gap: 8px; margin-top: 10px">
+<span style="font-size: 24px; font-weight: 600">16% livre</span>
+<span style="font-size: 12px; color: #8B919D">1.551,39 de folga em 10.000,00</span>
+</div>
+<div style="position: relative; height: 8px; border-radius: 4px; background: #23252B; margin-top: 12px">
+<div style="position: absolute; left: 0; top: 0; bottom: 0; width: 84%; border-radius: 4px; background: #E8EAEE"></div>
+<div style="position: absolute; left: 93%; top: -4px; width: 2px; height: 16px; background: #8B919D"></div>
+</div>
+<p style="margin: 8px 0 0; font-size: 12px; color: #8B919D">84% usado no dia 28 de 30 · dentro do ritmo (traço = esperado para hoje)</p>
+</section>
+
+<!-- Categorias -->
+<section style="padding: 20px 20px 12px; border-bottom: 1px solid #1C1E23">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Despesas por categoria</h2>
+<a href="#" style="font-size: 13px; color: #9EA2FF; text-decoration: none">Ver todas</a>
+</div>
+<p style="margin: 4px 0 8px; font-size: 12px; color: #8B919D">7.996,81 no mês · coluna à direita: vs média de 3 meses</p>
+<sc-for list="{{ cats }}" as="c" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 88px 44px; align-items: center; column-gap: 10px; height: 44px; border-top: 1px solid #1C1E23">
+<div style="min-width: 0">
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="{{ c.dot }}"></span>
+<span style="font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ c.name }}</span>
+</div>
+<div style="height: 3px; border-radius: 2px; background: #1C1E23; margin: 6px 0 0 16px"><div style="{{ c.bar }}"></div></div>
+</div>
+<span style="font-size: 14px; font-weight: 500; text-align: right">{{ c.value }}</span>
+<span style="{{ c.deltaStyle }}">{{ c.delta }}</span>
+</div>
+</sc-for>
+</section>
+
+<!-- Próximos 7 dias -->
+<section style="padding: 20px 20px 12px; border-bottom: 1px solid #1C1E23">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Vence nos próximos 7 dias</h2>
+<span style="font-size: 14px; font-weight: 600">3.000,46</span>
+</div>
+<sc-for list="{{ upcoming }}" as="u" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 52px; border-top: 1px solid #1C1E23; margin-top: 8px; padding-top: 8px">
+<div style="width: 40px; flex-shrink: 0; text-align: center">
+<p style="margin: 0; font-size: 11px; color: #8B919D; text-transform: uppercase; letter-spacing: 0.04em">{{ u.wd }}</p>
+<p style="{{ u.dayStyle }}">{{ u.day }}</p>
+</div>
+<div style="flex: 1; min-width: 0">
+<p style="margin: 0; font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ u.title }}</p>
+<p style="{{ u.subStyle }}">{{ u.sub }}</p>
+</div>
+<span style="font-size: 14px; font-weight: 500">{{ u.value }}</span>
+</div>
+</sc-for>
+</section>
+
+<!-- Próximos meses -->
+<section style="padding: 20px 20px 24px; border-bottom: 1px solid #1C1E23">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">A pagar nos próximos 6 meses</h2>
+<span style="font-size: 12px; color: #8B919D">média 2.117/mês</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; align-items: end; height: 132px; margin-top: 16px">
+<sc-for list="{{ months }}" as="m" hint-placeholder-count="6">
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%">
+<span style="font-size: 11px; color: #A3A9B5">{{ m.value }}</span>
+<div style="{{ m.bar }}"></div>
+<span style="font-size: 11px; color: #8B919D">{{ m.label }}</span>
+</div>
+</sc-for>
+</div>
+<p style="margin: 12px 0 0; font-size: 12px; color: #8B919D">Dezembro concentra a 1ª parcela do IPVA e 3 parcelamentos.</p>
+</section>
+
+<!-- Contas -->
+<section style="padding: 20px 20px 24px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Contas</h2>
+<span style="font-size: 14px; font-weight: 600">23.841,30</span>
+</div>
+<sc-for list="{{ accounts }}" as="a" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 10px; height: 48px; border-top: 1px solid #1C1E23; margin-top: 4px">
+<span style="{{ a.dot }}"></span>
+<div style="flex: 1; min-width: 0">
+<p style="margin: 0; font-size: 14px">{{ a.name }}</p>
+<p style="margin: 1px 0 0; font-size: 12px; color: #8B919D">{{ a.kind }}</p>
+</div>
+<span style="{{ a.valueStyle }}">{{ a.value }}</span>
+</div>
+</sc-for>
+</section>
+
+<!-- Barra de abas -->
+<nav aria-label="Navegação principal" style="position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: #0F1013; border-top: 1px solid #23252B; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center">
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #E8EAEE; text-decoration: none; font-size: 10px; font-weight: 600">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>Visão geral</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"></path><path d="M4 7h16"></path><path d="m16 21 4-4-4-4"></path><path d="M20 17H4"></path></svg>Transações</a>
+<div style="display: flex; justify-content: center">
+<a href="nova-transacao.dc.html" aria-label="Nova transação" style="width: 44px; height: 44px; border-radius: 12px; background: #E8EAEE; color: #0F1013; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+</a>
+</div>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"></rect><path d="M2 10h20"></path></svg>Faturas</a>
+<a href="mais.dc.html" style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"></path><path d="M4 6h16"></path><path d="M4 18h16"></path></svg>Mais
+<span style="position: absolute; top: 0; left: 50%; margin-left: 8px; width: 7px; height: 7px; border-radius: 99px; background: #9EA2FF"></span>
+</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1790}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const fmt = (v) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const spend = [66, 120, 413, 141, 0, 214, 104, 2350, 189, 0, 142, 132, 98, 162, 0, 304, 61, 0, 155, 0, 241, 86, 377, 113, 140, 0, 238, 0, 0, 0];
+    const max = 2350, cap = 600;
+    const days = spend.map((v, i) => {
+      const future = i >= 28;
+      const h = v === 0 ? 2 : Math.max(4, Math.round((Math.min(v, cap) / cap) * 116));
+      const bg = future ? '#23252B' : v > cap ? '#D9A441' : v > 229 ? '#9EA2FF' : '#5B5F9E';
+      return { style: 'flex: 1; height: ' + (future ? 2 : h) + 'px; border-radius: 2px 2px 0 0; background: ' + bg };
+    });
+    const bucketDefs = [
+      ['Essencial', '50%', 5120.4, 6151.7, '#9EA2FF'],
+      ['Estilo de vida', '30%', 3402.1, 3691.02, '#D9A441'],
+      ['Futuro', '20%', 520, 2460.68, '#5CC28E'],
+    ];
+    const buckets = bucketDefs.map(([name, pct, spent, quota, color]) => {
+      const r = spent / quota;
+      const left = quota - spent;
+      return {
+        name, pct, spent: fmt(spent), quota: fmt(quota),
+        spentStyle: 'font-weight: 600; color: ' + (r > 0.93 ? '#D9A441' : '#E8EAEE'),
+        barStyle: 'position: absolute; left: 0; top: 0; bottom: 0; width: ' + Math.min(100, r * 100).toFixed(1) + '%; border-radius: 3px; background: ' + color,
+        note: Math.round(r * 100) + '% usado · ' + (left >= 0 ? 'sobram ' + fmt(left) : 'passou ' + fmt(-left)) + (r > 0.93 ? ' · acima do ritmo' : ''),
+      };
+    });
+    const catDefs = [
+      ['Moradia', 3342.9, '#5A9BC9', '+2%', 0],
+      ['Mercado', 1256.48, '#4FB37E', '+11%', 1],
+      ['Saúde', 703, '#D16A6A', '0%', 0],
+      ['Restaurantes', 545.9, '#D98A4E', '+24%', 1],
+      ['Educação', 520, '#5CA9A0', '0%', 0],
+      ['Outras 4', 1628.53, '#6B717D', '−6%', -1],
+    ];
+    const cats = catDefs.map(([name, v, color, delta, dir]) => ({
+      name, value: fmt(v), delta,
+      dot: 'width: 8px; height: 8px; flex-shrink: 0; border-radius: 99px; background: ' + color,
+      bar: 'height: 100%; border-radius: 2px; width: ' + ((v / 3342.9) * 100).toFixed(1) + '%; background: ' + color,
+      deltaStyle: 'font-size: 12px; text-align: right; color: ' + (dir > 0 ? '#D9A441' : dir < 0 ? '#5CC28E' : '#8B919D'),
+    }));
+    const upcoming = [
+      { wd: 'seg', day: '30', title: 'Condomínio', sub: 'Itaú · débito', value: '690,00' },
+      { wd: 'seg', day: '30', title: 'Seguro do carro', sub: 'Nubank · boleto', value: '605,43' },
+      { wd: 'qua', day: '02', title: 'IPVA — parcela 1/3', sub: 'Nubank', value: '412,00' },
+      { wd: 'sáb', day: '05', title: 'Fatura Itaú Visa dez/26', sub: 'fechou 25/11 · 14 compras', value: '1.293,03' },
+    ].map((u) => ({
+      ...u,
+      dayStyle: 'margin: 1px 0 0; font-size: ' + (u.late ? '13px' : '17px') + '; font-weight: 600; color: ' + (u.late ? '#D16A6A' : '#E8EAEE'),
+      subStyle: 'margin: 1px 0 0; font-size: 12px; color: ' + (u.late ? '#D16A6A' : '#8B919D'),
+    }));
+    const monthsDefs = [['dez', 7412], ['jan', 2910], ['fev', 962], ['mar', 490], ['abr', 490], ['mai', 490]];
+    const months = monthsDefs.map(([label, v], i) => ({
+      label, value: v >= 1000 ? (v / 1000).toFixed(1).replace('.', ',') + ' mil' : String(v),
+      bar: 'width: 100%; height: ' + Math.max(4, Math.round((v / 7412) * 84)) + 'px; border-radius: 3px 3px 0 0; background: ' + (i === 0 ? '#9EA2FF' : '#3A3D5C'),
+    }));
+    const accounts = [
+      ['Itaú', 'Conta corrente', 21235.64, '#E07B3F'],
+      ['Nubank', 'Conta corrente', 5638, '#8E6BD9'],
+      ['Carteira', 'Dinheiro', 122, '#4FB37E'],
+      ['Cartão Nubank', 'fatura aberta dez/26', -1861.31, '#8E6BD9'],
+      ['Itaú Visa', 'fatura fechada dez/26', -1293.03, '#E07B3F'],
+    ].map(([name, kind, v, color]) => ({
+      name, kind, value: (v < 0 ? '−' : '') + fmt(Math.abs(v)),
+      dot: 'width: 8px; height: 8px; flex-shrink: 0; border-radius: 99px; background: ' + color,
+      valueStyle: 'font-size: 14px; font-weight: 500; color: ' + (v < 0 ? '#D16A6A' : '#E8EAEE'),
+    }));
+    return { days, buckets, cats, upcoming, months, accounts };
+  }
+}
+</script>
+</body>
+</html>

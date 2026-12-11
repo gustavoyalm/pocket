@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Contas — novo visual</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0F1013}
+button{font:inherit;cursor:pointer}
+input{font:inherit}
+.scroll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0F1013; color: #E8EAEE; font-family: Inter, system-ui, sans-serif; font-feature-settings: 'tnum' 1, 'cv11' 1">
+
+<div class="scroll" style="position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; padding: 44px 0 96px; box-sizing: border-box">
+
+<header style="display: flex; align-items: center; gap: 4px; padding: 0 12px 0 6px">
+<a href="mais.dc.html" aria-label="Voltar" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #A3A9B5">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+</a>
+<h1 style="margin: 0; flex: 1; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em">Contas</h1>
+<button type="button" onClick="{{ newAccount }}" style="height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #2A2D34; background: transparent; color: #E8EAEE; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 6px">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>Nova</button>
+</header>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 14px 20px 0; border-top: 1px solid #1C1E23; border-bottom: 1px solid #1C1E23">
+<div style="padding: 12px 0">
+<p style="margin: 0; font-size: 12px; color: #8B919D">Em contas</p>
+<p style="margin: 3px 0 0; font-size: 15px; font-weight: 600">26.995,64</p>
+</div>
+<div style="padding: 12px 0 12px 14px; border-left: 1px solid #1C1E23">
+<p style="margin: 0; font-size: 12px; color: #8B919D">Cartões</p>
+<p style="margin: 3px 0 0; font-size: 15px; font-weight: 600; color: #D16A6A">−6.565,97</p>
+</div>
+<div style="padding: 12px 0 12px 14px; border-left: 1px solid #1C1E23">
+<p style="margin: 0; font-size: 12px; color: #8B919D">Líquido</p>
+<p style="margin: 3px 0 0; font-size: 15px; font-weight: 600">20.429,67</p>
+</div>
+</div>
+
+<sc-for list="{{ sections }}" as="s" hint-placeholder-count="2">
+<section style="margin-top: 20px">
+<div style="display: flex; justify-content: space-between; padding: 0 20px 6px">
+<h2 style="margin: 0; font-size: 12px; font-weight: 500; color: #8B919D">{{ s.title }}</h2>
+<span style="font-size: 12px; color: #8B919D">{{ s.note }}</span>
+</div>
+<sc-for list="{{ s.items }}" as="a" hint-placeholder-count="3">
+<button type="button" onClick="{{ a.open }}" style="width: 100%; display: block; padding: 12px 20px; border: 0; border-top: 1px solid #1C1E23; background: transparent; color: inherit; text-align: left">
+<span style="display: flex; align-items: baseline; gap: 10px">
+<span style="{{ a.dot }}"></span>
+<span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 500">{{ a.name }}</span>
+<span style="{{ a.valueStyle }}">{{ a.value }}</span>
+</span>
+<span style="display: flex; gap: 10px; margin: 3px 0 0 18px; font-size: 12px; color: #8B919D">
+<span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ a.meta }}</span>
+<span>{{ a.side }}</span>
+</span>
+<sc-if value="{{ a.isCard }}" hint-placeholder-val="{{ false }}">
+<span style="display: block; height: 3px; border-radius: 2px; background: #23252B; margin: 10px 0 0 18px"><span style="{{ a.bar }}"></span></span>
+</sc-if>
+</button>
+</sc-for>
+</section>
+</sc-for>
+<button type="button" style="width: 100%; height: 48px; margin-top: 8px; padding: 0 20px; border: 0; border-top: 1px solid #1C1E23; background: transparent; color: #8B919D; font-size: 14px; text-align: left; display: flex; align-items: center; justify-content: space-between">1 conta arquivada<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4A4E58" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+</div>
+
+<!-- Folha de edição -->
+<sc-if value="{{ sheetOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 5">
+<button type="button" aria-label="Fechar" onClick="{{ close }}" style="position: absolute; inset: 0; border: 0; background: rgba(0,0,0,0.6)"></button>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; max-height: 92%; overflow-y: auto; padding: 8px 20px 24px; box-sizing: border-box; border-radius: 16px 16px 0 0; background: #17181C; border-top: 1px solid #26282E">
+<div style="width: 36px; height: 4px; border-radius: 99px; background: #3A3D45; margin: 0 auto 12px"></div>
+<p style="margin: 0 0 8px; font-size: 16px; font-weight: 600">{{ sheetTitle }}</p>
+
+<label style="display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid #23252B">
+<span style="width: 110px; flex-shrink: 0; font-size: 14px; color: #8B919D">Nome</span>
+<input type="text" value="{{ edit.name }}" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: #E8EAEE; font-size: 15px">
+</label>
+<div style="padding: 12px 0; border-bottom: 1px solid #23252B">
+<span style="display: block; font-size: 14px; color: #8B919D; margin-bottom: 8px">Tipo</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{ typeChips }}" as="t" hint-placeholder-count="5">
+<button type="button" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button>
+</sc-for>
+</div>
+</div>
+
+<sc-if value="{{ editIsCard }}" hint-placeholder-val="{{ false }}">
+<div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 1px solid #23252B">
+<label style="display: block; padding: 10px 0">
+<span style="display: block; font-size: 12px; color: #8B919D">Limite</span>
+<input type="text" value="{{ edit.limit }}" style="width: 100%; margin-top: 2px; border: 0; outline: none; background: transparent; color: #E8EAEE; font-size: 15px">
+</label>
+<label style="display: block; padding: 10px 0 10px 14px; border-left: 1px solid #23252B">
+<span style="display: block; font-size: 12px; color: #8B919D">Finais do cartão</span>
+<input type="text" value="{{ edit.finals }}" style="width: 100%; margin-top: 2px; border: 0; outline: none; background: transparent; color: #E8EAEE; font-size: 15px">
+</label>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 1px solid #23252B">
+<label style="display: block; padding: 10px 0">
+<span style="display: block; font-size: 12px; color: #8B919D">Fecha dia</span>
+<input type="text" value="{{ edit.closing }}" style="width: 100%; margin-top: 2px; border: 0; outline: none; background: transparent; color: #E8EAEE; font-size: 15px">
+</label>
+<label style="display: block; padding: 10px 0 10px 14px; border-left: 1px solid #23252B">
+<span style="display: block; font-size: 12px; color: #8B919D">Vence dia</span>
+<input type="text" value="{{ edit.due }}" style="width: 100%; margin-top: 2px; border: 0; outline: none; background: transparent; color: #E8EAEE; font-size: 15px">
+</label>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid #23252B">
+<span style="flex: 1; font-size: 14px; color: #8B919D">Importar a partir da fatura</span>
+<span style="font-size: 15px">ago/26</span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ editNotCard }}" hint-placeholder-val="{{ true }}">
+<label style="display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid #23252B">
+<span style="width: 110px; flex-shrink: 0; font-size: 14px; color: #8B919D">Saldo inicial</span>
+<input type="text" value="{{ edit.initial }}" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: #E8EAEE; font-size: 15px">
+</label>
+</sc-if>
+
+<div style="display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid #23252B">
+<span style="width: 110px; flex-shrink: 0; font-size: 14px; color: #8B919D">Cor</span>
+<div role="radiogroup" aria-label="Cor" style="display: flex; gap: 8px">
+<sc-for list="{{ swatches }}" as="w" hint-placeholder-count="6">
+<button type="button" role="radio" aria-label="{{ w.color }}" onClick="{{ w.pick }}" style="{{ w.style }}"></button>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; gap: 8px; margin-top: 16px">
+<button type="button" style="height: 48px; padding: 0 16px; border-radius: 10px; border: 1px solid #2A2D34; background: transparent; color: #A3A9B5; font-size: 15px">Arquivar</button>
+<button type="button" onClick="{{ close }}" style="flex: 1; height: 48px; border-radius: 10px; border: 0; background: #E8EAEE; color: #0F1013; font-size: 15px; font-weight: 600">Salvar</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<nav aria-label="Navegação principal" style="position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: #0F1013; border-top: 1px solid #23252B; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center">
+<a href="visao-geral.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>Visão geral</a>
+<a href="transacoes.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"></path><path d="M4 7h16"></path><path d="m16 21 4-4-4-4"></path><path d="M20 17H4"></path></svg>Transações</a>
+<div style="display: flex; justify-content: center">
+<a href="nova-transacao.dc.html" aria-label="Nova transação" style="width: 44px; height: 44px; border-radius: 12px; background: #E8EAEE; color: #0F1013; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+</a>
+</div>
+<a href="faturas.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"></rect><path d="M2 10h20"></path></svg>Faturas</a>
+<a href="mais.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #E8EAEE; text-decoration: none; font-size: 10px; font-weight: 600">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"></path><path d="M4 6h16"></path><path d="M4 18h16"></path></svg>Mais</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { open: null, type: null, color: null };
+  }
+  renderVals() {
+    const s = this.state;
+    const set = (p) => this.setState(p);
+    const fmt = (v) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const A = [
+      { id: 'itau', name: 'Itaú', type: 'Conta corrente', color: '#E07B3F', balance: 21235.64, projected: 20545.64, initial: 5400 },
+      { id: 'nu', name: 'Nubank', type: 'Conta corrente', color: '#8E6BD9', balance: 5638, projected: 7626, initial: 3200 },
+      { id: 'cart', name: 'Carteira', type: 'Dinheiro', color: '#4FB37E', balance: 122, projected: 122, initial: 180 },
+      { id: 'cnu', name: 'Cartão Nubank', type: 'Cartão de crédito', color: '#8E6BD9', debt: 4800.91, limit: 9000, closing: 3, due: 10, finals: '4821' },
+      { id: 'visa', name: 'Itaú Visa', type: 'Cartão de crédito', color: '#E07B3F', debt: 1765.06, limit: 6000, closing: 25, due: 5, finals: '1934' },
+    ];
+    const open = (a) => () => set({ open: a.id, type: a.type, color: a.color });
+    const accounts = A.filter((a) => !a.debt).map((a) => ({
+      name: a.name, isCard: false, open: open(a),
+      value: fmt(a.balance), valueStyle: 'font-size: 15px; font-weight: 500',
+      meta: a.type, side: a.projected !== a.balance ? 'fim do mês ' + fmt(a.projected) : '',
+      dot: 'width: 8px; height: 8px; flex-shrink: 0; border-radius: 99px; background: ' + a.color,
+    }));
+    const cards = A.filter((a) => a.debt).map((a) => {
+      const pct = a.debt / a.limit;
+      return {
+        name: a.name, isCard: true, open: open(a),
+        value: '−' + fmt(a.debt), valueStyle: 'font-size: 15px; font-weight: 500; color: #D16A6A',
+        meta: 'final ' + a.finals + ' · fecha ' + a.closing + ' · vence ' + a.due,
+        side: 'disponível ' + fmt(a.limit - a.debt),
+        dot: 'width: 8px; height: 8px; flex-shrink: 0; border-radius: 99px; background: ' + a.color,
+        bar: 'display: block; height: 100%; width: ' + (pct * 100).toFixed(1) + '%; background: #E8EAEE; border-radius: 2px',
+      };
+    });
+    const sections = [
+      { title: 'Contas', note: 'saldo atual', items: accounts },
+      { title: 'Cartões de crédito', note: 'dívida total', items: cards },
+    ];
+    const cur = A.find((a) => a.id === s.open) || { name: '', type: s.type || 'Conta corrente', initial: 0 };
+    const types = ['Conta corrente', 'Poupança', 'Dinheiro', 'Cartão de crédito', 'Investimentos'];
+    const typeChips = types.map((t) => ({
+      label: t, pick: () => set({ type: t }),
+      style: 'height: 32px; padding: 0 10px; border-radius: 8px; font-size: 13px; ' + (s.type === t ? 'border: 1px solid #6C70E0; background: #191A2B; color: #C7C9FF' : 'border: 1px solid #2A2D34; background: transparent; color: #C4C8D0'),
+    }));
+    const swatches = ['#8E6BD9', '#E07B3F', '#4FB37E', '#5A9BC9', '#D16A6A', '#C9A94A'].map((c) => ({
+      color: c, pick: () => set({ color: c }),
+      style: 'width: 28px; height: 28px; padding: 0; border-radius: 99px; background: ' + c + '; border: 2px solid ' + (s.color === c ? '#E8EAEE' : 'transparent') + '; box-shadow: inset 0 0 0 2px #17181C',
+    }));
+    const editIsCard = s.type === 'Cartão de crédito';
+    return {
+      sections, typeChips, swatches,
+      sheetOpen: !!s.open, sheetTitle: s.open === 'new' ? 'Nova conta' : 'Editar ' + cur.name,
+      edit: { name: cur.name, limit: cur.limit ? fmt(cur.limit) : '', finals: cur.finals || '', closing: cur.closing ? String(cur.closing) : '', due: cur.due ? String(cur.due) : '', initial: fmt(cur.initial || 0) },
+      editIsCard, editNotCard: !editIsCard,
+      newAccount: () => set({ open: 'new', type: 'Conta corrente', color: '#5A9BC9' }),
+      close: () => set({ open: null }),
+    };
+  }
+}
+</script>
+</body>
+</html>

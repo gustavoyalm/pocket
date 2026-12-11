@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Widget 2x2 — estados</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 720px; height: 640px; box-sizing: border-box; padding: 32px; background: linear-gradient(160deg, #3B4A5E 0%, #6E6A80 55%, #B49A8E 100%); font-family: Inter, system-ui, sans-serif; color: #FFFFFF; display: flex; flex-direction: column; gap: 20px">
+<div>
+<p style="margin: 0; font-size: 18px; font-weight: 600">Widget 2x2 · limite de contas a pagar</p>
+<p style="margin: 4px 0 0; font-size: 13px; color: rgba(255,255,255,0.8)">Anel = quanto do limite já foi. Traço = onde deveria estar pelo dia do mês. Sem valores em reais.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 32px; justify-items: center">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 10px">
+<dc-import name="WidgetLimite" used="{{ 84 }}" elapsed="{{ 93 }}" days-left="{{ 2 }}" theme="dark" hint-size="168px,168px"></dc-import>
+<span style="font-size: 12px; color: rgba(255,255,255,0.85)">Folga · dentro do ritmo</span>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 10px">
+<dc-import name="WidgetLimite" used="{{ 71 }}" elapsed="{{ 50 }}" days-left="{{ 15 }}" theme="dark" hint-size="168px,168px"></dc-import>
+<span style="font-size: 12px; color: rgba(255,255,255,0.85)">Atenção · gastando rápido</span>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 10px">
+<dc-import name="WidgetLimite" used="{{ 108 }}" elapsed="{{ 93 }}" days-left="{{ 2 }}" theme="dark" hint-size="168px,168px"></dc-import>
+<span style="font-size: 12px; color: rgba(255,255,255,0.85)">Estourou o limite</span>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 10px">
+<dc-import name="WidgetLimite" used="{{ 84 }}" elapsed="{{ 93 }}" days-left="{{ 2 }}" theme="light" hint-size="168px,168px"></dc-import>
+<span style="font-size: 12px; color: rgba(255,255,255,0.85)">Tema claro</span>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 10px">
+<dc-import name="WidgetLimite" used="{{ 94 }}" elapsed="{{ 80 }}" days-left="{{ 6 }}" theme="light" hint-size="168px,168px"></dc-import>
+<span style="font-size: 12px; color: rgba(255,255,255,0.85)">Claro · atenção</span>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 10px">
+<dc-import name="WidgetLimite" used="{{ 84 }}" elapsed="{{ 93 }}" days-left="{{ 2 }}" theme="dark" opacity="{{ 55 }}" hint-size="168px,168px"></dc-import>
+<span style="font-size: 12px; color: rgba(255,255,255,0.85)">Transparência 55% (ajuste da One UI)</span>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":720,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

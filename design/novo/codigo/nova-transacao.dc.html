@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Nova transação — novo visual</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0F1013}
+button{font:inherit;cursor:pointer}
+input{font:inherit}
+input::placeholder{color:#6B717D}
+.scroll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0F1013; color: #E8EAEE; font-family: Inter, system-ui, sans-serif; font-feature-settings: 'tnum' 1, 'cv11' 1">
+
+<div class="scroll" style="position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; padding: 40px 0 100px; box-sizing: border-box">
+
+<header style="display: flex; align-items: center; padding: 0 8px">
+<a href="visao-geral.dc.html" aria-label="Fechar" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #A3A9B5">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+</a>
+<h1 style="margin: 0; flex: 1; text-align: center; font-size: 16px; font-weight: 600">Nova transação</h1>
+<span style="width: 44px"></span>
+</header>
+
+<!-- Tipo -->
+<div role="radiogroup" aria-label="Tipo" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; margin: 12px 20px 0; padding: 3px; border-radius: 10px; background: #17181C; border: 1px solid #23252B">
+<sc-for list="{{ types }}" as="t" hint-placeholder-count="3">
+<button type="button" role="radio" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button>
+</sc-for>
+</div>
+
+<!-- Valor -->
+<div style="padding: 28px 20px 8px; text-align: center">
+<p style="margin: 0; font-size: 12px; color: #8B919D">Valor</p>
+<p style="{{ amountStyle }}"><span style="font-size: 22px; color: #8B919D; font-weight: 500; vertical-align: 10px">R$ </span>489,90</p>
+<sc-if value="{{ showInstallmentTotal }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 6px 0 0; font-size: 12px; color: #8B919D">{{ installmentText }}</p>
+</sc-if>
+</div>
+
+<!-- Campos -->
+<div style="margin: 16px 20px 0; border-top: 1px solid #1C1E23">
+
+<label style="display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid #1C1E23">
+<span style="width: 92px; flex-shrink: 0; font-size: 14px; color: #8B919D">Descrição</span>
+<input type="text" value="Notebook Dell" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: #E8EAEE; font-size: 15px">
+</label>
+
+<sc-if value="{{ isTransfer }}" hint-placeholder-val="{{ false }}">
+<div>
+<button type="button" style="width: 100%; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0; border: 0; border-bottom: 1px solid #1C1E23; background: transparent; color: #E8EAEE; text-align: left">
+<span style="width: 92px; flex-shrink: 0; font-size: 14px; color: #8B919D">De</span>
+<span style="flex: 1; font-size: 15px; display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 99px; background: #E07B3F"></span>Itaú</span>
+<span style="font-size: 12px; color: #8B919D">saldo 21.235,64</span>
+</button>
+<button type="button" style="width: 100%; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0; border: 0; border-bottom: 1px solid #1C1E23; background: transparent; color: #E8EAEE; text-align: left">
+<span style="width: 92px; flex-shrink: 0; font-size: 14px; color: #8B919D">Para</span>
+<span style="flex: 1; font-size: 15px; display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 99px; background: #8E6BD9"></span>Cartão Nubank</span>
+<span style="font-size: 12px; color: #C7C9FF">paga fatura dez/26</span>
+</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ notTransfer }}" hint-placeholder-val="{{ true }}">
+<div>
+<button type="button" style="width: 100%; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0; border: 0; border-bottom: 1px solid #1C1E23; background: transparent; color: #E8EAEE; text-align: left">
+<span style="width: 92px; flex-shrink: 0; font-size: 14px; color: #8B919D">Categoria</span>
+<span style="flex: 1; font-size: 15px; display: flex; align-items: center; gap: 8px"><span style="{{ catDot }}"></span>{{ category }}</span>
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4A4E58" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+</button>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 0 12px 104px; border-bottom: 1px solid #1C1E23">
+<span style="font-size: 12px; color: #6B717D; width: 100%">Mais usadas</span>
+<sc-for list="{{ quickCats }}" as="q" hint-placeholder-count="3">
+<button type="button" onClick="{{ q.pick }}" style="{{ q.style }}">{{ q.name }}</button>
+</sc-for>
+</div>
+
+<div role="radiogroup" aria-label="Conta" style="padding: 12px 0; border-bottom: 1px solid #1C1E23">
+<span style="display: block; font-size: 14px; color: #8B919D; margin-bottom: 10px">Conta</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{ accounts }}" as="a" hint-placeholder-count="5">
+<button type="button" role="radio" onClick="{{ a.pick }}" style="{{ a.style }}"><span style="{{ a.dot }}"></span>{{ a.name }}</button>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+
+<div style="display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid #1C1E23">
+<span style="width: 92px; flex-shrink: 0; font-size: 14px; color: #8B919D">Data</span>
+<div style="flex: 1; display: flex; gap: 6px">
+<button type="button" style="height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid #6C70E0; background: #191A2B; color: #C7C9FF; font-size: 13px">Hoje</button>
+<button type="button" style="height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid #2A2D34; background: transparent; color: #C4C8D0; font-size: 13px">Ontem</button>
+<button type="button" style="height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid #2A2D34; background: transparent; color: #C4C8D0; font-size: 13px">28/11</button>
+</div>
+</div>
+
+<sc-if value="{{ isCard }}" hint-placeholder-val="{{ true }}">
+<div style="min-height: 52px; border-bottom: 1px solid #1C1E23; display: flex; align-items: center; gap: 12px">
+<span style="width: 92px; flex-shrink: 0; font-size: 14px; color: #8B919D">Parcelas</span>
+<div style="display: flex; align-items: center; border: 1px solid #2A2D34; border-radius: 8px">
+<button type="button" aria-label="Menos parcelas" onClick="{{ minus }}" style="width: 40px; height: 34px; border: 0; background: transparent; color: #A3A9B5; font-size: 18px">−</button>
+<span style="min-width: 32px; text-align: center; font-size: 15px; font-weight: 600">{{ installments }}x</span>
+<button type="button" aria-label="Mais parcelas" onClick="{{ plus }}" style="width: 40px; height: 34px; border: 0; background: transparent; color: #A3A9B5; font-size: 18px">+</button>
+</div>
+<span style="flex: 1; text-align: right; font-size: 12px; color: #8B919D">{{ invoiceText }}</span>
+</div>
+</sc-if>
+
+
+
+<label style="display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid #1C1E23">
+<span style="width: 92px; flex-shrink: 0; font-size: 14px; color: #8B919D">Tags</span>
+<input type="text" placeholder="viagem, trabalho…" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: #E8EAEE; font-size: 15px">
+</label>
+
+<sc-if value="{{ notCard }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid #1C1E23">
+<span style="flex: 1; font-size: 15px">{{ paidLabel }}</span>
+<button type="button" role="switch" aria-checked="{{ paid }}" aria-label="{{ paidLabel }}" onClick="{{ togglePaid }}" style="{{ switchStyle }}"><span style="{{ knobStyle }}"></span></button>
+</div>
+</sc-if>
+
+<label style="display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid #1C1E23">
+<span style="width: 92px; flex-shrink: 0; font-size: 14px; color: #8B919D">Observação</span>
+<input type="text" placeholder="opcional" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: #E8EAEE; font-size: 15px">
+</label>
+</div>
+</div>
+
+<!-- Salvar -->
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 20px 28px; background: #0F1013; border-top: 1px solid #23252B; display: flex; gap: 8px">
+<button type="button" style="height: 48px; padding: 0 16px; border-radius: 10px; border: 1px solid #2A2D34; background: transparent; color: #E8EAEE; font-size: 15px; font-weight: 500">Salvar e outra</button>
+<button type="button" style="flex: 1; height: 48px; border-radius: 10px; border: 0; background: #E8EAEE; color: #0F1013; font-size: 15px; font-weight: 600">{{ saveText }}</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { type: 'expense', account: 'Cartão Nubank', category: 'Compras', bucket: 'Estilo de vida', n: 10, paid: true };
+  }
+  renderVals() {
+    const s = this.state;
+    const set = (p) => this.setState(p);
+    const fmt = (v) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const typeDefs = [['expense', 'Despesa'], ['income', 'Receita'], ['transfer', 'Transferência']];
+    const types = typeDefs.map(([k, label]) => {
+      const on = s.type === k;
+      return { label, pick: () => set({ type: k, category: k === 'income' ? 'Salário' : 'Compras' }), style: 'height: 36px; border: 0; border-radius: 7px; font-size: 14px; font-weight: 500; ' + (on ? 'background: #2A2D34; color: #E8EAEE' : 'background: transparent; color: #8B919D') };
+    });
+    const CAT = { Compras: '#C9A94A', Mercado: '#4FB37E', Restaurantes: '#D98A4E', Transporte: '#7C83D9', Salário: '#5CC28E', Freelas: '#5CC28E', Rendimentos: '#5CC28E' };
+    const quick = s.type === 'income' ? ['Salário', 'Freelas', 'Rendimentos'] : ['Mercado', 'Restaurantes', 'Transporte', 'Compras'];
+    const chip = (on) => 'height: 32px; padding: 0 10px; border-radius: 8px; font-size: 13px; display: flex; align-items: center; gap: 6px; ' + (on ? 'border: 1px solid #6C70E0; background: #191A2B; color: #C7C9FF' : 'border: 1px solid #2A2D34; background: transparent; color: #C4C8D0');
+    const quickCats = quick.map((name) => ({ name, pick: () => set({ category: name }), style: chip(s.category === name) }));
+    const accDefs = [['Cartão Nubank', '#8E6BD9'], ['Itaú Visa', '#E07B3F'], ['Itaú', '#E07B3F'], ['Nubank', '#8E6BD9'], ['Carteira', '#4FB37E']];
+    const accounts = accDefs.map(([name, color]) => ({ name, pick: () => set({ account: name }), style: chip(s.account === name), dot: 'width: 7px; height: 7px; border-radius: 99px; background: ' + color }));
+    const isCardAcc = s.account === 'Cartão Nubank' || s.account === 'Itaú Visa';
+    const isCard = s.type === 'expense' && isCardAcc;
+    const buckets = ['Essencial', 'Estilo de vida', 'Futuro'].map((name) => ({ name, pick: () => set({ bucket: name }), style: chip(s.bucket === name) }));
+    const n = isCard ? s.n : 1;
+    const inv = s.account === 'Cartão Nubank' ? 'dez/26' : 'jan/27';
+    const last = s.account === 'Cartão Nubank' ? ['set/27', 'out/27', 'nov/27'] : ['out/27', 'nov/27', 'dez/27'];
+    const endMonths = { 1: inv };
+    const paidLabel = s.type === 'income' ? 'Já recebida' : s.type === 'transfer' ? 'Já efetivada' : 'Já paga';
+    return {
+      types, quickCats, accounts, buckets,
+      category: s.category, catDot: 'width: 8px; height: 8px; border-radius: 99px; background: ' + (CAT[s.category] || '#8B919D'),
+      isTransfer: s.type === 'transfer', notTransfer: s.type !== 'transfer', isExpense: s.type === 'expense',
+      isCard, notCard: !isCard, installments: s.n,
+      minus: () => set({ n: Math.max(1, s.n - 1) }), plus: () => set({ n: Math.min(24, s.n + 1) }),
+      invoiceText: n > 1 ? 'fatura ' + inv + ' até ' + (n === 10 ? last[0] : n + ' faturas') : 'entra na fatura ' + inv,
+      showInstallmentTotal: isCard && n > 1,
+      installmentText: n + 'x de 489,90 · total ' + fmt(489.9 * n),
+      amountStyle: 'margin: 4px 0 0; font-size: 44px; line-height: 52px; font-weight: 600; letter-spacing: -0.02em; color: ' + (s.type === 'income' ? '#5CC28E' : '#E8EAEE'),
+      paid: s.paid, paidLabel,
+      togglePaid: () => set({ paid: !s.paid }),
+      switchStyle: 'width: 48px; height: 28px; padding: 3px; border: 0; border-radius: 99px; display: flex; ' + (s.paid ? 'background: #5CC28E; justify-content: flex-end' : 'background: #2A2D34; justify-content: flex-start'),
+      knobStyle: 'width: 22px; height: 22px; border-radius: 99px; background: #FFFFFF',
+      saveText: s.type === 'transfer' ? 'Transferir' : isCard && n > 1 ? 'Lançar ' + n + ' parcelas' : 'Salvar',
+    };
+  }
+}
+</script>
+</body>
+</html>

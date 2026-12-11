@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
+  <defs>
+    <linearGradient id="coin" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE48A"/>
+      <stop offset="0.5" stop-color="#FFC53D"/>
+      <stop offset="1" stop-color="#E0900F"/>
+    </linearGradient>
+    <linearGradient id="coinIn" x1="1" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#FFE07A"/>
+      <stop offset="1" stop-color="#F5A623"/>
+    </linearGradient>
+    <linearGradient id="pocket" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DCDCE0"/>
+    </linearGradient>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="170%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2.2"/>
+      <feOffset dy="2.4"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.35"/></feComponentTransfer>
+      <feFlood flood-color="#000000"/>
+      <feComposite operator="in" in2="SourceAlpha"/>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="sh2" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.6"/>
+      <feOffset dy="1.4"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.3"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- coin -->
+  <g filter="url(#sh2)">
+    <circle cx="54" cy="40" r="13" fill="url(#coin)"/>
+    <circle cx="54" cy="40" r="9.6" fill="url(#coinIn)"/>
+    <circle cx="54" cy="40" r="9.6" fill="none" stroke="#FFF3C4" stroke-opacity="0.7" stroke-width="0.7"/>
+    <path d="M47.6 37.2 A7 7 0 0 1 52.2 33.2" stroke="#FFF8DF" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.95"/>
+  </g>
+
+  <!-- pocket -->
+  <g filter="url(#sh)">
+    <path d="M36 48 H72 Q76 48 75.6 52 L73.5 72 Q73.2 75 70.5 76.4 L56.5 83.2 Q54 84.4 51.5 83.2 L37.5 76.4 Q34.8 75 34.5 72 L32.4 52 Q32 48 36 48 Z" fill="url(#pocket)"/>
+  </g>
+  <!-- stitching -->
+  <path d="M35.3 53.6 H72.7" stroke="#A1A1A6" stroke-width="1" stroke-dasharray="2.2 1.8" stroke-linecap="round" fill="none" opacity="0.75"/>
+  <path d="M36.2 57.5 L37.8 71.6 Q38.1 73.4 39.7 74.2 L52.4 80.3 Q54 81.1 55.6 80.3 L68.3 74.2 Q69.9 73.4 70.2 71.6 L71.8 57.5" stroke="#A1A1A6" stroke-width="1" stroke-dasharray="2.2 1.8" stroke-linecap="round" fill="none" opacity="0.6"/>
+</svg>

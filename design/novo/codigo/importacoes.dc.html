@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Importações — novo visual</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0F1013}
+button{font:inherit;cursor:pointer}
+.scroll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0F1013; color: #E8EAEE; font-family: Inter, system-ui, sans-serif; font-feature-settings: 'tnum' 1, 'cv11' 1">
+
+<div class="scroll" style="position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; padding: 48px 0 160px; box-sizing: border-box">
+
+<!-- Cabeçalho -->
+<header style="display: flex; align-items: center; gap: 4px; padding: 0 8px 0 20px">
+<h1 style="margin: 0; flex: 1; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em">Importações</h1>
+<button type="button" aria-label="Conexões" style="width: 44px; height: 44px; border: 0; border-radius: 10px; background: transparent; color: #A3A9B5; display: flex; align-items: center; justify-content: center">
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+</button>
+<button type="button" aria-label="Sincronizar agora" onClick="{{ sync }}" style="width: 44px; height: 44px; border: 0; border-radius: 10px; background: transparent; color: #A3A9B5; display: flex; align-items: center; justify-content: center">
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{{ syncIconStyle }}"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path><path d="M16 16h5v5"></path></svg>
+</button>
+</header>
+<p style="margin: 2px 20px 0; font-size: 12px; color: #8B919D">{{ syncText }}</p>
+
+<!-- Abas -->
+<div role="tablist" style="display: flex; gap: 20px; margin: 16px 20px 0; border-bottom: 1px solid #23252B">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+<button type="button" role="tab" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}<sc-if value="{{ t.hasCount }}" hint-placeholder-val="{{ true }}"><span style="{{ t.countStyle }}">{{ t.count }}</span></sc-if></button>
+</sc-for>
+</div>
+
+<!-- PENDENTES -->
+<sc-if value="{{ isPending }}" hint-placeholder-val="{{ true }}">
+<div>
+<sc-if value="{{ noPending }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; padding: 48px 20px; text-align: center; font-size: 14px; line-height: 20px; color: #8B919D">Nada para revisar.<br>Compras novas chegam a cada 6 horas.</p>
+</sc-if>
+
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+<section>
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 20px 20px 8px">
+<h2 style="margin: 0; font-size: 12px; font-weight: 500; color: #8B919D">{{ g.label }}</h2>
+<span style="font-size: 12px; color: #8B919D">{{ g.total }}</span>
+</div>
+<sc-for list="{{ g.items }}" as="it" hint-placeholder-count="2">
+<article style="{{ it.rowStyle }}">
+<div style="display: flex; gap: 12px; align-items: flex-start">
+<button type="button" aria-label="Selecionar" onClick="{{ it.toggle }}" style="{{ it.checkStyle }}">
+<sc-if value="{{ it.selected }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if>
+</button>
+<div style="flex: 1; min-width: 0">
+<div style="display: flex; align-items: baseline; gap: 10px">
+<p style="margin: 0; flex: 1; min-width: 0; font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ it.title }}</p>
+<p style="{{ it.amountStyle }}">{{ it.amount }}</p>
+</div>
+<p style="margin: 2px 0 0; font-size: 12px; color: #8B919D; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ it.meta }}</p>
+<sc-if value="{{ it.hasFlags }}" hint-placeholder-val="{{ false }}">
+<p style="{{ it.flagStyle }}">{{ it.flags }}</p>
+</sc-if>
+
+<div style="display: flex; align-items: center; gap: 6px; margin-top: 8px">
+<button type="button" onClick="{{ it.pickCategory }}" style="{{ it.catStyle }}">
+<span style="{{ it.dotStyle }}"></span>
+<span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ it.category }}</span>
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B717D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="m6 9 6 6 6-6"></path></svg>
+</button>
+<span style="flex: 1"></span>
+<button type="button" aria-label="Rejeitar" onClick="{{ it.reject }}" style="width: 44px; height: 36px; border-radius: 8px; border: 1px solid #2A2D34; background: transparent; color: #A3A9B5; display: flex; align-items: center; justify-content: center">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+</button>
+<button type="button" aria-label="Aprovar" onClick="{{ it.approve }}" style="{{ it.approveStyle }}">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+</button>
+</div>
+</div>
+</div>
+</article>
+</sc-for>
+</section>
+</sc-for>
+</div>
+</sc-if>
+
+<!-- APROVADAS / REJEITADAS -->
+<sc-if value="{{ isDecided }}" hint-placeholder-val="{{ false }}">
+<div style="padding-top: 8px">
+<sc-for list="{{ decided }}" as="d" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid #1C1E23">
+<div style="flex: 1; min-width: 0">
+<p style="margin: 0; font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ d.title }}</p>
+<p style="margin: 2px 0 0; font-size: 12px; color: #8B919D">{{ d.meta }}</p>
+</div>
+<div style="text-align: right">
+<p style="margin: 0; font-size: 15px; font-weight: 500">{{ d.amount }}</p>
+<sc-if value="{{ d.session }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ d.undo }}" style="margin-top: 2px; padding: 0; border: 0; background: none; font-size: 12px; color: #9EA2FF">Desfazer</button>
+</sc-if>
+</div>
+</div>
+</sc-for>
+<sc-if value="{{ decidedEmpty }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; padding: 48px 20px; text-align: center; font-size: 14px; color: #8B919D">Nada por aqui ainda.</p>
+</sc-if>
+</div>
+</sc-if>
+</div>
+
+<!-- Barra de ação em lote -->
+<sc-if value="{{ showBulk }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 0; right: 0; bottom: 64px; padding: 10px 12px 10px 20px; background: #16171B; border-top: 1px solid #23252B; display: flex; align-items: center; gap: 8px">
+<p style="margin: 0; flex: 1; min-width: 0; font-size: 13px; color: #A3A9B5">{{ bulkText }}</p>
+<sc-if value="{{ hasSelection }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ rejectSelected }}" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #2A2D34; background: transparent; color: #E8EAEE; font-size: 14px; font-weight: 500">Rejeitar</button>
+</sc-if>
+<button type="button" onClick="{{ approveBulk }}" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 0; background: #E8EAEE; color: #0F1013; font-size: 14px; font-weight: 600">{{ bulkCta }}</button>
+</div>
+</sc-if>
+
+<!-- Folha de categorias -->
+<sc-if value="{{ sheetOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 5">
+<button type="button" aria-label="Fechar" onClick="{{ closeSheet }}" style="position: absolute; inset: 0; border: 0; background: rgba(0,0,0,0.6)"></button>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 0 28px; border-radius: 16px 16px 0 0; background: #17181C; border-top: 1px solid #26282E">
+<div style="width: 36px; height: 4px; border-radius: 99px; background: #3A3D45; margin: 0 auto 12px"></div>
+<div style="padding: 0 20px 8px">
+<p style="margin: 0; font-size: 16px; font-weight: 600">Categoria</p>
+<p style="margin: 2px 0 0; font-size: 12px; color: #8B919D">{{ sheetFor }}</p>
+</div>
+<sc-for list="{{ categories }}" as="c" hint-placeholder-count="8">
+<button type="button" onClick="{{ c.pick }}" style="width: 100%; height: 48px; padding: 0 20px; border: 0; background: transparent; color: #E8EAEE; font-size: 15px; display: flex; align-items: center; gap: 12px; text-align: left">
+<span style="{{ c.dotStyle }}"></span>
+<span style="flex: 1">{{ c.name }}</span>
+<span style="font-size: 12px; color: #8B919D">{{ c.share }}</span>
+<sc-if value="{{ c.on }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9EA2FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<!-- Barra de abas -->
+<nav aria-label="Navegação principal" style="position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: #0F1013; border-top: 1px solid #23252B; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center">
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>Visão geral</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"></path><path d="M4 7h16"></path><path d="m16 21 4-4-4-4"></path><path d="M20 17H4"></path></svg>Transações</a>
+<div style="display: flex; justify-content: center">
+<a href="nova-transacao.dc.html" aria-label="Nova transação" style="width: 44px; height: 44px; border-radius: 12px; background: #E8EAEE; color: #0F1013; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+</a>
+</div>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"></rect><path d="M2 10h20"></path></svg>Faturas</a>
+<a href="mais.dc.html" style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; color: #E8EAEE; text-decoration: none; font-size: 10px; font-weight: 600">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"></path><path d="M4 6h16"></path><path d="M4 18h16"></path></svg>Mais
+<sc-if value="{{ hasPending }}" hint-placeholder-val="{{ true }}"><span style="position: absolute; top: 0; left: 50%; margin-left: 8px; width: 7px; height: 7px; border-radius: 99px; background: #9EA2FF"></span></sc-if>
+</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      tab: 'pending',
+      status: {},
+      cats: { a: 'Restaurantes', b: 'Restaurantes', c: null, d: 'Transporte', e: 'Assinaturas' },
+      selected: {},
+      sheet: null,
+      syncing: false,
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const brl = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const catColor = { Mercado: '#4FB37E', Restaurantes: '#D98A4E', Transporte: '#7C83D9', Assinaturas: '#A08BD6', Compras: '#C9A94A', Saúde: '#D16A6A', Lazer: '#C772A4', Moradia: '#5A9BC9' };
+    const catShare = { Mercado: '18%', Restaurantes: '9%', Transporte: '6%', Assinaturas: '3%', Compras: '7%', Saúde: '5%', Lazer: '4%', Moradia: '34%' };
+    const items = [
+      { id: 'a', day: 'Hoje, 27 nov', title: 'Sorveteria Dolce', raw: 'PAG*SORVETERIA DOLCE', amount: 26, time: '21:14' },
+      { id: 'b', day: 'Hoje, 27 nov', title: 'iFood', raw: 'IFOOD *IFOOD', amount: 58.9, time: '20:02' },
+      { id: 'c', day: 'Ontem, 26 nov', title: 'Amazon Marketplace', raw: 'AMAZON MARKETPLACE', amount: 159.9, time: '15:40', installment: '1/3' },
+      { id: 'd', day: 'Ontem, 26 nov', title: 'Uber', raw: 'UBER *TRIP', amount: 18.4, time: '08:12', duplicate: true },
+      { id: 'e', day: 'Ontem, 26 nov', title: 'Netflix', raw: 'ESTORNO NETFLIX.COM', amount: 44.9, time: '03:00', refund: true },
+    ];
+    const signed = (i) => (i.refund ? -i.amount : i.amount);
+    const pending = items.filter((i) => !s.status[i.id]);
+    const ready = pending.filter((i) => s.cats[i.id]);
+    const selIds = pending.filter((i) => s.selected[i.id]).map((i) => i.id);
+    const set = (patch) => this.setState(patch);
+    const decide = (ids, st) => {
+      const status = { ...s.status };
+      const selected = { ...s.selected };
+      ids.forEach((id) => { status[id] = st; delete selected[id]; });
+      set({ status, selected });
+    };
+
+    const groupsMap = {};
+    const order = [];
+    pending.forEach((i) => {
+      const cat = s.cats[i.id];
+      const sel = !!s.selected[i.id];
+      if (!groupsMap[i.day]) { groupsMap[i.day] = []; order.push(i.day); }
+      const flags = [];
+      if (i.installment) flags.push('Parcela ' + i.installment + ' · total ' + brl(i.amount * 3));
+      if (i.duplicate) flags.push('Possível duplicada: já existe Uber de R$ 18,40 em 26/11');
+      if (i.refund) flags.push('Estorno / crédito na fatura');
+      groupsMap[i.day].push({
+        i,
+        title: i.title,
+        amount: (i.refund ? '+' : '−') + ' ' + brl(i.amount),
+        amountStyle: 'margin: 0; font-size: 15px; font-weight: 500; white-space: nowrap; color: ' + (i.refund ? '#5CC28E' : '#E8EAEE'),
+        meta: i.time + ' · Nubank 4821 · fatura dez/26 · ' + i.raw,
+        hasFlags: flags.length > 0,
+        flags: flags.join(' · '),
+        flagStyle: 'margin: 4px 0 0; font-size: 12px; color: ' + (i.duplicate ? '#D9A441' : i.refund ? '#5CC28E' : '#A3A9B5'),
+        selected: sel,
+        category: cat || 'Sem categoria',
+        rowStyle: 'padding: 12px 20px 12px 16px; border-bottom: 1px solid #1C1E23; background: ' + (sel ? '#17182A' : 'transparent'),
+        checkStyle: 'width: 20px; height: 20px; margin-top: 1px; flex-shrink: 0; border-radius: 5px; display: flex; align-items: center; justify-content: center; padding: 0; ' + (sel ? 'border: 0; background: #6C70E0' : 'border: 1.5px solid #3A3D45; background: transparent'),
+        catStyle: 'min-width: 0; max-width: 200px; height: 36px; padding: 0 10px; border-radius: 8px; display: flex; align-items: center; gap: 8px; font-size: 13px; ' + (cat ? 'border: 1px solid #2A2D34; background: transparent; color: #E8EAEE' : 'border: 1px dashed #4A4E58; background: transparent; color: #D9A441'),
+        dotStyle: 'width: 8px; height: 8px; flex-shrink: 0; border-radius: 99px; background: ' + (cat ? catColor[cat] : 'transparent') + (cat ? '' : '; border: 1.5px solid #D9A441; box-sizing: border-box'),
+        approveStyle: 'width: 44px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; ' + (cat ? 'border: 0; background: #E8EAEE; color: #0F1013' : 'border: 1px solid #23252B; background: transparent; color: #4A4E58; cursor: not-allowed'),
+        toggle: () => set({ selected: { ...s.selected, [i.id]: !sel } }),
+        pickCategory: () => set({ sheet: i.id }),
+        reject: () => decide([i.id], 'rejected'),
+        approve: () => cat && decide([i.id], 'approved'),
+      });
+    });
+    const groups = order.map((label) => {
+      const rows = groupsMap[label];
+      const total = rows.reduce((t, r) => t + signed(r.i), 0);
+      return { label, items: rows, total: brl(total) };
+    });
+
+    const total = pending.reduce((t, i) => t + signed(i), 0);
+    const tabDefs = [['pending', 'Pendentes', pending.length], ['approved', 'Aprovadas', 0], ['rejected', 'Rejeitadas', 0]];
+    const tabs = tabDefs.map(([key, label, count]) => {
+      const on = s.tab === key;
+      return {
+        label, count, hasCount: count > 0,
+        pick: () => set({ tab: key }),
+        style: 'height: 44px; padding: 0; margin-bottom: -1px; border: 0; border-bottom: 2px solid ' + (on ? '#E8EAEE' : 'transparent') + '; background: transparent; font-size: 14px; font-weight: ' + (on ? '600' : '500') + '; display: flex; align-items: center; gap: 6px; color: ' + (on ? '#E8EAEE' : '#7D838F'),
+        countStyle: 'font-size: 12px; font-weight: 500; color: #8B919D',
+      };
+    });
+
+    const past = {
+      approved: [
+        { id: 'p1', title: 'Assaí Atacadista', meta: '25 nov · Mercado', amount: '− ' + brl(312.37) },
+        { id: 'p2', title: 'Posto Ipiranga', meta: '24 nov · Transporte', amount: '− ' + brl(214) },
+      ],
+      rejected: [{ id: 'p3', title: 'Pagamento recebido', meta: '10 nov · pagamento da fatura', amount: brl(2202.38) }],
+    };
+    const decided = s.tab === 'pending' ? [] : [
+      ...items.filter((i) => s.status[i.id] === s.tab).map((i) => ({ id: i.id, title: i.title, meta: 'agora · ' + (s.cats[i.id] || 'sem categoria'), amount: (i.refund ? '+ ' : '− ') + brl(i.amount), session: true })),
+      ...past[s.tab].map((p) => ({ ...p, session: false })),
+    ].map((d) => ({ ...d, undo: () => { const status = { ...s.status }; delete status[d.id]; set({ status }); } }));
+
+    const categories = Object.keys(catColor).map((name) => ({
+      name,
+      share: catShare[name] + ' do mês',
+      on: !!s.sheet && s.cats[s.sheet] === name,
+      dotStyle: 'width: 10px; height: 10px; border-radius: 99px; background: ' + catColor[name],
+      pick: () => set({ cats: { ...s.cats, [s.sheet]: name }, sheet: null }),
+    }));
+    const sheetItem = items.find((i) => i.id === s.sheet);
+    const missing = pending.length - ready.length;
+
+    return {
+      tabs, groups, decided, categories,
+      isPending: s.tab === 'pending', isDecided: s.tab !== 'pending', decidedEmpty: decided.length === 0,
+      hasPending: pending.length > 0, noPending: pending.length === 0,
+      syncText: s.syncing ? 'Sincronizando…' : pending.length + ' pendentes · ' + brl(total) + ' · sincronizado há 2 h',
+      syncIconStyle: s.syncing ? 'transform: rotate(180deg); transition: transform .6s' : 'transition: transform .6s',
+      sync: () => { set({ syncing: true }); setTimeout(() => this.setState({ syncing: false }), 1200); },
+      showBulk: s.tab === 'pending' && (selIds.length > 0 || ready.length > 0),
+      hasSelection: selIds.length > 0,
+      bulkText: selIds.length ? selIds.length + (selIds.length > 1 ? ' selecionadas' : ' selecionada') : ready.length + ' com categoria' + (missing ? ' · ' + missing + ' sem' : ''),
+      bulkCta: selIds.length ? 'Aprovar' : 'Aprovar ' + ready.length,
+      approveBulk: () => decide(selIds.length ? selIds.filter((id) => s.cats[id]) : ready.map((i) => i.id), 'approved'),
+      rejectSelected: () => decide(selIds, 'rejected'),
+      sheetOpen: !!s.sheet, sheetFor: sheetItem ? sheetItem.title + ' · ' + brl(sheetItem.amount) : '',
+      closeSheet: () => set({ sheet: null }),
+    };
+  }
+}
+</script>
+</body>
+</html>

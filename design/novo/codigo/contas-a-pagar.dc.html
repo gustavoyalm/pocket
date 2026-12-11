@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Contas a pagar — novo visual</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0F1013}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 844px; position: relative; background: #0F1013; color: #E8EAEE; font-family: Inter, system-ui, sans-serif; font-feature-settings: 'tnum' 1, 'cv11' 1; padding: 44px 0 72px; box-sizing: border-box">
+
+<header style="display: flex; align-items: center; padding: 0 8px 0 6px">
+<a href="visao-geral.dc.html" aria-label="Voltar" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #A3A9B5">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+</a>
+<h1 style="margin: 0; flex: 1; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em">Contas a pagar</h1>
+<button type="button" aria-label="Mês anterior" style="width: 36px; height: 44px; border: 0; background: transparent; color: #A3A9B5; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+</button>
+<span style="font-size: 14px; font-weight: 500">nov</span>
+<button type="button" aria-label="Próximo mês" style="width: 36px; height: 44px; border: 0; background: transparent; color: #A3A9B5; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+</button>
+</header>
+
+<!-- Resumo -->
+<section style="padding: 16px 20px 22px; border-bottom: 1px solid #1C1E23">
+<p style="margin: 0; font-size: 34px; line-height: 40px; font-weight: 600; letter-spacing: -0.02em">R$ 8.448,61</p>
+<p style="margin: 4px 0 0; font-size: 12px; color: #8B919D">−4% vs outubro (8.799,30) · 15 contas</p>
+<div style="display: flex; height: 8px; border-radius: 4px; overflow: hidden; gap: 2px; margin-top: 16px">
+<div style="width: 85%; background: #E8EAEE"></div>
+<div style="width: 15%; background: #D9A441"></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 12px">
+<div>
+<p style="margin: 0; font-size: 12px; color: #8B919D; display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 2px; background: #E8EAEE"></span>Pago</p>
+<p style="margin: 3px 0 0; font-size: 15px; font-weight: 600">7.153,18</p>
+</div>
+<div style="padding-left: 14px; border-left: 1px solid #1C1E23">
+<p style="margin: 0; font-size: 12px; color: #8B919D; display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 2px; background: #D9A441"></span>Em aberto</p>
+<p style="margin: 3px 0 0; font-size: 15px; font-weight: 600">1.295,43</p>
+</div>
+<a href="metodologia.dc.html" style="display: block; padding-left: 14px; border-left: 1px solid #1C1E23; color: inherit; text-decoration: none">
+<p style="margin: 0; font-size: 12px; color: #8B919D">Do limite</p>
+<p style="margin: 3px 0 0; font-size: 15px; font-weight: 600">84% <span style="font-size: 12px; font-weight: 500; color: #9EA2FF">›</span></p>
+</a>
+</div>
+</section>
+
+<!-- Em aberto -->
+<section style="padding: 20px 20px 8px; border-bottom: 1px solid #1C1E23">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Em aberto</h2>
+<span style="font-size: 12px; color: #8B919D">2 contas</span>
+</div>
+<sc-for list="{{ open }}" as="o" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 60px; border-top: 1px solid #1C1E23; margin-top: 8px">
+<div style="width: 40px; flex-shrink: 0; text-align: center">
+<p style="margin: 0; font-size: 11px; color: #8B919D; text-transform: uppercase; letter-spacing: 0.04em">{{ o.wd }}</p>
+<p style="margin: 1px 0 0; font-size: 17px; font-weight: 600">{{ o.day }}</p>
+</div>
+<div style="flex: 1; min-width: 0">
+<p style="margin: 0; font-size: 15px; font-weight: 500">{{ o.title }}</p>
+<p style="margin: 2px 0 0; font-size: 12px; color: #D9A441">{{ o.sub }}</p>
+</div>
+<span style="font-size: 15px; font-weight: 500">{{ o.value }}</span>
+<button type="button" aria-label="Marcar como paga" style="width: 40px; height: 36px; border-radius: 8px; border: 1px solid #2A2D34; background: transparent; color: #A3A9B5; display: flex; align-items: center; justify-content: center">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+</button>
+</div>
+</sc-for>
+</section>
+
+<!-- Por categoria -->
+<section style="padding: 20px 20px 24px; border-bottom: 1px solid #1C1E23">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Por categoria</h2>
+<span style="font-size: 12px; color: #8B919D">toque para detalhar</span>
+</div>
+<p style="margin: 3px 0 0; font-size: 12px; color: #8B919D">Faturas que vencem no mês, por categoria, e contas fora do cartão</p>
+
+<div style="position: relative; width: 350px; height: 248px; margin-top: 14px">
+<sc-for list="{{ tiles }}" as="t" hint-placeholder-count="9">
+<button type="button" onClick="{{ t.pick }}" aria-label="{{ t.aria }}" style="{{ t.style }}">
+<span style="{{ t.nameStyle }}">{{ t.name }}</span>
+<sc-if value="{{ t.showPct }}" hint-placeholder-val="{{ true }}"><span style="{{ t.pctStyle }}">{{ t.pct }}</span></sc-if>
+<sc-if value="{{ t.showValue }}" hint-placeholder-val="{{ true }}"><span style="font-size: 11px; color: rgba(232,234,238,0.72)">{{ t.value }}</span></sc-if>
+<span style="position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(0,0,0,0.25)"><span style="{{ t.paidBar }}"></span></span>
+</button>
+</sc-for>
+</div>
+<p style="margin: 8px 0 0; font-size: 11px; color: #6B717D">Faixa embaixo de cada bloco: quanto já foi pago.</p>
+
+<sc-if value="{{ hasSel }}" hint-placeholder-val="{{ true }}">
+<div style="margin-top: 14px">
+<div style="display: flex; align-items: baseline; gap: 8px">
+<span style="{{ sel.dot }}"></span>
+<span style="flex: 1; font-size: 14px; font-weight: 600">{{ sel.name }}</span>
+<span style="font-size: 12px; color: #8B919D">{{ sel.summary }}</span>
+</div>
+<sc-for list="{{ sel.items }}" as="i" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 44px; border-top: 1px solid #1C1E23; margin-top: 6px">
+<div style="flex: 1; min-width: 0">
+<p style="margin: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ i.title }}</p>
+<p style="{{ i.subStyle }}">{{ i.sub }}</p>
+</div>
+<span style="font-size: 14px; font-weight: 500">{{ i.value }}</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</section>
+
+<!-- Por origem -->
+<section style="padding: 20px 20px 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">De onde vem</h2>
+<span style="font-size: 12px; color: #8B919D">cartão × fora do cartão</span>
+</div>
+<div style="display: flex; height: 8px; border-radius: 4px; overflow: hidden; gap: 2px; margin-top: 14px">
+<div style="width: 40%; background: #8E6BD9"></div>
+<div style="width: 60%; background: #5A9BC9"></div>
+</div>
+<sc-for list="{{ origins }}" as="g" hint-placeholder-count="3">
+<a href="{{ g.href }}" style="display: flex; align-items: center; gap: 10px; min-height: 52px; border-top: 1px solid #1C1E23; margin-top: 10px; color: inherit; text-decoration: none">
+<span style="{{ g.dot }}"></span>
+<div style="flex: 1; min-width: 0">
+<p style="margin: 0; font-size: 14px; font-weight: 500">{{ g.name }}</p>
+<p style="margin: 2px 0 0; font-size: 12px; color: #8B919D">{{ g.sub }}</p>
+</div>
+<span style="font-size: 14px; font-weight: 500">{{ g.value }}</span>
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4A4E58" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+</a>
+</sc-for>
+</section>
+
+<!-- Barra de abas -->
+<nav aria-label="Navegação principal" style="position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: #0F1013; border-top: 1px solid #23252B; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center">
+<a href="visao-geral.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #E8EAEE; text-decoration: none; font-size: 10px; font-weight: 600">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>Visão geral</a>
+<a href="transacoes.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"></path><path d="M4 7h16"></path><path d="m16 21 4-4-4-4"></path><path d="M20 17H4"></path></svg>Transações</a>
+<div style="display: flex; justify-content: center">
+<a href="nova-transacao.dc.html" aria-label="Nova transação" style="width: 44px; height: 44px; border-radius: 12px; background: #E8EAEE; color: #0F1013; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+</a>
+</div>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"></rect><path d="M2 10h20"></path></svg>Faturas</a>
+<a href="mais.dc.html" style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"></path><path d="M4 6h16"></path><path d="M4 18h16"></path></svg>Mais
+<span style="position: absolute; top: 0; left: 50%; margin-left: 8px; width: 7px; height: 7px; border-radius: 99px; background: #9EA2FF"></span>
+</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1400}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: 'Moradia' };
+  }
+  renderVals() {
+    const CATS = [
+      ['Moradia', '#5A9BC9', [['Aluguel', 'Itaú · pago 08/11', 2350, true], ['Condomínio', 'Itaú · vence 30/11', 690, false], ['Energia', 'Nubank · pago 15/11', 183, true], ['Internet', 'Nubank · pago 12/11', 119.9, true]]],
+      ['Transporte', '#7C83D9', [['Seguro do carro', 'Nubank · vence 30/11', 605.43, false], ['Combustível', 'fatura Itaú Visa nov', 412, true], ['Uber', 'fatura Cartão Nubank nov', 150.68, true]]],
+      ['Mercado', '#4FB37E', [['Compras de mercado', 'fatura Cartão Nubank nov', 980, true]]],
+      ['Saúde', '#D16A6A', [['Plano de saúde', 'Itaú · pago 20/11', 640, true], ['Farmácia', 'fatura Cartão Nubank nov', 95, true]]],
+      ['Restaurantes', '#D98A4E', [['Restaurantes', 'fatura Cartão Nubank nov', 420, true], ['Restaurantes', 'fatura Itaú Visa nov', 300, true]]],
+      ['Educação', '#5CA9A0', [['Pós-graduação', 'Itaú · pago 10/11', 520, true]]],
+      ['Compras', '#C9A94A', [['Notebook Dell 3/10', 'fatura Cartão Nubank nov', 489.9, true]]],
+      ['Lazer', '#C772A4', [['Lazer', 'fatura Itaú Visa nov', 321.9, true]]],
+      ['Assinaturas', '#A08BD6', [['Assinaturas', 'fatura Cartão Nubank nov', 66.8, true], ['ChatGPT Plus', 'fatura Itaú Visa nov', 104, true]]],
+    ].map(([name, color, items]) => ({ name, color, items, total: items.reduce((t, i) => t + i[2], 0), paid: items.filter((i) => i[3]).reduce((t, i) => t + i[2], 0) }))
+     .sort((a, b) => b.total - a.total);
+    const grand = CATS.reduce((t, c) => t + c.total, 0);
+    // treemap "squarified"
+    const W = 350, H = 248, GAP = 4;
+    const area = W * H;
+    const nodes = CATS.map((c) => ({ c, a: (c.total / grand) * area }));
+    const rects = [];
+    const worst = (row, side) => {
+      const s = row.reduce((t, n) => t + n.a, 0);
+      const mx = Math.max(...row.map((n) => n.a)), mn = Math.min(...row.map((n) => n.a));
+      return Math.max((side * side * mx) / (s * s), (s * s) / (side * side * mn));
+    };
+    let x = 0, y = 0, w = W, h = H, rest = nodes.slice();
+    while (rest.length) {
+      const side = Math.min(w, h);
+      let row = [rest[0]];
+      let i = 1;
+      while (i < rest.length && worst(row.concat(rest[i]), side) <= worst(row, side)) { row.push(rest[i]); i++; }
+      rest = rest.slice(i);
+      const s = row.reduce((t, n) => t + n.a, 0);
+      if (w >= h) {
+        const rw = s / h; let yy = y;
+        row.forEach((n) => { const rh = n.a / rw; rects.push({ n, x, y: yy, w: rw, h: rh }); yy += rh; });
+        x += rw; w -= rw;
+      } else {
+        const rh = s / w; let xx = x;
+        row.forEach((n) => { const rw = n.a / rh; rects.push({ n, x: xx, y, w: rw, h: rh }); xx += rw; });
+        y += rh; h -= rh;
+      }
+    }
+    const brl = (v) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const tiles = rects.map(({ n, x, y, w, h }) => {
+      const c = n.c; const on = this.state.sel === c.name;
+      const big = w > 110 && h > 80; const mid = w > 64 && h > 52;
+      const pct = Math.round((c.total / grand) * 100);
+      return {
+        name: c.name, pct: pct + '%', value: brl(c.total),
+        aria: c.name + ', ' + pct + '% das contas a pagar',
+        showPct: mid, showValue: big,
+        pick: () => this.setState({ sel: c.name }),
+        style: 'position: absolute; left: ' + (x + GAP / 2).toFixed(1) + 'px; top: ' + (y + GAP / 2).toFixed(1) + 'px; width: ' + (w - GAP).toFixed(1) + 'px; height: ' + (h - GAP).toFixed(1) + 'px; box-sizing: border-box; padding: ' + (mid ? '10px' : '6px') + '; border-radius: 10px; overflow: hidden; text-align: left; color: #E8EAEE; display: flex; flex-direction: column; justify-content: flex-start; gap: 2px; background: ' + c.color + (on ? '55' : '2E') + '; border: 1px solid ' + c.color + (on ? 'FF' : '55'),
+        nameStyle: 'font-size: ' + (mid ? 12 : 10) + 'px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis',
+        pctStyle: 'font-size: ' + (big ? 26 : 17) + 'px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em',
+        paidBar: 'display: block; height: 100%; width: ' + ((c.paid / c.total) * 100).toFixed(1) + '%; background: ' + c.color,
+      };
+    });
+    const selC = CATS.find((c) => c.name === this.state.sel);
+    const sel = selC ? {
+      name: selC.name,
+      dot: 'width: 8px; height: 8px; border-radius: 99px; background: ' + selC.color,
+      summary: brl(selC.total) + ' · ' + (selC.paid >= selC.total ? 'tudo pago' : 'falta ' + brl(selC.total - selC.paid)),
+      items: selC.items.map(([title, sub, v, paid]) => ({ title, sub, value: brl(v), subStyle: 'margin: 1px 0 0; font-size: 12px; color: ' + (paid ? '#8B919D' : '#D9A441') })),
+    } : null;
+    const open = [
+      { wd: 'seg', day: '30', title: 'Condomínio', sub: 'Itaú · débito em 2 dias', value: '690,00' },
+      { wd: 'seg', day: '30', title: 'Seguro do carro', sub: 'Nubank · boleto em 2 dias', value: '605,43' },
+    ];
+    const origins = [
+      { name: 'Fatura Cartão Nubank', sub: 'nov/26 · paga em 10/11 · 6 categorias', value: '2.202,38', href: 'faturas.dc.html', dot: 'width: 8px; height: 8px; flex-shrink: 0; border-radius: 99px; background: #8E6BD9' },
+      { name: 'Fatura Itaú Visa', sub: 'nov/26 · paga em 05/11 · 4 categorias', value: '1.137,90', href: 'faturas.dc.html', dot: 'width: 8px; height: 8px; flex-shrink: 0; border-radius: 99px; background: #8E6BD9' },
+      { name: 'Fora do cartão', sub: 'aluguel, condomínio, plano, pós, seguro…', value: '5.108,33', href: 'transacoes.dc.html', dot: 'width: 8px; height: 8px; flex-shrink: 0; border-radius: 99px; background: #5A9BC9' },
+    ];
+    return { tiles, sel, hasSel: !!sel, open, origins };
+  }
+}
+</script>
+</body>
+</html>

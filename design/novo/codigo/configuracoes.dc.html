@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Configurações — novo visual</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0F1013}
+button{font:inherit;cursor:pointer}
+.scroll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0F1013; color: #E8EAEE; font-family: Inter, system-ui, sans-serif; font-feature-settings: 'tnum' 1, 'cv11' 1">
+
+<div class="scroll" style="position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; padding: 44px 0 96px; box-sizing: border-box">
+
+<header style="display: flex; align-items: center; gap: 4px; padding: 0 12px 0 6px">
+<a href="mais.dc.html" aria-label="Voltar" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #A3A9B5">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+</a>
+<h1 style="margin: 0; flex: 1; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em">Configurações</h1>
+</header>
+
+<!-- Pluggy: credenciais -->
+<section style="margin-top: 18px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 20px 6px">
+<h2 style="margin: 0; font-size: 12px; font-weight: 500; color: #8B919D">Open Finance · Pluggy</h2>
+<span style="font-size: 12px; color: #5CC28E; display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 99px; background: #5CC28E"></span>Conectado</span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 20px; border-top: 1px solid #1C1E23">
+<span style="flex: 1; font-size: 15px">Client ID</span>
+<span style="font-size: 14px; color: #A3A9B5; font-family: ui-monospace, SFMono-Regular, Consolas, monospace">8f2c…a91e</span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 20px; border-top: 1px solid #1C1E23">
+<span style="flex: 1; font-size: 15px">Client Secret</span>
+<span style="font-size: 14px; color: #A3A9B5; font-family: ui-monospace, SFMono-Regular, Consolas, monospace">••••••d04c</span>
+</div>
+<div style="display: flex; gap: 8px; padding: 10px 20px 0; border-top: 1px solid #1C1E23">
+<button type="button" onClick="{{ test }}" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #2A2D34; background: transparent; color: #E8EAEE; font-size: 14px; font-weight: 500">{{ testText }}</button>
+<button type="button" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #2A2D34; background: transparent; color: #E8EAEE; font-size: 14px; font-weight: 500">Trocar credenciais</button>
+</div>
+<p style="margin: 8px 20px 0; font-size: 12px; line-height: 17px; color: #6B717D">O secret fica criptografado no servidor; aqui só aparecem os 4 últimos caracteres.</p>
+</section>
+
+<!-- Conexões -->
+<section style="margin-top: 26px">
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 0 12px 2px 20px">
+<h2 style="margin: 0; font-size: 12px; font-weight: 500; color: #8B919D">Conexões com bancos</h2>
+<button type="button" style="height: 36px; padding: 0 8px; border: 0; background: none; color: #9EA2FF; font-size: 13px">+ Item ID</button>
+</div>
+<sc-for list="{{ items }}" as="i" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-top: 1px solid #1C1E23">
+<span style="{{ i.dot }}"></span>
+<div style="flex: 1; min-width: 0">
+<p style="margin: 0; font-size: 15px; font-weight: 500">{{ i.name }}</p>
+<p style="{{ i.subStyle }}">{{ i.sub }}</p>
+</div>
+<button type="button" aria-label="Sincronizar {{ i.name }}" style="width: 40px; height: 40px; border: 0; border-radius: 8px; background: transparent; color: #A3A9B5; display: flex; align-items: center; justify-content: center">
+<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path><path d="M16 16h5v5"></path></svg>
+</button>
+</div>
+</sc-for>
+<p style="margin: 8px 20px 0; font-size: 12px; color: #6B717D">Sincroniza sozinho a cada 6 horas.</p>
+</section>
+
+<!-- Cartões vinculados -->
+<section style="margin-top: 26px">
+<h2 style="margin: 0; padding: 0 20px 6px; font-size: 12px; font-weight: 500; color: #8B919D">Cartões do banco → cartões do pocket</h2>
+<sc-for list="{{ cards }}" as="c" hint-placeholder-count="3">
+<div style="padding: 12px 20px; border-top: 1px solid #1C1E23">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 14px">
+<span style="color: #A3A9B5; white-space: nowrap">{{ c.bank }}</span>
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4A4E58" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+<span style="{{ c.targetStyle }}"><span style="{{ c.dot }}"></span>{{ c.target }}</span>
+</div>
+<p style="margin: 4px 0 0; font-size: 12px; color: #8B919D">{{ c.meta }}</p>
+</div>
+</sc-for>
+<div style="border-top: 1px solid #1C1E23; margin: 0 20px"></div>
+</section>
+
+<section style="margin-top: 26px">
+<h2 style="margin: 0; padding: 0 20px 6px; font-size: 12px; font-weight: 500; color: #8B919D">Sobre</h2>
+<div style="display: flex; justify-content: space-between; min-height: 48px; align-items: center; padding: 0 20px; border-top: 1px solid #1C1E23; border-bottom: 1px solid #1C1E23; font-size: 15px">
+<span>Versão</span><span style="color: #8B919D">0.1.0</span>
+</div>
+</section>
+</div>
+
+<nav aria-label="Navegação principal" style="position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: #0F1013; border-top: 1px solid #23252B; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center">
+<a href="visao-geral.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>Visão geral</a>
+<a href="transacoes.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"></path><path d="M4 7h16"></path><path d="m16 21 4-4-4-4"></path><path d="M20 17H4"></path></svg>Transações</a>
+<div style="display: flex; justify-content: center">
+<a href="nova-transacao.dc.html" aria-label="Nova transação" style="width: 44px; height: 44px; border-radius: 12px; background: #E8EAEE; color: #0F1013; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+</a>
+</div>
+<a href="faturas.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"></rect><path d="M2 10h20"></path></svg>Faturas</a>
+<a href="mais.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #E8EAEE; text-decoration: none; font-size: 10px; font-weight: 600">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"></path><path d="M4 6h16"></path><path d="M4 18h16"></path></svg>Mais</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { testing: false, tested: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const items = [
+      ['Nubank', 'Sincronizado há 2 h · 3 compras novas', true],
+      ['Itaú', 'Erro na última tentativa · o banco pediu novo login', false],
+    ].map(([name, sub, ok]) => ({
+      name, sub,
+      dot: 'width: 8px; height: 8px; flex-shrink: 0; border-radius: 99px; background: ' + (ok ? '#5CC28E' : '#D9A441'),
+      subStyle: 'margin: 2px 0 0; font-size: 12px; color: ' + (ok ? '#8B919D' : '#D9A441'),
+    }));
+    const cards = [
+      ['Nubank Ultravioleta ••4821', 'Cartão Nubank', '#8E6BD9', 'fecha 3 · vence 10 · limite 9.000 · importa desde ago/26'],
+      ['Itaú Visa Platinum ••1934', 'Itaú Visa', '#E07B3F', 'fecha 25 · vence 5 · limite 6.000 · importa desde set/26'],
+      ['Nubank virtual ••0077', 'Sem vínculo', null, 'Escolha um cartão do pocket para importar estas compras'],
+    ].map(([bank, target, color, meta]) => ({
+      bank, target, meta,
+      targetStyle: 'display: flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 500; color: ' + (color ? '#E8EAEE' : '#D9A441'),
+      dot: color ? 'width: 7px; height: 7px; border-radius: 99px; background: ' + color : 'display: none',
+    }));
+    return {
+      items, cards,
+      testText: s.testing ? 'Testando…' : s.tested ? 'Credenciais OK' : 'Testar conexão',
+      test: () => { this.setState({ testing: true }); setTimeout(() => this.setState({ testing: false, tested: true }), 900); },
+    };
+  }
+}
+</script>
+</body>
+</html>

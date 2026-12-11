@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Faturas — novo visual</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0F1013}
+button{font:inherit;cursor:pointer}
+.scroll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0F1013; color: #E8EAEE; font-family: Inter, system-ui, sans-serif; font-feature-settings: 'tnum' 1, 'cv11' 1">
+
+<div class="scroll" style="position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; padding: 48px 0 96px; box-sizing: border-box">
+
+<header style="padding: 0 20px">
+<h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em">Faturas</h1>
+</header>
+
+<!-- Cartões -->
+<div role="tablist" style="display: flex; gap: 20px; margin: 12px 20px 0; border-bottom: 1px solid #23252B">
+<sc-for list="{{ cardTabs }}" as="c" hint-placeholder-count="2">
+<button type="button" role="tab" onClick="{{ c.pick }}" style="{{ c.style }}"><span style="{{ c.dot }}"></span>{{ c.name }}</button>
+</sc-for>
+</div>
+
+<!-- Limite -->
+<div style="padding: 14px 20px 0">
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #8B919D">
+<span>{{ cardMeta }}</span>
+<span>{{ limitText }}</span>
+</div>
+<div style="display: flex; height: 4px; border-radius: 2px; background: #23252B; margin-top: 8px; overflow: hidden">
+<div style="{{ usedBar }}"></div>
+</div>
+<p style="margin: 6px 0 0; font-size: 12px; color: #8B919D">{{ limitNote }}</p>
+</div>
+
+<!-- Seletor de fatura em gráfico -->
+<div style="margin: 20px 20px 0; padding-top: 16px; border-top: 1px solid #1C1E23">
+<div style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; align-items: end; height: 118px">
+<sc-for list="{{ invoices }}" as="v" hint-placeholder-count="8">
+<button type="button" onClick="{{ v.pick }}" aria-label="{{ v.aria }}" style="height: 100%; padding: 0; border: 0; background: transparent; color: inherit; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px">
+<span style="{{ v.valueStyle }}">{{ v.short }}</span>
+<span style="{{ v.barStyle }}"></span>
+<span style="{{ v.labelStyle }}">{{ v.label }}</span>
+<span style="{{ v.dotStyle }}"></span>
+</button>
+</sc-for>
+</div>
+<p style="margin: 10px 0 0; font-size: 11px; color: #6B717D">Paga · aberta · fechada · futuras só com parcelas</p>
+</div>
+
+<!-- Fatura escolhida -->
+<section style="margin: 20px 20px 0; padding-top: 18px; border-top: 1px solid #1C1E23">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<p style="margin: 0; font-size: 14px; font-weight: 600">Fatura {{ sel.label }}</p>
+<span style="{{ sel.statusStyle }}">{{ sel.status }}</span>
+</div>
+<p style="margin: 10px 0 0; font-size: 32px; line-height: 38px; font-weight: 600; letter-spacing: -0.02em">{{ sel.total }}</p>
+<p style="margin: 4px 0 0; font-size: 12px; color: #8B919D">{{ sel.compare }}</p>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 16px; border-top: 1px solid #1C1E23; border-bottom: 1px solid #1C1E23">
+<div style="padding: 10px 0">
+<p style="margin: 0; font-size: 12px; color: #8B919D">Fecha</p>
+<p style="margin: 3px 0 0; font-size: 14px; font-weight: 500">{{ sel.closing }}</p>
+</div>
+<div style="padding: 10px 0 10px 14px; border-left: 1px solid #1C1E23">
+<p style="margin: 0; font-size: 12px; color: #8B919D">Vence</p>
+<p style="margin: 3px 0 0; font-size: 14px; font-weight: 500">{{ sel.due }}</p>
+</div>
+<div style="padding: 10px 0 10px 14px; border-left: 1px solid #1C1E23">
+<p style="margin: 0; font-size: 12px; color: #8B919D">{{ sel.thirdLabel }}</p>
+<p style="{{ sel.thirdStyle }}">{{ sel.third }}</p>
+</div>
+</div>
+
+<sc-if value="{{ sel.canPay }}" hint-placeholder-val="{{ true }}">
+<button type="button" style="width: 100%; height: 48px; margin-top: 14px; border-radius: 10px; border: 0; background: #E8EAEE; color: #0F1013; font-size: 15px; font-weight: 600">Pagar {{ sel.remaining }}</button>
+</sc-if>
+
+<!-- Categorias da fatura -->
+<sc-if value="{{ sel.hasCats }}" hint-placeholder-val="{{ true }}">
+<div style="margin-top: 20px">
+<div style="display: flex; height: 8px; border-radius: 2px; overflow: hidden; gap: 1px">
+<sc-for list="{{ sel.cats }}" as="k" hint-placeholder-count="4">
+<div style="{{ k.bar }}"></div>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin-top: 12px">
+<sc-for list="{{ sel.cats }}" as="k" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 13px; min-width: 0">
+<span style="{{ k.dot }}"></span>
+<span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ k.name }}</span>
+<span style="color: #A3A9B5">{{ k.value }}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+</section>
+
+<!-- Lançamentos -->
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 28px 20px 6px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Lançamentos</h2>
+<span style="font-size: 12px; color: #8B919D">{{ sel.countText }}</span>
+</div>
+<sc-for list="{{ sel.rows }}" as="r" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 20px; box-sizing: border-box; border-top: 1px solid #1C1E23">
+<div style="width: 34px; flex-shrink: 0">
+<p style="margin: 0; font-size: 14px; font-weight: 500">{{ r.day }}</p>
+<p style="margin: 0; font-size: 11px; color: #8B919D">{{ r.mon }}</p>
+</div>
+<div style="flex: 1; min-width: 0">
+<p style="margin: 0; font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.title }}</p>
+<p style="margin: 2px 0 0; font-size: 12px; color: #8B919D; display: flex; align-items: center; gap: 6px"><span style="{{ r.dot }}"></span>{{ r.sub }}</p>
+</div>
+<p style="{{ r.amountStyle }}">{{ r.amount }}</p>
+</div>
+</sc-for>
+</div>
+
+<!-- Barra de abas -->
+<nav aria-label="Navegação principal" style="position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: #0F1013; border-top: 1px solid #23252B; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center">
+<a href="visao-geral.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>Visão geral</a>
+<a href="transacoes.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"></path><path d="M4 7h16"></path><path d="m16 21 4-4-4-4"></path><path d="M20 17H4"></path></svg>Transações</a>
+<div style="display: flex; justify-content: center">
+<a href="nova-transacao.dc.html" aria-label="Nova transação" style="width: 44px; height: 44px; border-radius: 12px; background: #E8EAEE; color: #0F1013; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+</a>
+</div>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #E8EAEE; text-decoration: none; font-size: 10px; font-weight: 600">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"></rect><path d="M2 10h20"></path></svg>Faturas</a>
+<a href="mais.dc.html" style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"></path><path d="M4 6h16"></path><path d="M4 18h16"></path></svg>Mais
+<span style="position: absolute; top: 0; left: 50%; margin-left: 8px; width: 7px; height: 7px; border-radius: 99px; background: #9EA2FF"></span>
+</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { card: 'nu', inv: { nu: 'dez', visa: 'dez' } };
+  }
+  renderVals() {
+    const s = this.state;
+    const set = (p) => this.setState(p);
+    const fmt = (v) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const CAT = { Mercado: '#4FB37E', Restaurantes: '#D98A4E', Compras: '#C9A94A', Assinaturas: '#A08BD6', Farmácia: '#D16A6A', Transporte: '#7C83D9', Lazer: '#C772A4', Combustível: '#7C83D9' };
+    const STATUS = {
+      paid: ['Paga', '#5CC28E'], open: ['Aberta', '#9EA2FF'], closed: ['Fechada', '#D9A441'], future: ['Futura', '#6B717D'],
+    };
+    const cards = {
+      nu: {
+        name: 'Cartão Nubank', color: '#8E6BD9', meta: 'fecha dia 3 · vence dia 10', limit: 9000, used: 4800.91,
+        invoices: [
+          ['jul', 1534.2, 'paid'], ['ago', 1612.04, 'paid'], ['set', 1774.66, 'paid'], ['out', 2052.11, 'paid'],
+          ['nov', 2202.38, 'paid'], ['dez', 1861.31, 'open'], ['jan', 489.9, 'future'], ['fev', 489.9, 'future'],
+        ],
+        dates: { nov: ['03/11', '10/11'], dez: ['03/12', '10/12'], jan: ['03/01', '10/01'], fev: ['03/02', '10/02'], out: ['03/10', '10/10'], set: ['03/09', '10/09'], ago: ['03/08', '10/08'], jul: ['03/07', '10/07'] },
+        rows: [
+          [27, 'Sorveteria Dolce', 'Restaurantes', 26], [25, 'Coco Bambu', 'Restaurantes', 54.9], [23, 'Assaí Atacadista', 'Mercado', 299.37],
+          [16, 'Big Lar', 'Mercado', 349.37], [14, 'Notebook Dell', 'Compras', 489.9, '4/10'], [13, 'Drogasil', 'Farmácia', 87],
+          [9, 'Supermercado Comper', 'Mercado', 255.37], [4, 'Uber', 'Transporte', 32.5], [4, 'iFood', 'Restaurantes', 72.9],
+          [3, 'Netflix', 'Assinaturas', 44.9], [3, 'Spotify', 'Assinaturas', 21.9], [3, 'Outback', 'Restaurantes', 127.2],
+        ],
+      },
+      visa: {
+        name: 'Itaú Visa', color: '#E07B3F', meta: 'fecha dia 25 · vence dia 5', limit: 6000, used: 1765.06,
+        invoices: [
+          ['jul', 801.5, 'paid'], ['ago', 922.1, 'paid'], ['set', 1010.4, 'paid'], ['out', 948.77, 'paid'],
+          ['nov', 1137.9, 'paid'], ['dez', 1293.03, 'closed'], ['jan', 412.33, 'open'], ['fev', 412.33, 'future'],
+        ],
+        dates: { dez: ['25/11', '05/12'], jan: ['25/12', '05/01'], fev: ['25/01', '05/02'], nov: ['25/10', '05/11'], out: ['25/09', '05/10'], set: ['25/08', '05/09'], ago: ['25/07', '05/08'], jul: ['25/06', '05/07'] },
+        rows: [
+          [22, 'Cinemark', 'Lazer', 86], [21, 'Posto Ipiranga', 'Combustível', 214], [19, 'Outback', 'Restaurantes', 112.9],
+          [7, 'ChatGPT Plus', 'Assinaturas', 104], [6, 'Posto Ipiranga', 'Combustível', 198], [2, 'Passagem aérea GRU', 'Lazer', 412.33, '2/3'],
+          [17, 'iFood', 'Restaurantes', 59.9], [11, 'Restaurante Mahalo', 'Restaurantes', 105.9],
+        ],
+      },
+    };
+    const c = cards[s.card];
+    const selKey = s.inv[s.card];
+    const max = Math.max(...c.invoices.map((i) => i[1]));
+    const invoices = c.invoices.map(([m, v, st]) => {
+      const on = m === selKey;
+      const col = STATUS[st][1];
+      return {
+        label: m, short: v >= 1000 ? (v / 1000).toFixed(1).replace('.', ',') + 'k' : String(Math.round(v)),
+        aria: 'Fatura ' + m + ', ' + fmt(v),
+        pick: () => set({ inv: { ...s.inv, [s.card]: m } }),
+        valueStyle: 'font-size: 10px; color: ' + (on ? '#E8EAEE' : '#6B717D'),
+        barStyle: 'display: block; width: 100%; max-width: 26px; height: ' + Math.max(4, Math.round((v / max) * 64)) + 'px; border-radius: 3px 3px 0 0; ' + (on ? 'background: ' + (st === 'paid' ? '#E8EAEE' : col) : st === 'future' ? 'background: transparent; border: 1px dashed #3A3D45; box-sizing: border-box' : 'background: #2C2F3A'),
+        labelStyle: 'font-size: 11px; font-weight: ' + (on ? '600' : '400') + '; color: ' + (on ? '#E8EAEE' : '#8B919D'),
+        dotStyle: 'width: 5px; height: 5px; border-radius: 99px; background: ' + col,
+      };
+    });
+
+    const inv = c.invoices.find((i) => i[0] === selKey);
+    const [m, total, st] = inv;
+    const idx = c.invoices.indexOf(inv);
+    const prev = c.invoices[idx - 1];
+    const [closing, due] = c.dates[m] || ['—', '—'];
+    const year = (m === 'jan' || m === 'fev') ? '/27' : '/26';
+    const diff = prev ? (total - prev[1]) / prev[1] : 0;
+    const isMain = (s.card === 'nu' && m === 'dez') || (s.card === 'visa' && m === 'dez');
+    let rows = c.rows;
+    if (st === 'future') rows = c.rows.filter((r) => r[4]);
+    else if (!isMain) rows = c.rows.slice(0, 6);
+    const rowsOut = [...rows].sort((a, b) => b[0] - a[0]).map(([d, title, cat, v, inst]) => ({
+      day: String(d).padStart(2, '0'), mon: st === 'future' ? m : (s.card === 'nu' ? 'nov' : 'nov'),
+      title, sub: cat + (inst ? ' · parcela ' + (st === 'future' ? (s.card === 'nu' ? (m === 'jan' ? '5/10' : '6/10') : '3/3') : inst) : ''),
+      amount: fmt(v),
+      amountStyle: 'margin: 0; font-size: 15px; font-weight: 500; white-space: nowrap',
+      dot: 'width: 6px; height: 6px; border-radius: 99px; background: ' + CAT[cat],
+    }));
+    const byCat = {};
+    rows.forEach((r) => { byCat[r[2]] = (byCat[r[2]] || 0) + r[3]; });
+    const catSum = Object.values(byCat).reduce((a, b) => a + b, 0);
+    const cats = Object.keys(byCat).sort((a, b) => byCat[b] - byCat[a]).slice(0, 4).map((k) => ({
+      name: k, value: fmt(byCat[k]),
+      bar: 'height: 100%; width: ' + ((byCat[k] / catSum) * 100).toFixed(1) + '%; background: ' + CAT[k],
+      dot: 'width: 8px; height: 8px; flex-shrink: 0; border-radius: 99px; background: ' + CAT[k],
+    }));
+    const [stLabel, stColor] = STATUS[st];
+    const statusText = st === 'open' ? 'Aberta · fecha em ' + (s.card === 'nu' ? '5 dias' : '27 dias') : st === 'closed' ? 'Fechada · vence em 7 dias' : st === 'paid' ? 'Paga em ' + due : 'Só parcelas lançadas';
+    const canPay = st === 'open' || st === 'closed';
+    const sel = {
+      label: m + year, status: statusText,
+      statusStyle: 'font-size: 12px; font-weight: 500; color: ' + stColor,
+      total: 'R$ ' + fmt(total),
+      compare: prev ? (diff >= 0 ? '+' : '−') + Math.abs(Math.round(diff * 100)) + '% vs fatura de ' + prev[0] + ' (' + fmt(prev[1]) + ')' : '',
+      closing, due,
+      thirdLabel: st === 'paid' ? 'Pago' : 'A pagar',
+      third: fmt(st === 'paid' ? total : total),
+      thirdStyle: 'margin: 3px 0 0; font-size: 14px; font-weight: 500; color: ' + (st === 'paid' ? '#5CC28E' : '#E8EAEE'),
+      canPay, remaining: 'R$ ' + fmt(total),
+      hasCats: cats.length > 1, cats,
+      rows: rowsOut, countText: rowsOut.length + (rowsOut.length === 1 ? ' compra' : ' compras'),
+    };
+
+    const cardTabs = Object.keys(cards).map((k) => {
+      const on = s.card === k;
+      return {
+        name: cards[k].name, pick: () => set({ card: k }),
+        style: 'height: 44px; padding: 0; margin-bottom: -1px; border: 0; border-bottom: 2px solid ' + (on ? '#E8EAEE' : 'transparent') + '; background: transparent; font-size: 14px; font-weight: ' + (on ? '600' : '500') + '; display: flex; align-items: center; gap: 8px; color: ' + (on ? '#E8EAEE' : '#7D838F'),
+        dot: 'width: 8px; height: 8px; border-radius: 99px; background: ' + cards[k].color,
+      };
+    });
+    const usedPct = c.used / c.limit;
+    return {
+      cardTabs, invoices, sel,
+      cardMeta: c.meta,
+      limitText: 'limite ' + fmt(c.limit),
+      usedBar: 'height: 100%; width: ' + (usedPct * 100).toFixed(1) + '%; background: ' + (usedPct > 0.8 ? '#D9A441' : '#E8EAEE'),
+      limitNote: Math.round(usedPct * 100) + '% usado · disponível ' + fmt(c.limit - c.used) + ' (inclui parcelas futuras)',
+    };
+  }
+}
+</script>
+</body>
+</html>

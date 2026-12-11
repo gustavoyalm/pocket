@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Widget na tela inicial</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: linear-gradient(165deg, #2E3A4C 0%, #5D5B73 50%, #A48C84 100%); font-family: Inter, system-ui, sans-serif; color: #FFFFFF">
+
+<div style="position: absolute; left: 20px; right: 20px; top: 72px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 22px; justify-items: center">
+<div style="grid-column: span 2; grid-row: span 2; align-self: start">
+<a href="visao-geral.dc.html" aria-label="Abrir pocket" style="display: block; text-decoration: none">
+<dc-import name="WidgetLimite" used="{{ 84 }}" elapsed="{{ 93 }}" days-left="{{ 2 }}" theme="dark" hint-size="168px,168px"></dc-import>
+</a>
+</div>
+<sc-for list="{{ apps }}" as="a" hint-placeholder-count="16">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px; width: 72px">
+<span style="{{ a.icon }}">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ a.p1 }}"></path><path d="{{ a.p2 }}"></path></svg>
+</span>
+<span style="font-size: 11px; text-shadow: 0 1px 2px rgba(0,0,0,0.35); white-space: nowrap">{{ a.name }}</span>
+</div>
+</sc-for>
+</div>
+
+<div style="position: absolute; left: 0; right: 0; bottom: 118px; display: flex; justify-content: center; gap: 6px">
+<span style="width: 6px; height: 6px; border-radius: 99px; background: #FFFFFF"></span>
+<span style="width: 6px; height: 6px; border-radius: 99px; background: rgba(255,255,255,0.45)"></span>
+</div>
+<div style="position: absolute; left: 20px; right: 20px; bottom: 28px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); justify-items: center">
+<sc-for list="{{ dock }}" as="a" hint-placeholder-count="4">
+<span style="{{ a.icon }}">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ a.p1 }}"></path><path d="{{ a.p2 }}"></path></svg>
+</span>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const G = {
+      cal: ['M8 2v4M16 2v4', 'M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18'],
+      clock: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z', 'M12 6v6l4 2'],
+      note: ['M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z', 'M14 2v6h6M8 13h8M8 17h5'],
+      cloud: ['M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z', ''],
+      music: ['M9 18V5l12-2v13', 'M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z'],
+      map: ['M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z', 'M15 5.764v15M9 3.236v15'],
+      mail: ['M22 6 12 13 2 6', 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z'],
+      store: ['M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z', 'M3 6h18M16 10a4 4 0 0 1-8 0'],
+      gear: ['M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z', 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z'],
+      phone: ['M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z', ''],
+      chat: ['M7.9 20A9 9 0 1 0 4 16.1L2 22Z', ''],
+      globe: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z', 'M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z'],
+      cam: ['M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z', 'M12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z'],
+      image: ['M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z', 'm21 15-5-5L5 21M9 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z'],
+    };
+    const mk = (name, g, color) => ({ name, p1: G[g][0], p2: G[g][1], icon: 'width: 56px; height: 56px; border-radius: 18px; background: ' + color + '; display: flex; align-items: center; justify-content: center' });
+    const apps = [
+      mk('Agenda', 'cal', '#3F7FD8'), mk('Relógio', 'clock', '#2D3036'),
+      mk('Notas', 'note', '#D99A2B'), mk('Clima', 'cloud', '#3E9AD1'),
+      mk('Música', 'music', '#C9497A'), mk('Mapas', 'map', '#3A9A6B'),
+      mk('E-mail', 'mail', '#4C5BD4'), mk('Loja', 'store', '#2E8FCF'),
+      mk('Arquivos', 'note', '#E2A33A'), mk('Ajustes', 'gear', '#5B6170'),
+      mk('Galeria', 'image', '#D9506B'), mk('Câmera', 'cam', '#3B3E45'),
+    ];
+    const dock = [mk('Telefone', 'phone', '#2FA35B'), mk('Mensagens', 'chat', '#3F7FD8'), mk('Navegador', 'globe', '#6550C9'), mk('Câmera', 'cam', '#3B3E45')];
+    return { apps, dock };
+  }
+}
+</script>
+</body>
+</html>

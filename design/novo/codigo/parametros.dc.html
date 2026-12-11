@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Parâmetros — novo visual</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0F1013}
+button{font:inherit;cursor:pointer}
+input{font:inherit}
+input::placeholder{color:#6B717D}
+.scroll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0F1013; color: #E8EAEE; font-family: Inter, system-ui, sans-serif; font-feature-settings: 'tnum' 1, 'cv11' 1">
+
+<div class="scroll" style="position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; padding: 44px 0 96px; box-sizing: border-box">
+
+<header style="display: flex; align-items: center; gap: 4px; padding: 0 12px 0 6px">
+<a href="mais.dc.html" aria-label="Voltar" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #A3A9B5">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+</a>
+<h1 style="margin: 0; flex: 1; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em">Parâmetros</h1>
+<button type="button" onClick="{{ openNew }}" style="height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #2A2D34; background: transparent; color: #E8EAEE; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 6px">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>Regra</button>
+</header>
+<p style="margin: 4px 20px 0; font-size: 12px; line-height: 17px; color: #8B919D">Regras que sugerem a categoria das compras importadas. Elas só preenchem a sugestão: você continua aprovando em Importações.</p>
+
+<!-- Testar -->
+<div style="margin: 16px 20px 0">
+<label style="height: 42px; padding: 0 12px; border-radius: 10px; background: #17181C; border: 1px solid #23252B; display: flex; align-items: center; gap: 8px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B717D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"></path><path d="M10 9V3"></path><path d="M14 9V3"></path><path d="M6.4 21h11.2a2 2 0 0 0 1.7-3l-5.1-8.8V3h-4.4v6.2L4.7 18a2 2 0 0 0 1.7 3Z"></path></svg>
+<input type="text" aria-label="Testar um texto do banco" placeholder="Testar: cole um texto do banco" value="{{ test }}" onChange="{{ onTest }}" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: #E8EAEE; font-size: 14px">
+</label>
+<sc-if value="{{ hasTest }}" hint-placeholder-val="{{ true }}">
+<p style="{{ testResultStyle }}">{{ testResult }}</p>
+</sc-if>
+</div>
+
+<!-- Regras -->
+<div style="display: flex; justify-content: space-between; padding: 22px 20px 6px; font-size: 12px; color: #8B919D">
+<span>{{ rulesCount }}</span>
+<span>aceitas / sugeridas · 90 dias</span>
+</div>
+<sc-for list="{{ rules }}" as="r" hint-placeholder-count="7">
+<button type="button" onClick="{{ r.edit }}" style="{{ r.rowStyle }}">
+<span style="display: block; font-size: 14px; line-height: 22px; color: #A3A9B5">Se o texto <span style="color: #E8EAEE; font-weight: 500">{{ r.op }}</span> <span style="font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; padding: 1px 6px; border-radius: 5px; background: #1E2026; color: #E8EAEE">{{ r.text }}</span></span>
+<span style="display: flex; align-items: center; gap: 8px; margin-top: 4px">
+<span style="font-size: 14px; color: #A3A9B5">sugerir</span>
+<span style="{{ r.dot }}"></span>
+<span style="flex: 1; font-size: 14px; font-weight: 500">{{ r.cat }}</span>
+<span style="{{ r.statStyle }}">{{ r.stat }}</span>
+</span>
+<sc-if value="{{ r.weak }}" hint-placeholder-val="{{ false }}">
+<span style="display: block; margin-top: 6px; font-size: 12px; color: #D9A441">Recusada com frequência: o texto pode ser genérico demais.</span>
+</sc-if>
+</button>
+</sc-for>
+<div style="border-top: 1px solid #1C1E23; margin: 0 20px"></div>
+<p style="margin: 12px 20px 0; font-size: 12px; line-height: 17px; color: #6B717D">Se mais de uma regra servir, vale a mais específica: "é igual a" antes de "contém", e textos mais longos antes dos curtos.</p>
+</div>
+
+<!-- Construtor -->
+<sc-if value="{{ sheetOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 5">
+<button type="button" aria-label="Fechar" onClick="{{ close }}" style="position: absolute; inset: 0; border: 0; background: rgba(0,0,0,0.6)"></button>
+<div class="scroll" style="position: absolute; left: 0; right: 0; bottom: 0; max-height: 94%; overflow-y: auto; scrollbar-width: none; padding: 8px 20px 20px; box-sizing: border-box; border-radius: 16px 16px 0 0; background: #17181C; border-top: 1px solid #26282E">
+<div style="width: 36px; height: 4px; border-radius: 99px; background: #3A3D45; margin: 0 auto 12px"></div>
+<p style="margin: 0; font-size: 16px; font-weight: 600">{{ sheetTitle }}</p>
+
+<!-- Frase montada -->
+<div style="margin-top: 14px; padding: 14px; border-radius: 12px; background: #0F1013; border: 1px solid #23252B">
+<p style="margin: 0; font-size: 12px; color: #8B919D">SE</p>
+<p style="margin: 6px 0 0; font-size: 15px; color: #A3A9B5">o texto do banco</p>
+<div role="radiogroup" aria-label="Condição" style="display: flex; gap: 6px; margin-top: 8px">
+<sc-for list="{{ ops }}" as="o" hint-placeholder-count="2">
+<button type="button" role="radio" onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button>
+</sc-for>
+</div>
+<label style="display: flex; align-items: center; height: 44px; margin-top: 8px; padding: 0 12px; border-radius: 8px; border: 1px solid #34375A; background: #191A2B">
+<input type="text" aria-label="Texto" value="{{ draft.text }}" onChange="{{ onText }}" placeholder="ex.: IFOOD" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: #E8EAEE; font-size: 15px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; text-transform: uppercase">
+</label>
+<p style="margin: 14px 0 0; font-size: 12px; color: #8B919D">ENTÃO SUGERIR</p>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px">
+<sc-for list="{{ catChips }}" as="c" hint-placeholder-count="8">
+<button type="button" onClick="{{ c.pick }}" style="{{ c.style }}"><span style="{{ c.dot }}"></span>{{ c.name }}</button>
+</sc-for>
+</div>
+</div>
+
+<!-- Prévia -->
+<div style="margin-top: 16px">
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #8B919D">
+<span>Importações dos últimos 90 dias</span>
+<span style="{{ previewCountStyle }}">{{ previewCount }}</span>
+</div>
+<sc-for list="{{ preview }}" as="p" hint-placeholder-count="6">
+<div style="{{ p.rowStyle }}">
+<span style="{{ p.check }}">
+<sc-if value="{{ p.hit }}" hint-placeholder-val="{{ true }}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#0F1013" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if>
+</span>
+<span style="flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ p.text }}</span>
+<span style="font-size: 12px; color: #8B919D">{{ p.now }}</span>
+</div>
+</sc-for>
+</div>
+
+<div style="display: flex; gap: 8px; margin-top: 18px">
+<sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ remove }}" style="height: 48px; padding: 0 16px; border-radius: 10px; border: 1px solid #2A2D34; background: transparent; color: #D16A6A; font-size: 15px">Excluir</button>
+</sc-if>
+<button type="button" onClick="{{ save }}" style="{{ saveStyle }}">{{ saveText }}</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<nav aria-label="Navegação principal" style="position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: #0F1013; border-top: 1px solid #23252B; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center">
+<a href="visao-geral.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>Visão geral</a>
+<a href="transacoes.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"></path><path d="M4 7h16"></path><path d="m16 21 4-4-4-4"></path><path d="M20 17H4"></path></svg>Transações</a>
+<div style="display: flex; justify-content: center">
+<a href="nova-transacao.dc.html" aria-label="Nova transação" style="width: 44px; height: 44px; border-radius: 12px; background: #E8EAEE; color: #0F1013; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+</a>
+</div>
+<a href="faturas.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"></rect><path d="M2 10h20"></path></svg>Faturas</a>
+<a href="mais.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #E8EAEE; text-decoration: none; font-size: 10px; font-weight: 600">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"></path><path d="M4 6h16"></path><path d="M4 18h16"></path></svg>Mais</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      rules: [
+        { id: 1, op: 'contains', text: 'IFOOD', cat: 'Restaurantes', ok: 13, n: 14 },
+        { id: 2, op: 'contains', text: 'UBER', cat: 'Transporte', ok: 9, n: 9 },
+        { id: 3, op: 'contains', text: 'ASSAI', cat: 'Mercado', ok: 6, n: 6 },
+        { id: 4, op: 'contains', text: 'POSTO', cat: 'Combustível', ok: 7, n: 8 },
+        { id: 5, op: 'contains', text: 'DROGASIL', cat: 'Farmácia', ok: 4, n: 4 },
+        { id: 6, op: 'equals', text: 'NETFLIX.COM', cat: 'Assinaturas', ok: 3, n: 3 },
+        { id: 7, op: 'contains', text: 'AMAZON', cat: 'Compras', ok: 2, n: 5 },
+      ],
+      test: 'PAG*SORVETERIA DOLCE',
+      sheet: null,
+      draft: { op: 'contains', text: 'SORVETERIA', cat: 'Restaurantes' },
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const set = (p) => this.setState(p);
+    const COLORS = { Restaurantes: '#D98A4E', Mercado: '#4FB37E', Transporte: '#7C83D9', Combustível: '#7C83D9', Farmácia: '#D16A6A', Assinaturas: '#A08BD6', Compras: '#C9A94A', Lazer: '#C772A4', Moradia: '#5A9BC9' };
+    const OPS = { contains: 'contém', equals: 'é igual a' };
+    const dot = (c) => 'width: 8px; height: 8px; flex-shrink: 0; border-radius: 99px; background: ' + (COLORS[c] || '#8B919D');
+    const norm = (t) => (t || '').toUpperCase().trim();
+    const hits = (rule, text) => {
+      const a = norm(text), b = norm(rule.text);
+      if (!b) return false;
+      return rule.op === 'equals' ? a === b : a.includes(b);
+    };
+    const pickRule = (text) => {
+      const m = s.rules.filter((r) => hits(r, text));
+      m.sort((x, y) => (x.op === 'equals' ? 0 : 1) - (y.op === 'equals' ? 0 : 1) || y.text.length - x.text.length);
+      return m[0];
+    };
+
+    const rules = s.rules.map((r) => {
+      const rate = r.n ? r.ok / r.n : 1;
+      const weak = r.n >= 4 && rate < 0.6;
+      return {
+        op: OPS[r.op], text: r.text, cat: r.cat, dot: dot(r.cat), weak,
+        stat: r.ok + ' / ' + r.n,
+        statStyle: 'font-size: 12px; color: ' + (weak ? '#D9A441' : '#8B919D'),
+        rowStyle: 'width: 100%; display: block; padding: 12px 20px; border: 0; border-top: 1px solid #1C1E23; background: transparent; color: inherit; text-align: left',
+        edit: () => set({ sheet: r.id, draft: { op: r.op, text: r.text, cat: r.cat } }),
+      };
+    });
+
+    const tested = pickRule(s.test);
+    const hasTest = norm(s.test).length > 0;
+
+    const recent = ['IFOOD *IFOOD', 'PAG*SORVETERIA DOLCE', 'UBER *TRIP', 'AMAZON MARKETPLACE', 'SORVETERIA ITALIANA LTDA', 'ASSAI ATACADISTA 112', 'POSTO IPIRANGA CPA', 'DROGASIL 2231', 'NETFLIX.COM', 'COCO BAMBU CUIABA'];
+    const d = s.draft;
+    const preview = recent.map((t) => {
+      const hit = hits(d, t);
+      const cur = pickRule(t);
+      return {
+        text: t, hit,
+        now: hit ? '→ ' + d.cat : cur ? cur.cat : 'sem regra',
+        rowStyle: 'display: flex; align-items: center; gap: 10px; min-height: 36px; border-top: 1px solid #23252B; color: ' + (hit ? '#E8EAEE' : '#6B717D'),
+        check: 'width: 16px; height: 16px; flex-shrink: 0; border-radius: 4px; display: flex; align-items: center; justify-content: center; ' + (hit ? 'background: #5CC28E' : 'border: 1.5px solid #3A3D45; box-sizing: border-box'),
+      };
+    });
+    const nHits = preview.filter((p) => p.hit).length;
+
+    const ops = Object.keys(OPS).map((k) => ({
+      label: OPS[k], pick: () => set({ draft: { ...d, op: k } }),
+      style: 'height: 36px; padding: 0 14px; border-radius: 8px; font-size: 14px; font-weight: 500; ' + (d.op === k ? 'border: 1px solid #6C70E0; background: #191A2B; color: #C7C9FF' : 'border: 1px solid #2A2D34; background: transparent; color: #C4C8D0'),
+    }));
+    const catChips = Object.keys(COLORS).map((name) => ({
+      name, dot: dot(name), pick: () => set({ draft: { ...d, cat: name } }),
+      style: 'height: 34px; padding: 0 10px; border-radius: 8px; font-size: 13px; display: flex; align-items: center; gap: 6px; ' + (d.cat === name ? 'border: 1px solid #6C70E0; background: #191A2B; color: #C7C9FF' : 'border: 1px solid #2A2D34; background: transparent; color: #C4C8D0'),
+    }));
+    const valid = norm(d.text).length >= 3 && !!d.cat;
+    const editing = typeof s.sheet === 'number';
+
+    return {
+      rules, rulesCount: s.rules.length + ' regras',
+      test: s.test, hasTest,
+      onTest: (e) => set({ test: e.target.value }),
+      testResult: tested ? 'Sugere ' + tested.cat + ' — regra "' + OPS[tested.op] + ' ' + tested.text + '"' : 'Nenhuma regra sugere categoria para esse texto.',
+      testResultStyle: 'margin: 8px 2px 0; font-size: 12px; color: ' + (tested ? '#5CC28E' : '#D9A441'),
+      sheetOpen: s.sheet !== null, editing,
+      sheetTitle: editing ? 'Editar regra' : 'Nova regra',
+      draft: d, ops, catChips, preview,
+      onText: (e) => set({ draft: { ...d, text: e.target.value } }),
+      previewCount: nHits + (nHits === 1 ? ' pegaria' : ' pegariam'),
+      previewCountStyle: 'font-weight: 600; color: ' + (nHits ? '#5CC28E' : '#8B919D'),
+      openNew: () => set({ sheet: 'new', draft: { op: 'contains', text: 'SORVETERIA', cat: 'Restaurantes' } }),
+      close: () => set({ sheet: null }),
+      remove: () => set({ rules: s.rules.filter((r) => r.id !== s.sheet), sheet: null }),
+      saveText: valid ? (editing ? 'Salvar regra' : 'Criar regra') : 'Digite pelo menos 3 letras',
+      saveStyle: 'flex: 1; height: 48px; border-radius: 10px; border: 0; font-size: 15px; font-weight: 600; ' + (valid ? 'background: #E8EAEE; color: #0F1013' : 'background: #23252B; color: #6B717D; cursor: not-allowed'),
+      save: () => {
+        if (!valid) return;
+        const rule = { op: d.op, text: norm(d.text), cat: d.cat };
+        if (editing) set({ rules: s.rules.map((r) => (r.id === s.sheet ? { ...r, ...rule } : r)), sheet: null });
+        else set({ rules: [{ id: Date.now(), ok: 0, n: 0, ...rule }, ...s.rules], sheet: null });
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

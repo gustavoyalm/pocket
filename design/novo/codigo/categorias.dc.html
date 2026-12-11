@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Categorias — novo visual</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0F1013}
+button{font:inherit;cursor:pointer}
+.scroll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0F1013; color: #E8EAEE; font-family: Inter, system-ui, sans-serif; font-feature-settings: 'tnum' 1, 'cv11' 1">
+
+<div class="scroll" style="position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; padding: 44px 0 96px; box-sizing: border-box">
+
+<header style="display: flex; align-items: center; gap: 4px; padding: 0 12px 0 6px">
+<a href="mais.dc.html" aria-label="Voltar" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #A3A9B5">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+</a>
+<h1 style="margin: 0; flex: 1; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em">Categorias</h1>
+<button type="button" style="height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #2A2D34; background: transparent; color: #E8EAEE; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 6px">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>Nova</button>
+</header>
+
+<div role="tablist" style="display: flex; gap: 20px; margin: 8px 20px 0; border-bottom: 1px solid #23252B">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="2">
+<button type="button" role="tab" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}<span style="font-size: 12px; font-weight: 500; color: #8B919D">{{ t.count }}</span></button>
+</sc-for>
+</div>
+
+<div style="display: flex; justify-content: space-between; padding: 14px 20px 6px; font-size: 12px; color: #8B919D">
+<span>{{ caption }}</span>
+<span>{{ total }}</span>
+</div>
+
+<sc-for list="{{ rows }}" as="c" hint-placeholder-count="9">
+<div style="border-top: 1px solid #1C1E23">
+<button type="button" onClick="{{ c.toggle }}" style="width: 100%; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 20px; box-sizing: border-box; border: 0; background: transparent; color: inherit; text-align: left">
+<span style="{{ c.iconBox }}">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ c.p1 }}"></path><path d="{{ c.p2 }}"></path><path d="{{ c.p3 }}"></path></svg>
+</span>
+<span style="flex: 1; min-width: 0">
+<span style="display: flex; align-items: baseline; gap: 8px">
+<span style="flex: 1; font-size: 15px; font-weight: 500">{{ c.name }}</span>
+<span style="font-size: 15px; font-weight: 500">{{ c.value }}</span>
+</span>
+<span style="display: flex; align-items: center; gap: 10px; margin-top: 6px">
+<span style="flex: 1; height: 3px; border-radius: 2px; background: #1C1E23"><span style="{{ c.bar }}"></span></span>
+<span style="font-size: 12px; color: #8B919D; min-width: 96px; text-align: right">{{ c.meta }}</span>
+</span>
+</span>
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4A4E58" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{{ c.chevron }}"><path d="m6 9 6 6 6-6"></path></svg>
+</button>
+<sc-if value="{{ c.open }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 0 20px 10px 68px">
+<sc-for list="{{ c.subs }}" as="s" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 8px; height: 40px; border-top: 1px solid #1A1B20; font-size: 14px">
+<span style="flex: 1; color: #C4C8D0">{{ s.name }}</span>
+<span style="font-size: 12px; color: #8B919D">{{ s.count }}</span>
+<span style="min-width: 76px; text-align: right">{{ s.value }}</span>
+</div>
+</sc-for>
+<button type="button" style="height: 36px; padding: 0; border: 0; background: none; color: #9EA2FF; font-size: 13px">+ Subcategoria</button>
+</div>
+</sc-if>
+</div>
+</sc-for>
+<p style="margin: 16px 20px 0; font-size: 12px; color: #6B717D">Barra: participação no mês. Toque para ver subcategorias.</p>
+</div>
+
+<nav aria-label="Navegação principal" style="position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: #0F1013; border-top: 1px solid #23252B; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center">
+<a href="visao-geral.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>Visão geral</a>
+<a href="transacoes.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"></path><path d="M4 7h16"></path><path d="m16 21 4-4-4-4"></path><path d="M20 17H4"></path></svg>Transações</a>
+<div style="display: flex; justify-content: center">
+<a href="nova-transacao.dc.html" aria-label="Nova transação" style="width: 44px; height: 44px; border-radius: 12px; background: #E8EAEE; color: #0F1013; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+</a>
+</div>
+<a href="faturas.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"></rect><path d="M2 10h20"></path></svg>Faturas</a>
+<a href="mais.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #E8EAEE; text-decoration: none; font-size: 10px; font-weight: 600">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"></path><path d="M4 6h16"></path><path d="M4 18h16"></path></svg>Mais</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'out', open: { Moradia: true } };
+  }
+  renderVals() {
+    const s = this.state;
+    const set = (p) => this.setState(p);
+    const fmt = (v) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const I = {
+      house: ['M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8', 'M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', ''],
+      cart: ['M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12', 'M8 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2', 'M19 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2'],
+      health: ['M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z', 'M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27', ''],
+      food: ['M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2', 'M7 2v20', 'M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7'],
+      edu: ['M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z', 'M22 10v6', 'M6 12.5V16a6 3 0 0 0 12 0v-3.5'],
+      box: ['M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z', 'M12 22V12', 'm3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7'],
+      film: ['M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z', 'M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z', 'm6.2 5.3 3.1 3.9'],
+      fuel: ['M3 22h12', 'M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18', 'M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.83a2 2 0 0 0-.59-1.42L18 5'],
+      repeat: ['m17 2 4 4-4 4', 'M3 11v-1a4 4 0 0 1 4-4h14', 'M21 13v1a4 4 0 0 1-4 4H3'],
+      work: ['M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16', 'M2 8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z', ''],
+      laptop: ['M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z', 'M20.054 15.987H3.946', ''],
+      trend: ['M16 7h6v6', 'm22 7-8.5 8.5-5-5L2 17', ''],
+    };
+    const OUT = [
+      ['Moradia', 'house', '#5A9BC9', 3342.9, 15, [['Aluguel', 2350, 1], ['Condomínio', 690, 1], ['Energia', 183, 1], ['Internet', 119.9, 1]]],
+      ['Mercado', 'cart', '#4FB37E', 1256.48, 12, []],
+      ['Saúde', 'health', '#D16A6A', 703, 6, [['Plano de saúde', 640, 1], ['Farmácia', 63, 2]]],
+      ['Restaurantes', 'food', '#D98A4E', 545.9, 18, []],
+      ['Educação', 'edu', '#5CA9A0', 520, 4, []],
+      ['Lazer', 'film', '#C772A4', 497.43, 6, []],
+      ['Compras', 'box', '#C9A94A', 489.9, 4, []],
+      ['Transporte', 'fuel', '#7C83D9', 446.5, 9, [['Combustível', 412, 6], ['Uber', 34.5, 3]]],
+      ['Assinaturas', 'repeat', '#A08BD6', 194.7, 12, []],
+    ];
+    const IN = [
+      ['Salário', 'work', '#5CC28E', 9800, 4, []],
+      ['Freelas', 'laptop', '#5CC28E', 2400, 2, []],
+      ['Rendimentos', 'trend', '#5CC28E', 103.4, 4, []],
+    ];
+    const list = s.tab === 'out' ? OUT : IN;
+    const total = list.reduce((t, c) => t + c[3], 0);
+    const max = list[0][3];
+    const rows = list.map(([name, ic, color, v, n, subs]) => {
+      const open = !!s.open[name] && subs.length > 0;
+      return {
+        name, value: fmt(v), meta: Math.round((v / total) * 100) + '% · ' + n + ' no total',
+        open, subs: subs.map(([sn, sv, sc]) => ({ name: sn, value: fmt(sv), count: sc + 'x' })),
+        toggle: () => set({ open: { ...s.open, [name]: !s.open[name] } }),
+        iconBox: 'width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px; background: #17181C; border: 1px solid #23252B; box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: ' + color,
+        p1: I[ic][0], p2: I[ic][1], p3: I[ic][2],
+        bar: 'display: block; height: 100%; border-radius: 2px; width: ' + ((v / max) * 100).toFixed(1) + '%; background: ' + color,
+        chevron: 'flex-shrink: 0; transition: transform .2s; ' + (subs.length ? '' : 'opacity: 0; ') + (open ? 'transform: rotate(180deg)' : ''),
+      };
+    });
+    const tabs = [['out', 'Despesas', '9'], ['in', 'Receitas', '3']].map(([k, label, count]) => {
+      const on = s.tab === k;
+      return { label, count, pick: () => set({ tab: k }), style: 'height: 44px; padding: 0; margin-bottom: -1px; border: 0; border-bottom: 2px solid ' + (on ? '#E8EAEE' : 'transparent') + '; background: transparent; font-size: 14px; font-weight: ' + (on ? '600' : '500') + '; display: flex; align-items: center; gap: 6px; color: ' + (on ? '#E8EAEE' : '#7D838F') };
+    });
+    return { tabs, rows, caption: 'Novembro 2026, por valor', total: fmt(total) };
+  }
+}
+</script>
+</body>
+</html>

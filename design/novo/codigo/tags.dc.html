@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Tags — novo visual</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0F1013}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0F1013; color: #E8EAEE; font-family: Inter, system-ui, sans-serif; font-feature-settings: 'tnum' 1, 'cv11' 1; padding-top: 44px; box-sizing: border-box">
+
+<header style="display: flex; align-items: center; gap: 4px; padding: 0 12px 0 6px">
+<a href="mais.dc.html" aria-label="Voltar" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #A3A9B5">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+</a>
+<h1 style="margin: 0; flex: 1; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em">Tags</h1>
+<button type="button" style="height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #2A2D34; background: transparent; color: #E8EAEE; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 6px">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>Nova</button>
+</header>
+<p style="margin: 4px 20px 0; font-size: 12px; color: #8B919D">Marcadores livres que cruzam categorias: uma viagem, um projeto, um reembolso.</p>
+
+<div style="display: flex; justify-content: space-between; padding: 20px 20px 6px; font-size: 12px; color: #8B919D">
+<span>Últimos 12 meses</span>
+<span>usos · total</span>
+</div>
+
+<sc-for list="{{ tags }}" as="t" hint-placeholder-count="3">
+<a href="relatorios.dc.html" style="display: block; padding: 12px 20px; border-top: 1px solid #1C1E23; color: inherit; text-decoration: none">
+<span style="display: flex; align-items: baseline; gap: 10px">
+<span style="{{ t.dot }}"></span>
+<span style="flex: 1; font-size: 15px; font-weight: 500">#{{ t.name }}</span>
+<span style="font-size: 12px; color: #8B919D">{{ t.uses }}</span>
+<span style="font-size: 15px; font-weight: 500; min-width: 84px; text-align: right">{{ t.total }}</span>
+</span>
+<span style="display: block; margin: 4px 0 0 18px; font-size: 12px; color: #8B919D">{{ t.meta }}</span>
+<span style="display: flex; gap: 2px; align-items: flex-end; height: 18px; margin: 10px 0 0 18px">
+<sc-for list="{{ t.months }}" as="m" hint-placeholder-count="12"><span style="{{ m }}"></span></sc-for>
+</span>
+</a>
+</sc-for>
+<div style="border-top: 1px solid #1C1E23; margin: 0 20px"></div>
+<p style="margin: 14px 20px 0; font-size: 12px; color: #6B717D">Barras: uso mês a mês, dez/25 a nov/26. Toque para abrir o relatório da tag.</p>
+
+<nav aria-label="Navegação principal" style="position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: #0F1013; border-top: 1px solid #23252B; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center">
+<a href="visao-geral.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>Visão geral</a>
+<a href="transacoes.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"></path><path d="M4 7h16"></path><path d="m16 21 4-4-4-4"></path><path d="M20 17H4"></path></svg>Transações</a>
+<div style="display: flex; justify-content: center">
+<a href="nova-transacao.dc.html" aria-label="Nova transação" style="width: 44px; height: 44px; border-radius: 12px; background: #E8EAEE; color: #0F1013; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+</a>
+</div>
+<a href="faturas.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"></rect><path d="M2 10h20"></path></svg>Faturas</a>
+<a href="mais.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #E8EAEE; text-decoration: none; font-size: 10px; font-weight: 600">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"></path><path d="M4 6h16"></path><path d="M4 18h16"></path></svg>Mais</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const defs = [
+      ['viagem', '#5A9BC9', '3 usos', '1.236,99', 'Lazer · Itaú Visa · última em 02/11 (parcela 2/3)', [0, 0, 0, 0, 0, 0, 0, 0, 0, 412, 412, 412]],
+      ['trabalho', '#7C83D9', '8 usos', '3.208,00', 'Assinaturas, Freelas · 2.400,00 a receber', [104, 104, 104, 104, 104, 104, 104, 104, 1904, 104, 104, 2504]],
+      ['presente', '#C772A4', '0 usos', '—', 'Sem uso nos últimos 12 meses', [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]],
+    ];
+    const tags = defs.map(([name, color, uses, total, meta, months]) => {
+      const max = Math.max(1, ...months);
+      return {
+        name, uses, total, meta,
+        dot: 'width: 8px; height: 8px; flex-shrink: 0; border-radius: 99px; background: ' + color,
+        months: months.map((v) => 'flex: 1; border-radius: 1px; height: ' + (v ? Math.max(3, Math.round((v / max) * 18)) : 1) + 'px; background: ' + (v ? color : '#23252B')),
+      };
+    });
+    return { tags };
+  }
+}
+</script>
+</body>
+</html>

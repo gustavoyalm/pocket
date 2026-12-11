@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mais — novo visual</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0F1013}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0F1013; color: #E8EAEE; font-family: Inter, system-ui, sans-serif; font-feature-settings: 'tnum' 1, 'cv11' 1; padding-top: 48px; box-sizing: border-box">
+
+<header style="display: flex; align-items: center; gap: 12px; padding: 0 20px">
+<span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 99px; background: #1E2030; color: #C7C9FF; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600">G</span>
+<div style="flex: 1; min-width: 0">
+<h1 style="margin: 0; font-size: 17px; font-weight: 600">Gustavo</h1>
+<p style="margin: 1px 0 0; font-size: 12px; color: #8B919D">gustavo@email.com</p>
+</div>
+</header>
+
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="4">
+<section style="margin-top: 12px">
+<h2 style="margin: 0; padding: 0 20px 4px; font-size: 12px; font-weight: 500; color: #8B919D">{{ g.title }}</h2>
+<sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+<a href="{{ it.href }}" style="display: flex; align-items: center; gap: 14px; height: 48px; padding: 0 16px 0 20px; border-top: 1px solid #1C1E23; color: inherit; text-decoration: none">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8B919D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="{{ it.p1 }}"></path><path d="{{ it.p2 }}"></path><path d="{{ it.p3 }}"></path></svg>
+<span style="flex: 1; min-width: 0; font-size: 15px">{{ it.label }}</span>
+<span style="{{ it.infoStyle }}">{{ it.info }}</span>
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4A4E58" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="m9 18 6-6-6-6"></path></svg>
+</a>
+</sc-for>
+</section>
+</sc-for>
+
+<!-- Tema e sair -->
+<section style="margin-top: 12px; border-top: 1px solid #1C1E23; padding: 10px 20px 0; display: flex; align-items: center; gap: 12px">
+<span style="font-size: 15px; flex: 1">Tema</span>
+<div role="radiogroup" aria-label="Tema" style="display: flex; padding: 3px; border-radius: 9px; background: #17181C; border: 1px solid #23252B">
+<sc-for list="{{ themes }}" as="t" hint-placeholder-count="3">
+<button type="button" role="radio" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button>
+</sc-for>
+</div>
+</section>
+<div style="padding: 4px 20px 0">
+<button type="button" style="height: 44px; padding: 0; border: 0; background: none; color: #D16A6A; font-size: 15px">Sair da conta</button>
+</div>
+
+<!-- Barra de abas -->
+<nav aria-label="Navegação principal" style="position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: #0F1013; border-top: 1px solid #23252B; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center">
+<a href="visao-geral.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>Visão geral</a>
+<a href="transacoes.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"></path><path d="M4 7h16"></path><path d="m16 21 4-4-4-4"></path><path d="M20 17H4"></path></svg>Transações</a>
+<div style="display: flex; justify-content: center">
+<a href="nova-transacao.dc.html" aria-label="Nova transação" style="width: 44px; height: 44px; border-radius: 12px; background: #E8EAEE; color: #0F1013; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+</a>
+</div>
+<a href="faturas.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"></rect><path d="M2 10h20"></path></svg>Faturas</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #E8EAEE; text-decoration: none; font-size: 10px; font-weight: 600">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"></path><path d="M4 6h16"></path><path d="M4 18h16"></path></svg>Mais</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { theme: 'dark' };
+  }
+  renderVals() {
+    const I = {
+      cards: ['M2 10h20', 'M6 5h12a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4Z', 'M6 15h4'],
+      download: ['M12 15V3', 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4', 'm7 10 5 5 5-5'],
+      chart: ['M3 3v16a2 2 0 0 0 2 2h16', 'M18 17V9', 'M13 17V5'],
+      bank: ['M3 22h18', 'M6 18v-7M10 18v-7M14 18v-7M18 18v-7', 'm12 2 8 5H4Z'],
+      shapes: ['M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z', 'M3 14h7v7H3Z', 'M17.5 21a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z'],
+      tag: ['M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z', 'M7.5 7.5h.01', ''],
+      sliders: ['M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3', 'M2 14h4M10 8h4M18 16h4', ''],
+      rules: ['M3 6h18', 'M7 12h10', 'M10 18h4'],
+      gear: ['M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z', ''],
+    };
+    const muted = 'font-size: 13px; color: #8B919D; white-space: nowrap';
+    const item = (label, icon, info, href, style) => ({ label, info, href: href || '#', infoStyle: style || muted, p1: I[icon][0], p2: I[icon][1], p3: I[icon][2] });
+    const groups = [
+      { title: 'Movimentos', items: [
+        item('Importações', 'download', '5 para revisar', 'importacoes.dc.html', 'font-size: 13px; font-weight: 500; color: #C7C9FF; white-space: nowrap'),
+        item('Resumo de faturas', 'cards', '2 cartões · 3.154,34', 'resumo-faturas.dc.html'),
+      ] },
+      { title: 'Análise', items: [
+        item('Relatórios', 'chart', '5 relatórios', 'relatorios.dc.html'),
+      ] },
+      { title: 'Cadastros', items: [
+        item('Contas', 'bank', '5 · líquido 20.429,67', 'contas.dc.html'),
+        item('Categorias', 'shapes', '17', 'categorias.dc.html'),
+        item('Tags', 'tag', '3', 'tags.dc.html'),
+      ] },
+      { title: 'Ajustes', items: [
+        item('Limite do mês', 'sliders', '16% livre', 'metodologia.dc.html'),
+        item('Parâmetros', 'rules', '7 regras', 'parametros.dc.html'),
+        item('Configurações', 'gear', 'Itaú pede login', 'configuracoes.dc.html', 'font-size: 13px; color: #D9A441; white-space: nowrap'),
+      ] },
+    ];
+    const themes = [['dark', 'Escuro'], ['light', 'Claro'], ['system', 'Sistema']].map(([k, label]) => {
+      const on = this.state.theme === k;
+      return {
+        label, pick: () => this.setState({ theme: k }),
+        style: 'height: 32px; padding: 0 12px; border: 0; border-radius: 6px; font-size: 13px; font-weight: 500; ' + (on ? 'background: #2A2D34; color: #E8EAEE' : 'background: transparent; color: #8B919D'),
+      };
+    });
+    return { groups, themes };
+  }
+}
+</script>
+</body>
+</html>

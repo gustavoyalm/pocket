@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Relatórios — novo visual</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0F1013}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0F1013; color: #E8EAEE; font-family: Inter, system-ui, sans-serif; font-feature-settings: 'tnum' 1, 'cv11' 1; padding-top: 48px; box-sizing: border-box">
+
+<header style="padding: 0 20px">
+<h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em">Relatórios</h1>
+<p style="margin: 2px 0 0; font-size: 12px; color: #8B919D">Números de nov 2026 · toque para abrir o relatório</p>
+</header>
+
+<sc-for list="{{ sections }}" as="s" hint-placeholder-count="3">
+<section style="margin-top: 20px">
+<h2 style="margin: 0; padding: 0 20px 6px; font-size: 12px; font-weight: 500; color: #8B919D">{{ s.title }}</h2>
+<sc-for list="{{ s.reports }}" as="r" hint-placeholder-count="2">
+<a href="#" style="display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 12px 12px 12px 20px; box-sizing: border-box; border-top: 1px solid #1C1E23; color: inherit; text-decoration: none">
+<div style="flex: 1; min-width: 0">
+<p style="margin: 0; font-size: 15px; font-weight: 500">{{ r.title }}</p>
+<p style="margin: 3px 0 0; font-size: 12px; color: #8B919D; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.context }}</p>
+<p style="margin: 6px 0 0; font-size: 14px; font-weight: 600">{{ r.value }} <span style="{{ r.deltaStyle }}">{{ r.delta }}</span></p>
+</div>
+
+<sc-if value="{{ r.isBars }}" hint-placeholder-val="{{ true }}">
+<div style="width: 92px; height: 40px; display: flex; align-items: flex-end; gap: 3px; flex-shrink: 0">
+<sc-for list="{{ r.bars }}" as="b" hint-placeholder-count="6">
+<div style="{{ b.style }}"></div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ r.isPairs }}" hint-placeholder-val="{{ false }}">
+<div style="width: 92px; height: 40px; display: flex; align-items: flex-end; gap: 5px; flex-shrink: 0">
+<sc-for list="{{ r.pairs }}" as="p" hint-placeholder-count="6">
+<div style="flex: 1; display: flex; align-items: flex-end; gap: 1px; height: 100%">
+<div style="{{ p.inStyle }}"></div>
+<div style="{{ p.outStyle }}"></div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ r.isStack }}" hint-placeholder-val="{{ false }}">
+<div style="width: 92px; flex-shrink: 0">
+<div style="display: flex; height: 8px; border-radius: 2px; overflow: hidden; gap: 1px">
+<sc-for list="{{ r.stack }}" as="k" hint-placeholder-count="5">
+<div style="{{ k.style }}"></div>
+</sc-for>
+</div>
+<p style="margin: 6px 0 0; font-size: 11px; color: #8B919D; text-align: right">{{ r.stackNote }}</p>
+</div>
+</sc-if>
+
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A4E58" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="m9 18 6-6-6-6"></path></svg>
+</a>
+</sc-for>
+</section>
+</sc-for>
+
+<!-- Barra de abas -->
+<nav aria-label="Navegação principal" style="position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: #0F1013; border-top: 1px solid #23252B; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center">
+<a href="visao-geral.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>Visão geral</a>
+<a href="transacoes.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"></path><path d="M4 7h16"></path><path d="m16 21 4-4-4-4"></path><path d="M20 17H4"></path></svg>Transações</a>
+<div style="display: flex; justify-content: center">
+<a href="nova-transacao.dc.html" aria-label="Nova transação" style="width: 44px; height: 44px; border-radius: 12px; background: #E8EAEE; color: #0F1013; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+</a>
+</div>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 3px; color: #7D838F; text-decoration: none; font-size: 10px; font-weight: 500">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"></rect><path d="M2 10h20"></path></svg>Faturas</a>
+<a href="mais.dc.html" style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; color: #E8EAEE; text-decoration: none; font-size: 10px; font-weight: 600">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"></path><path d="M4 6h16"></path><path d="M4 18h16"></path></svg>Mais
+<span style="position: absolute; top: 0; left: 50%; margin-left: 8px; width: 7px; height: 7px; border-radius: 99px; background: #9EA2FF"></span>
+</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const bars = (vals, hi) => {
+      const max = Math.max(...vals);
+      return vals.map((v, i) => ({ style: 'flex: 1; border-radius: 2px 2px 0 0; height: ' + Math.max(3, Math.round((v / max) * 40)) + 'px; background: ' + (i === hi ? '#9EA2FF' : '#34374A') }));
+    };
+    const up = 'font-size: 12px; font-weight: 500; color: #D9A441';
+    const down = 'font-size: 12px; font-weight: 500; color: #5CC28E';
+    const flat = 'font-size: 12px; font-weight: 500; color: #8B919D';
+    const base = { isBars: false, isPairs: false, isStack: false, bars: [], pairs: [], stack: [], stackNote: '' };
+
+    const monthly = [[9.8, 8.1], [9.9, 7.4], [11.6, 8.6], [9.9, 7.2], [11.7, 8.3], [12.3, 8.0]];
+    const pairs = monthly.map(([i, o]) => ({
+      inStyle: 'flex: 1; border-radius: 1px 1px 0 0; height: ' + Math.round((i / 12.3) * 40) + 'px; background: #5CC28E',
+      outStyle: 'flex: 1; border-radius: 1px 1px 0 0; height: ' + Math.round((o / 12.3) * 40) + 'px; background: #6B717D',
+    }));
+    const stackDefs = [[42, '#5A9BC9'], [16, '#4FB37E'], [9, '#D16A6A'], [7, '#D98A4E'], [26, '#3A3D45']];
+    const stack = stackDefs.map(([p, c]) => ({ style: 'height: 100%; width: ' + p + '%; background: ' + c }));
+
+    const sections = [
+      { title: 'Cartões', reports: [
+        { ...base, title: 'Analisador de fatura', context: 'Cartão Nubank · fatura dez/26 (aberta)', value: '1.861,31', delta: '−15% vs nov', deltaStyle: down, isBars: true, bars: bars([1612, 1774, 2052, 1980, 2202, 1861], 5) },
+      ] },
+      { title: 'Gastos e receitas', reports: [
+        { ...base, title: 'Por categoria', context: 'Moradia 42% · Mercado 16% · Saúde 9%', value: '7.996,81', delta: '+7% vs média', deltaStyle: up, isStack: true, stack, stackNote: '9 categorias' },
+        { ...base, title: 'Evolução mensal', context: 'Resultado médio dos últimos 6 meses', value: '+3.100,00/mês', delta: 'nov +4.306', deltaStyle: down, isPairs: true, pairs },
+        { ...base, title: 'Por tag', context: 'viagem · trabalho · presente', value: '1.444,99', delta: 'viagem 86%', deltaStyle: flat, isBars: true, bars: bars([1237, 208, 0], 0) },
+      ] },
+      { title: 'Planejamento', reports: [
+        { ...base, title: 'Contas a pagar', context: 'Próximos 6 meses · dezembro é o mais pesado', value: '12.704,45', delta: 'dez 7.412', deltaStyle: up, isBars: true, bars: bars([7412, 2910, 962, 490, 490, 490], 0) },
+      ] },
+    ];
+    return { sections };
+  }
+}
+</script>
+</body>
+</html>
