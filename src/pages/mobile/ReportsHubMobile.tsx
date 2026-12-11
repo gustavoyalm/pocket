@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
-import { MGroupLabel, MHeader, MNote, fmt, invoiceLabel, monthAbbr, monthLabel } from '@/components/mobile/m';
+import { MGroupLabel, MHeader, MList, MNote, fmt, invoiceLabel, monthAbbr, monthLabel } from '@/components/mobile/m';
 import { useAccounts } from '@/lib/accounts';
 import { invoiceFor, isCard, useInvoices } from '@/lib/cards';
 import { useCategories } from '@/lib/categories';
@@ -19,20 +19,26 @@ export function ReportsHubMobile() {
   return (
     <div>
       <MHeader title="Relatórios" back="/mais" />
-      <MNote className="mx-5 mt-1">Números de {monthLabel(month)} · toque para abrir o relatório</MNote>
-      <section className="mt-[18px]">
+      <MNote className="mx-5 -mt-1">Números de {monthLabel(month)} · toque para abrir o relatório</MNote>
+      <section className="mt-6">
         <MGroupLabel>Cartões</MGroupLabel>
-        <InvoiceRow />
+        <MList>
+          <InvoiceRow />
+        </MList>
       </section>
-      <section className="mt-[18px]">
+      <section className="mt-6">
         <MGroupLabel>Gastos e receitas</MGroupLabel>
-        <CategoryRow month={month} />
-        <MonthlyRow month={month} />
-        <TagRow month={month} />
+        <MList>
+          <CategoryRow month={month} />
+          <MonthlyRow month={month} />
+          <TagRow month={month} />
+        </MList>
       </section>
-      <section className="mt-[18px]">
+      <section className="mt-6">
         <MGroupLabel>Planejamento</MGroupLabel>
-        <PayableRow />
+        <MList>
+          <PayableRow />
+        </MList>
       </section>
     </div>
   );
@@ -40,7 +46,7 @@ export function ReportsHubMobile() {
 
 function Row({ to, title, sub, value, extra, chart }: { to: string; title: string; sub: ReactNode; value: ReactNode; extra?: ReactNode; chart: ReactNode }) {
   return (
-    <Link to={to} className="active:bg-card flex min-h-[84px] items-center gap-3 border-t py-3 pr-4 pl-5">
+    <Link to={to} className="active:bg-muted flex min-h-[84px] items-center gap-3 border-t py-3 pr-4 pl-5">
       <div className="min-w-0 flex-1">
         <p className="truncate text-[17px] font-medium">{title}</p>
         <p className="text-muted-foreground truncate text-[13px]">{sub}</p>
@@ -49,7 +55,7 @@ function Row({ to, title, sub, value, extra, chart }: { to: string; title: strin
         </p>
       </div>
       <div className="w-[92px] shrink-0">{chart}</div>
-      <ChevronRight className="size-[15px] shrink-0 text-[#4a4e58]" />
+      <ChevronRight className="size-[15px] shrink-0 text-[#636366]" />
     </Link>
   );
 }
@@ -64,7 +70,7 @@ function Bars({ values, highlight, height = 40, colors }: { values: number[]; hi
           className="flex-1 rounded-t-[2px]"
           style={{
             height: Math.max(2, (v / max) * height),
-            background: colors?.[i] ?? (i === highlight ? '#9ea2ff' : '#2e3140'),
+            background: colors?.[i] ?? (i === highlight ? 'var(--primary)' : 'var(--muted)'),
           }}
         />
       ))}
@@ -106,7 +112,7 @@ function CategoryRow({ month }: { month: string }) {
       const sub = byId.get(r.categoryId);
       const p = sub?.parent_id ? byId.get(sub.parent_id) : sub;
       const k = p?.id ?? 'none';
-      const x = g.get(k) ?? { name: p?.name ?? 'Sem categoria', color: p?.color ?? '#6b717d', total: 0 };
+      const x = g.get(k) ?? { name: p?.name ?? 'Sem categoria', color: p?.color ?? '#8e8e93', total: 0 };
       x.total += r.total;
       g.set(k, x);
     }
@@ -129,7 +135,7 @@ function CategoryRow({ month }: { month: string }) {
             {top.map((r) => (
               <div key={r.name} style={{ width: `${(r.total / (total || 1)) * 100}%`, background: r.color }} />
             ))}
-            <div className="flex-1 bg-[#3a3d45]" />
+            <div className="flex-1 bg-[#48484a]" />
           </div>
           <p className="text-muted-foreground mt-2 text-[13px]">{rows.length} categorias</p>
         </div>
@@ -156,7 +162,7 @@ function MonthlyRow({ month }: { month: string }) {
           {months.map((m) => (
             <div key={m.month} className="flex flex-1 items-end gap-px">
               <div className="bg-success flex-1 rounded-t-[1px]" style={{ height: Math.max(2, (m.income / max) * 40) }} />
-              <div className="flex-1 rounded-t-[1px] bg-[#6b717d]" style={{ height: Math.max(2, (m.expense / max) * 40) }} />
+              <div className="flex-1 rounded-t-[1px] bg-[#8e8e93]" style={{ height: Math.max(2, (m.expense / max) * 40) }} />
             </div>
           ))}
         </div>

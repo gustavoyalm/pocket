@@ -18,14 +18,14 @@ import { formatMoney } from '@/lib/utils';
  */
 
 const C = {
-  ink: '#1b1d24',
-  text: '#3a3d47',
-  muted: '#6d7180',
-  faint: '#9a9eab',
-  line: '#e7e9ef',
-  soft: '#f5f6f9',
-  primary: '#4a4fd6',
-  paid: '#1b1d24',
+  ink: '#1c1c1e',
+  text: '#48484a',
+  muted: '#6e6e73',
+  faint: '#8e8e93',
+  line: '#e5e5ea',
+  soft: '#f2f2f7',
+  primary: '#007aff',
+  paid: '#1c1c1e',
   open: '#c58a1a',
   danger: '#c43d2f',
   success: '#1f8a5b',
@@ -113,7 +113,7 @@ export function ProjectReport() {
   const maxMonth = Math.max(1, ...(s?.months.map(([, v]) => v) ?? []));
 
   return (
-    <div className="report-root min-h-svh" style={{ background: '#e9ebf0', color: C.ink }}>
+    <div className="report-root min-h-svh" style={{ background: '#e5e5ea', color: C.ink }}>
       <style>{`
         @page { size: A4; margin: 14mm 12mm 16mm; }
         @media print {
@@ -477,13 +477,13 @@ function Kpi({
 }) {
   return (
     <div className="rounded-lg px-3.5 py-3" style={{ background: big ? C.ink : C.soft, color: big ? '#fff' : C.ink }}>
-      <p className="flex items-center gap-1.5 text-[10.5px]" style={{ color: big ? '#b9bcc8' : C.muted }}>
+      <p className="flex items-center gap-1.5 text-[10.5px]" style={{ color: big ? '#c7c7cc' : C.muted }}>
         {dot && <span className="size-2 rounded-[2px]" style={{ background: dot }} />}
         {label}
       </p>
       <p className={`num mt-1 font-semibold tracking-[-0.01em] ${big ? 'text-[19px]' : 'text-[16px]'}`}>{value}</p>
       {hint && (
-        <p className="mt-0.5 text-[10.5px]" style={{ color: hintColor ?? (big ? '#b9bcc8' : C.muted) }}>
+        <p className="mt-0.5 text-[10.5px]" style={{ color: hintColor ?? (big ? '#c7c7cc' : C.muted) }}>
           {hint}
         </p>
       )}

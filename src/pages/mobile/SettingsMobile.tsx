@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { ArrowRight, RefreshCw } from 'lucide-react';
-import { Dot, MGroupLabel, MHeader, MNote, MOutlineButton, invoiceLabel } from '@/components/mobile/m';
+import { Dot, MGroupLabel, MHeader, MList, MNote, MOutlineButton, invoiceLabel } from '@/components/mobile/m';
 import { PluggyCards } from '@/components/PluggyCards';
 import { PluggySetup } from '@/components/PluggySetup';
 import { Dialog } from '@/components/ui/dialog';
@@ -37,28 +37,30 @@ export function SettingsMobile({ credentialsForm }: { credentialsForm: ReactNode
     <div>
       <MHeader title="Configurações" back="/mais" />
 
-      <section className="mt-[18px]">
+      <section className="mt-2">
         <MGroupLabel
           right={
             <span className={cn('flex items-center gap-1.5 text-[13px]', creds ? 'text-success' : 'text-muted-foreground')}>
-              <Dot color={creds ? 'var(--success)' : '#6b717d'} className="size-1.5" />
+              <Dot color={creds ? 'var(--success)' : '#8e8e93'} className="size-1.5" />
               {creds ? 'Conectado' : 'Não configurado'}
             </span>
           }
         >
           Open Finance · Pluggy
         </MGroupLabel>
+        <MList className="mb-0">
         <div className="flex h-[52px] items-center justify-between border-t px-5">
           <span className="text-[15px]">Client ID</span>
           <span className="text-muted-foreground font-mono text-sm">
             {creds ? `${creds.client_id.slice(0, 4)}…${creds.client_id.slice(-4)}` : '—'}
           </span>
         </div>
-        <div className="flex h-[52px] items-center justify-between border-y px-5">
+        <div className="flex h-[52px] items-center justify-between border-t px-5">
           <span className="text-[15px]">Client Secret</span>
           <span className="text-muted-foreground font-mono text-sm">{creds ? `••••••${creds.secret_hint}` : '—'}</span>
         </div>
-        <div className="flex gap-2 px-5 pt-2.5">
+        </MList>
+        <div className="flex gap-2 px-4 pt-3">
           {creds && (
             <MOutlineButton disabled={test.isPending} onClick={() => test.mutate()}>
               {test.isPending ? 'Testando…' : 'Testar conexão'}
@@ -67,11 +69,11 @@ export function SettingsMobile({ credentialsForm }: { credentialsForm: ReactNode
           <MOutlineButton onClick={() => setDialog('creds')}>{creds ? 'Trocar credenciais' : 'Configurar'}</MOutlineButton>
         </div>
         {(test.isSuccess || test.isError) && (
-          <p className={cn('mx-5 mt-2 text-xs', test.isError ? 'text-destructive' : 'text-success')}>
+          <p className={cn('mx-9 mt-2 text-xs', test.isError ? 'text-destructive' : 'text-success')}>
             {test.isError ? test.error.message : 'Conexão com o Pluggy ok'}
           </p>
         )}
-        <MNote className="mx-5 mt-2">O secret fica criptografado no servidor; aqui só aparecem os 4 últimos caracteres.</MNote>
+        <MNote className="mx-9 mt-2">O secret fica criptografado no servidor; aqui só aparecem os 4 últimos caracteres.</MNote>
       </section>
 
       <section className="mt-6">
@@ -84,6 +86,7 @@ export function SettingsMobile({ credentialsForm }: { credentialsForm: ReactNode
         >
           Conexões com bancos
         </MGroupLabel>
+        <MList className="mb-0">
         {items?.map((i) => {
           const r = i.last_result as { novos?: number } | null;
           const warn = !!i.last_error || needsLogin(i.bank_status);
@@ -111,17 +114,19 @@ export function SettingsMobile({ credentialsForm }: { credentialsForm: ReactNode
           );
         })}
         {!items?.length && <MNote className="border-t px-5 py-4">Nenhuma conexão cadastrada.</MNote>}
-        {sync.error && <p className="text-destructive mx-5 mt-2 text-xs">{sync.error.message}</p>}
-        <MNote className="mx-5 mt-3">Sincroniza sozinho a cada 6 horas.</MNote>
+        </MList>
+        {sync.error && <p className="text-destructive mx-9 mt-2 text-xs">{sync.error.message}</p>}
+        <MNote className="mx-9 mt-2">Sincroniza sozinho a cada 6 horas.</MNote>
       </section>
 
       <section className="mt-6">
         <MGroupLabel>Cartões do banco → cartões do pocket</MGroupLabel>
+        <MList className="mb-0">
         {pcards?.map((c) => {
           const linked = account(c.account_id);
           const since = linked?.import_since?.slice(0, 7);
           return (
-            <button key={c.id} type="button" onClick={() => setDialog('cards')} className="active:bg-card block w-full border-t px-5 py-3 text-left">
+            <button key={c.id} type="button" onClick={() => setDialog('cards')} className="active:bg-muted block w-full border-t px-5 py-3 text-left">
               <p className="flex flex-wrap items-center gap-x-2 text-[15px]">
                 <span className="text-muted-foreground">
                   {c.name ?? 'Cartão'} {c.finals.length > 0 && `••${c.finals[0]}`}
@@ -152,11 +157,14 @@ export function SettingsMobile({ credentialsForm }: { credentialsForm: ReactNode
           );
         })}
         {!pcards?.length && <MNote className="border-t px-5 py-4">Os cartões aparecem aqui depois da primeira sincronização.</MNote>}
+        </MList>
       </section>
 
       <section className="mt-6">
         <MGroupLabel>Sobre</MGroupLabel>
-        <MNote className="border-y px-5 py-4">pocket {versionLabel(version)}</MNote>
+        <MList>
+          <MNote className="px-5 py-4">pocket {versionLabel(version)}</MNote>
+        </MList>
       </section>
 
       <Dialog open={dialog === 'creds'} onClose={() => setDialog(null)} title="Credenciais do Pluggy">

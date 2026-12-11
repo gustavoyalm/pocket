@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown, Circle } from 'lucide-react';
-import { MHeader, MTabs, fmt } from '@/components/mobile/m';
+import { MHeader, MList, MTabs, fmt } from '@/components/mobile/m';
 import { DEFAULT_COLOR, groupCategories, useCategories, useCategoryUsage, type Category } from '@/lib/categories';
 import { categoryIcons } from '@/lib/categoryIcons';
 import { currentMonth, formatMonth } from '@/lib/dates';
@@ -49,7 +49,7 @@ export function CategoriesMobile({
     <div>
       <MHeader title="Categorias" back="/mais" right={<NewButton onClick={() => onNew(type, null)} />} />
       <MTabs<TransactionType>
-        className="mx-5 mt-3"
+        className="mx-5"
         value={type}
         onChange={setType}
         options={(['expense', 'income'] as const).map((t) => ({
@@ -62,11 +62,13 @@ export function CategoriesMobile({
           ),
         }))}
       />
-      <div className="text-muted-foreground flex justify-between px-5 pt-4 pb-2 text-xs">
+      <div className="text-muted-foreground flex justify-between px-9 pt-4 pb-1.5 text-xs">
         <span>{formatMonth(month)}, por valor</span>
         <span className="money">{fmt(total)}</span>
       </div>
-      {isLoading && <div className="bg-muted/40 mx-5 h-60 animate-pulse rounded-lg" />}
+      {isLoading && <div className="bg-card mx-4 h-60 animate-pulse rounded-[20px]" />}
+      {groups.length > 0 && (
+      <MList>
       {groups.map(({ g, children, total: t, uses }) => {
         const color = g.color ?? DEFAULT_COLOR;
         const Icon = g.icon ? categoryIcons[g.icon] : undefined;
@@ -121,6 +123,8 @@ export function CategoriesMobile({
           </div>
         );
       })}
+      </MList>
+      )}
     </div>
   );
 }

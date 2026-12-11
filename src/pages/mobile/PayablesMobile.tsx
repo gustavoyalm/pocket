@@ -224,7 +224,7 @@ function OpenSection({ month, cash }: { month: string; cash: MonthCash }) {
               <Link to={r.href} className="flex min-w-0 flex-1 items-center gap-3">
                 {body}
                 <span className="flex h-9 w-10 items-center justify-center">
-                  <ChevronRight className="size-4 text-[#4a4e58]" />
+                  <ChevronRight className="size-4 text-[#636366]" />
                 </span>
               </Link>
             ) : (

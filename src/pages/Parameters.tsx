@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Check, FlaskConical, Plus } from 'lucide-react';
-import { Dot, MHeader, MNote, MSkeleton } from '@/components/mobile/m';
+import { Dot, MHeader, MList, MNote, MSkeleton } from '@/components/mobile/m';
 import { CategoryPicker } from '@/components/mobile/TransactionSheet';
 import { useCategories, useCategoryLookup, useCategoryUsage, type Category } from '@/lib/categories';
 import {
@@ -51,14 +51,14 @@ export function Parameters() {
           </button>
         }
       />
-      <MNote className="mx-5 mt-1">
+      <MNote className="mx-5 -mt-1">
         Regras que sugerem a categoria das compras importadas. Elas só preenchem a sugestão: você continua aprovando em
         Importações.
       </MNote>
 
-      <div className="mx-5 mt-4">
-        <label className="bg-card flex h-[42px] items-center gap-2 rounded-[10px] border px-3">
-          <FlaskConical className="size-4 shrink-0 text-[#6b717d]" />
+      <div className="mx-4 mt-4">
+        <label className="flex h-[42px] items-center gap-2 rounded-[12px] bg-[#7676801f] px-3 dark:bg-[#7676803d]">
+          <FlaskConical className="size-4 shrink-0 text-[#8e8e93]" />
           <input
             type="text"
             aria-label="Testar um texto do banco"
@@ -69,7 +69,7 @@ export function Parameters() {
           />
         </label>
         {test.trim() && rules && (
-          <p className={cn('mx-0.5 mt-2 text-xs', tested ? 'text-success' : 'text-warning')}>
+          <p className={cn('mx-5 mt-2 text-xs', tested ? 'text-success' : 'text-warning')}>
             {tested
               ? `Sugere ${label(tested.category_id).name} — regra "${opLabel[tested.op]} ${tested.pattern}"`
               : 'Nenhuma regra sugere categoria para esse texto.'}
@@ -77,17 +77,21 @@ export function Parameters() {
         )}
       </div>
 
-      <div className="text-muted-foreground flex justify-between px-5 pt-[22px] pb-1.5 text-xs">
+      <div className="text-muted-foreground flex justify-between px-9 pt-5 pb-1.5 text-xs">
         <span>{rules ? `${rules.length} ${rules.length === 1 ? 'regra' : 'regras'}` : ''}</span>
         <span>aceitas / sugeridas · 90 dias</span>
       </div>
-      {!rules && <MSkeleton className="mx-5 h-40" />}
+      {!rules && <MSkeleton className="mx-4 h-40 rounded-[20px]" />}
       {rules?.length === 0 && (
-        <p className="text-muted-foreground border-t px-5 py-8 text-center text-sm">
+        <MList>
+        <p className="text-muted-foreground px-5 py-8 text-center text-sm">
           Nenhuma regra ainda. Toque em <span className="text-foreground font-medium">+ Regra</span> para criar a primeira.
         </p>
+        </MList>
       )}
-      {rules?.map((r) => {
+      {!!rules?.length && (
+      <MList>
+      {rules.map((r) => {
         const l = label(r.category_id);
         const weak = r.suggested >= 4 && r.accepted / r.suggested < 0.6;
         return (
@@ -95,7 +99,7 @@ export function Parameters() {
             key={r.id}
             type="button"
             onClick={() => setDraft({ id: r.id, op: r.op, pattern: r.pattern, category_id: r.category_id })}
-            className="active:bg-card block w-full border-t px-5 py-3 text-left"
+            className="active:bg-muted block w-full border-t px-5 py-3 text-left"
           >
             <span className="text-muted-foreground block text-sm leading-[22px]">
               Se o texto <span className="text-foreground font-medium">{opLabel[r.op]}</span> <Code>{r.pattern}</Code>
@@ -119,8 +123,9 @@ export function Parameters() {
           </button>
         );
       })}
-      <div className="mx-5 border-t" />
-      <p className="mx-5 mt-3 text-xs leading-[17px] text-[#6b717d]">
+      </MList>
+      )}
+      <p className="mx-9 text-xs leading-[17px] text-[#8e8e93]">
         Se mais de uma regra servir, vale a mais específica: "é igual a" antes de "contém", e textos mais longos antes dos
         curtos.
       </p>
@@ -139,7 +144,7 @@ function Code({ children }: { children: React.ReactNode }) {
 const chip = (on: boolean) =>
   cn(
     'flex h-[34px] items-center gap-1.5 rounded-lg border px-2.5 text-[13px]',
-    on ? 'border-[#6c70e0] bg-[#6c70e0]/15 text-primary font-medium' : 'border-input text-foreground/80',
+    on ? 'border-primary bg-primary/15 text-primary font-medium' : 'border-input text-foreground/80',
   );
 
 /** Folha "Nova regra / Editar regra": monta a frase SE … ENTÃO SUGERIR … e mostra o que ela pegaria. */
@@ -197,7 +202,7 @@ function RuleSheet({
     <div className="fixed inset-0 z-[75]" role="dialog" aria-modal aria-label={editing ? 'Editar regra' : 'Nova regra'}>
       <button type="button" aria-label="Fechar" className="absolute inset-0 bg-black/60" onClick={onClose} />
       <div className="bg-card absolute inset-x-0 bottom-0 mx-auto max-h-[94svh] max-w-xl overflow-y-auto rounded-t-2xl border-t px-5 pt-2 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
-        <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-[#3a3d45]" />
+        <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-[#48484a]" />
         <p className="text-base font-semibold">{editing ? 'Editar regra' : 'Nova regra'}</p>
 
         <div className="bg-background mt-3.5 rounded-xl border p-3.5">
@@ -217,7 +222,7 @@ function RuleSheet({
               </button>
             ))}
           </div>
-          <label className="mt-2 flex h-11 items-center rounded-lg border border-[#34375a] bg-[#6c70e0]/10 px-3">
+          <label className="mt-2 flex h-11 items-center rounded-lg border border-primary/40 bg-primary/10 px-3">
             <input
               type="text"
               aria-label="Texto"
@@ -265,12 +270,12 @@ function RuleSheet({
           {shown.map((p) => (
             <div
               key={p.text}
-              className={cn('flex min-h-9 items-center gap-2.5 border-t', p.hit ? 'text-foreground' : 'text-[#6b717d]')}
+              className={cn('flex min-h-9 items-center gap-2.5 border-t', p.hit ? 'text-foreground' : 'text-[#8e8e93]')}
             >
               <span
                 className={cn(
                   'flex size-4 shrink-0 items-center justify-center rounded',
-                  p.hit ? 'bg-success' : 'border-[1.5px] border-[#3a3d45]',
+                  p.hit ? 'bg-success' : 'border-[1.5px] border-[#48484a]',
                 )}
               >
                 {p.hit && <Check className="text-background size-[11px]" strokeWidth={3.4} />}
@@ -315,7 +320,7 @@ function RuleSheet({
             disabled={!valid || !!duplicate || save.isPending}
             className={cn(
               'h-12 flex-1 rounded-[10px] text-[15px] font-semibold',
-              valid && !duplicate ? 'bg-foreground text-background' : 'bg-muted text-[#6b717d]',
+              valid && !duplicate ? 'bg-foreground text-background' : 'bg-muted text-[#8e8e93]',
             )}
           >
             {pattern.length < 3

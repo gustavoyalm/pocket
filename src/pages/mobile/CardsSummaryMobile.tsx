@@ -19,7 +19,7 @@ export function CardsSummaryMobile() {
     return (
       <div>
         {header}
-        <div className="bg-muted/40 mx-5 mt-5 h-80 animate-pulse rounded-lg" />
+        <div className="bg-card mx-4 h-80 animate-pulse rounded-[20px]" />
       </div>
     );
   if (error) return <div>{header}<p className="text-destructive p-5 text-sm">Erro ao carregar: {error.message}</p></div>;
@@ -75,7 +75,7 @@ export function CardsSummaryMobile() {
     <div>
       {header}
       <MTabs
-        className="mx-5 mt-3"
+        className="mx-5 mb-4"
         value={filter}
         onChange={setFilter}
         options={[
@@ -92,7 +92,7 @@ export function CardsSummaryMobile() {
         ]}
       />
 
-      <div className="mx-5 grid grid-cols-2">
+      <div className="bg-card mx-4 mb-4 grid grid-cols-2 rounded-[20px] px-5 [&>*:nth-last-child(-n+2)]:border-b-0">
         <Kpi label="Faturas a pagar" value={fmt(toPay)} note={nextDue ? `próx. vence ${ddmm(nextDue)}` : undefined} />
         <Kpi label="Em aberto" value={openInfos.length ? fmt(open) : '—'} note="recebendo compras de hoje" right />
         <Kpi label="Dívida nos cartões" value={fmt(debt)} note={limit > 0 ? `${Math.round((debt / limit) * 100)}% do limite total` : 'tudo lançado e não pago'} />
@@ -113,7 +113,7 @@ export function CardsSummaryMobile() {
       </div>
 
       {/* Por cartão */}
-      <section className="mx-5 pt-6">
+      <section className="bg-card mx-4 mb-4 rounded-[20px] px-5 pt-5 pb-2">
         <MTitle>Por cartão</MTitle>
         {infos.map((c) => {
           const inv = invoiceOf(c.account.id, c.current);
@@ -151,16 +151,16 @@ export function CardsSummaryMobile() {
       </section>
 
       {/* Próximas faturas */}
-      <section className="mx-5 border-t pt-6">
+      <section className="bg-card mx-4 mb-4 rounded-[20px] p-5">
         <MTitle right={<span className="text-muted-foreground text-xs">{filter === 'all' ? `${plural(cards.length, 'cartão', 'cartões')}` : names.get(filter)}</span>}>
           Próximas faturas
         </MTitle>
         <div className="text-muted-foreground mt-2 flex gap-4 text-xs">
           <span className="flex items-center gap-1.5">
-            <span className="size-2 rounded-[2px] bg-[#9ea2ff]" /> parcelas
+            <span className="size-2 rounded-[2px] bg-primary" /> parcelas
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="size-2 rounded-[2px] bg-[#4a4e58]" /> à vista já lançado
+            <span className="size-2 rounded-[2px] bg-input" /> à vista já lançado
           </span>
         </div>
         <div className="mt-4 grid h-[150px] grid-cols-8 items-end gap-1.5 border-b border-[var(--input)]">
@@ -169,9 +169,9 @@ export function CardsSummaryMobile() {
             return (
               <div key={m.month} className="flex h-full flex-col items-center justify-end">
                 <span className="text-muted-foreground mb-1 text-[11px]">{m.total > 0 ? fmtK(m.total) : '—'}</span>
-                {m.other > 0 && <div className="w-full rounded-t-[3px] bg-[#4a4e58]" style={{ height: (m.other / maxProj) * 120 }} />}
+                {m.other > 0 && <div className="w-full rounded-t-[3px] bg-input" style={{ height: (m.other / maxProj) * 120 }} />}
                 {inst > 0 && (
-                  <div className={cn('w-full bg-[#9ea2ff]', m.other <= 0 && 'rounded-t-[3px]')} style={{ height: (inst / maxProj) * 120 }} />
+                  <div className={cn('w-full bg-primary', m.other <= 0 && 'rounded-t-[3px]')} style={{ height: (inst / maxProj) * 120 }} />
                 )}
               </div>
             );
@@ -188,7 +188,7 @@ export function CardsSummaryMobile() {
       </section>
 
       {/* Parcelamentos ativos */}
-      <section className="mx-5 mt-6">
+      <section className="bg-card mx-4 mb-4 rounded-[20px] px-5 pt-5 pb-2">
         <MTitle right={<span className="money text-sm font-semibold">{fmt(perMonth)}/mês</span>}>Parcelamentos ativos</MTitle>
         {active.length === 0 && <MNote className="py-4">Nenhum parcelamento ativo.</MNote>}
         {active.map((p) => (
@@ -197,22 +197,22 @@ export function CardsSummaryMobile() {
       </section>
 
       {/* Composição */}
-      <section className="mx-5 mt-2 border-t pt-6 pb-4">
+      <section className="bg-card mx-4 mb-4 rounded-[20px] p-5">
         <MTitle>Do que são feitas as faturas atuais</MTitle>
         <MNote className="mt-1">
           {fmt(gross)} em {plural(parts.count, 'lançamento', 'lançamentos')}
         </MNote>
         {gross > 0 && (
           <div className="mt-3.5 flex h-2 gap-px overflow-hidden rounded-[2px]">
-            <div className="bg-[#4a4e58]" style={{ width: `${(parts.cash / gross) * 100}%` }} />
-            <div className="bg-[#9ea2ff]" style={{ width: `${(parts.oldInst / gross) * 100}%` }} />
-            <div className="bg-[#c7c9ff]" style={{ width: `${(parts.newInst / gross) * 100}%` }} />
+            <div className="bg-input" style={{ width: `${(parts.cash / gross) * 100}%` }} />
+            <div className="bg-primary" style={{ width: `${(parts.oldInst / gross) * 100}%` }} />
+            <div className="bg-primary/45" style={{ width: `${(parts.newInst / gross) * 100}%` }} />
           </div>
         )}
         {[
-          { label: 'Compras à vista', v: parts.cash, c: '#4a4e58' },
-          { label: 'Parcelas de compras antigas', v: parts.oldInst, c: '#9ea2ff' },
-          { label: 'Parcelamentos novos', v: parts.newInst, c: '#c7c9ff' },
+          { label: 'Compras à vista', v: parts.cash, c: 'var(--input)' },
+          { label: 'Parcelas de compras antigas', v: parts.oldInst, c: 'var(--primary)' },
+          { label: 'Parcelamentos novos', v: parts.newInst, c: 'color-mix(in srgb, var(--primary) 45%, transparent)' },
         ].map((r) => (
           <div key={r.label} className="mt-2.5 grid grid-cols-[minmax(0,1fr)_90px_44px] items-center gap-2 text-sm">
             <span className="flex min-w-0 items-center gap-2">
@@ -260,7 +260,7 @@ function Installment({ p, card }: { p: InstallmentPurchase; card?: string }) {
       </div>
       <div className="mt-2 flex gap-[3px]">
         {Array.from({ length: Math.min(p.total, 24) }, (_, i) => (
-          <span key={i} className={cn('h-1 flex-1 rounded-full', i < paid ? 'bg-[#9ea2ff]' : 'bg-muted')} />
+          <span key={i} className={cn('h-1 flex-1 rounded-full', i < paid ? 'bg-primary' : 'bg-muted')} />
         ))}
       </div>
       <MNote className="mt-2">

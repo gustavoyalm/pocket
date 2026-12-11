@@ -56,7 +56,7 @@ export function MHeader({
 }) {
   const navigate = useNavigate();
   return (
-    <header className={cn('flex min-h-11 items-center', back ? 'gap-1 pr-3 pl-1.5' : 'pr-2 pl-5', className)}>
+    <header className={cn('flex min-h-11 items-center', back ? 'mb-2 gap-1 pr-3 pl-1.5' : 'mb-2 pr-2 pl-5', className)}>
       {back &&
         (typeof back === 'string' ? (
           <Link to={back} aria-label="Voltar" className="text-muted-foreground flex size-11 items-center justify-center">
@@ -72,7 +72,7 @@ export function MHeader({
             <ChevronLeft className="size-5" />
           </button>
         ))}
-      <h1 className="min-w-0 flex-1 truncate text-[22px] leading-7 font-semibold tracking-[-0.01em]">{title}</h1>
+      <h1 className="min-w-0 flex-1 truncate text-[30px] leading-9 font-bold tracking-[-0.02em]">{title}</h1>
       {right}
     </header>
   );
@@ -103,16 +103,32 @@ export function MonthStepper({ month, onChange }: { month: string; onChange: (de
   );
 }
 
-/** Seção de largura total, com linha embaixo. */
+/** Seção em cartão solto sobre o fundo cinza (lista agrupada estilo iOS). */
 export function MSection({ className, ...props }: ComponentProps<'section'>) {
-  return <section className={cn('border-b px-5 pt-5 pb-6 last:border-b-0', className)} {...props} />;
+  return <section className={cn('bg-card mx-4 mb-4 rounded-[20px] p-5', className)} {...props} />;
+}
+
+/**
+ * Lista agrupada estilo iOS: bloco branco arredondado com as linhas dentro. As linhas continuam
+ * trazendo a própria divisória (border-t/border-b); a de fora da primeira/última some aqui.
+ */
+export function MList({ className, ...props }: ComponentProps<'div'>) {
+  return (
+    <div
+      className={cn(
+        'bg-card mx-4 mb-4 overflow-hidden rounded-[20px] empty:hidden [&>*:first-child]:border-t-0 [&>*:last-child]:border-b-0',
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 /** Título de seção (15px) com algo à direita (link, total, nota). */
 export function MTitle({ children, right, className }: { children: ReactNode; right?: ReactNode; className?: string }) {
   return (
     <div className={cn('flex items-baseline justify-between gap-3', className)}>
-      <h2 className="text-[15px] font-semibold">{children}</h2>
+      <h2 className="text-[17px] font-semibold tracking-[-0.01em]">{children}</h2>
       {right}
     </div>
   );
@@ -126,8 +142,8 @@ export function MLink({ className, ...props }: ComponentProps<typeof Link>) {
 /** Rótulo de grupo de lista ("Movimentos", "Avisos"). */
 export function MGroupLabel({ children, right, className }: { children: ReactNode; right?: ReactNode; className?: string }) {
   return (
-    <div className={cn('flex items-baseline justify-between px-5 pb-1', className)}>
-      <h2 className="text-muted-foreground text-xs font-medium">{children}</h2>
+    <div className={cn('flex items-baseline justify-between px-9 pb-1.5', className)}>
+      <h2 className="text-muted-foreground text-[13px] font-medium">{children}</h2>
       {right}
     </div>
   );
@@ -235,7 +251,7 @@ export function MSegmented<T extends string>({
   size?: 'sm' | 'md';
 }) {
   return (
-    <div role="radiogroup" className={cn('bg-card flex rounded-[9px] border border-[#23252b33] p-[3px] dark:border-[#23252b]', className)}>
+    <div role="radiogroup" className={cn('flex rounded-[10px] bg-[#7676801f] p-[2px] dark:bg-[#7676803d]', className)}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -244,9 +260,9 @@ export function MSegmented<T extends string>({
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            'flex-1 rounded-md px-3 whitespace-nowrap transition-colors',
+            'flex-1 rounded-[8px] px-3 whitespace-nowrap transition-colors',
             size === 'sm' ? 'h-8 text-[13px]' : 'h-10 text-[15px]',
-            value === o.value ? 'bg-muted text-foreground font-medium' : 'text-muted-foreground',
+            value === o.value ? 'bg-card text-foreground font-semibold shadow-sm dark:bg-[#636366]' : 'text-foreground/70',
           )}
         >
           {o.label}
@@ -266,8 +282,8 @@ export function MChip({
     <button
       type="button"
       className={cn(
-        'inline-flex h-8 items-center gap-2 rounded-lg border px-2.5 text-[13px] whitespace-nowrap',
-        active ? 'border-ring bg-accent text-accent-foreground' : 'border-input text-foreground/85',
+        'inline-flex h-8 items-center gap-2 rounded-full border px-3 text-[13px] whitespace-nowrap',
+        active ? 'border-primary bg-primary text-primary-foreground' : 'bg-card border-transparent text-foreground/85',
         className,
       )}
       {...props}
@@ -281,7 +297,7 @@ export function MPrimaryButton({ className, ...props }: ComponentProps<'button'>
     <button
       type="button"
       className={cn(
-        'bg-foreground text-background flex h-[46px] w-full items-center justify-center rounded-[10px] text-[15px] font-semibold disabled:opacity-50',
+        'bg-primary text-primary-foreground flex h-[50px] w-full items-center justify-center rounded-full text-[16px] font-semibold disabled:opacity-50',
         className,
       )}
       {...props}
@@ -295,7 +311,7 @@ export function MOutlineButton({ className, ...props }: ComponentProps<'button'>
     <button
       type="button"
       className={cn(
-        'border-input flex h-10 items-center justify-center gap-2 rounded-[10px] border px-4 text-sm disabled:opacity-50',
+        'bg-card text-primary flex h-10 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium disabled:opacity-50',
         className,
       )}
       {...props}
@@ -308,7 +324,7 @@ export function MStickyFooter({ children, className }: { children: ReactNode; cl
   return (
     <div
       className={cn(
-        'bg-background fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 border-t border-[var(--input)]/60 px-5 py-2.5',
+        'bg-background/80 backdrop-blur-xl fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 px-5 py-2.5',
         className,
       )}
     >
@@ -320,7 +336,7 @@ export function MStickyFooter({ children, className }: { children: ReactNode; cl
 /** Ponto colorido de conta/categoria */
 export function Dot({ color, className }: { color?: string | null; className?: string }) {
   return (
-    <span className={cn('size-2 shrink-0 rounded-full', className)} style={{ backgroundColor: color ?? '#6b717d' }} />
+    <span className={cn('size-2 shrink-0 rounded-full', className)} style={{ backgroundColor: color ?? '#8e8e93' }} />
   );
 }
 

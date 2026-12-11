@@ -39,97 +39,76 @@
   --color-chart-expense: var(--chart-expense);
 }
 
-/* Tema claro — neutros levemente frios, tela em cinza-gelo e superfícies brancas por cima (camadas sem sombra) */
+/* Tema claro — estilo iOS/One UI: tela cinza (grouped background), superfícies brancas por cima,
+   tudo em cinzas neutros; o destaque é grafite (monocromático), cor só para receita/despesa/alertas */
 :root {
-  --radius: 0.5rem;
-  --background: oklch(0.982 0.003 264);
-  --foreground: oklch(0.2 0.012 264);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.012 264);
-  --primary: oklch(0.52 0.18 268);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.96 0.004 264);
-  --secondary-foreground: oklch(0.25 0.01 264);
-  --muted: oklch(0.965 0.004 264);
-  --muted-foreground: oklch(0.51 0.014 264);
-  --accent: oklch(0.955 0.006 264);
-  --accent-foreground: oklch(0.2 0.012 264);
-  --destructive: oklch(0.55 0.19 27);
-  --success: oklch(0.52 0.13 155);
-  --warning: oklch(0.62 0.13 75);
-  --border: oklch(0.915 0.005 264);
-  --input: oklch(0.88 0.006 264);
-  --ring: oklch(0.52 0.18 268);
-  --sidebar: oklch(0.982 0.003 264);
-  --sidebar-foreground: oklch(0.3 0.012 264);
-  --sidebar-accent: oklch(0.94 0.008 264);
-  --sidebar-border: oklch(0.915 0.005 264);
-  --chart-1: oklch(0.646 0.2 145);
-  --chart-2: oklch(0.6 0.118 184.7);
-  --chart-3: oklch(0.398 0.07 227.4);
-  --chart-4: oklch(0.828 0.189 84.4);
-  --chart-5: oklch(0.769 0.188 70.1);
+  --radius: 0.875rem;
+  --background: #f2f2f7;
+  --foreground: #1c1c1e;
+  --card: #ffffff;
+  --card-foreground: #1c1c1e;
+  --primary: #1c1c1e;
+  --primary-foreground: #ffffff;
+  --secondary: #eeeef0;
+  --secondary-foreground: #1c1c1e;
+  --muted: #f2f2f5;
+  --muted-foreground: #737378;
+  --accent: #ebebef;
+  --accent-foreground: #1c1c1e;
+  --destructive: #e0352b;
+  --success: #248a3d;
+  --warning: #b25000;
+  --border: #e5e5ea;
+  --input: #d1d1d6;
+  --ring: #8e8e93;
+  --sidebar: #f2f2f7;
+  --sidebar-foreground: #1c1c1e;
+  --sidebar-accent: #e3e3e8;
+  --sidebar-border: #e0e0e5;
+  --chart-1: #34c759;
+  --chart-2: #30b0c7;
+  --chart-3: #5856d6;
+  --chart-4: #ffcc00;
+  --chart-5: #ff9500;
   /* Receita × despesa nos gráficos: azul × laranja (passa no teste de daltonismo; verde × vermelho não) */
-  --chart-income: #2a78d6;
-  --chart-expense: #eb6834;
+  --chart-income: #007aff;
+  --chart-expense: #ff9500;
 }
 
-/* Tema escuro — grafite azulado; a tela é a camada mais funda e cartões/tabelas sobem um tom */
+/* Tema escuro — preto real na tela, superfícies em cinza-grafite neutro (iOS/One UI) */
 .dark {
-  --background: oklch(0.155 0.006 264);
-  --foreground: oklch(0.94 0.004 264);
-  --card: oklch(0.19 0.007 264);
-  --card-foreground: oklch(0.94 0.004 264);
-  --primary: oklch(0.66 0.15 270);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.245 0.008 264);
-  --secondary-foreground: oklch(0.94 0.004 264);
-  --muted: oklch(0.225 0.008 264);
-  --muted-foreground: oklch(0.68 0.012 264);
-  --accent: oklch(0.25 0.01 264);
-  --accent-foreground: oklch(0.94 0.004 264);
-  --destructive: oklch(0.68 0.17 22);
-  --success: oklch(0.72 0.14 155);
-  --warning: #d9a441;
-  --border: oklch(1 0 0 / 9%);
-  --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.66 0.15 270);
-  --sidebar: oklch(0.155 0.006 264);
-  --sidebar-foreground: oklch(0.82 0.008 264);
-  --sidebar-accent: oklch(0.23 0.01 264);
-  --sidebar-border: oklch(1 0 0 / 7%);
-  --chart-1: oklch(0.769 0.2 145);
-  --chart-2: oklch(0.696 0.17 162.5);
-  --chart-3: oklch(0.769 0.188 70.1);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.4);
-  --chart-income: #3987e5;
-  --chart-expense: #d95926;
+  --background: #000000;
+  --foreground: #f5f5f7;
+  --card: #1c1c1e;
+  --card-foreground: #f5f5f7;
+  --primary: #f5f5f7;
+  --primary-foreground: #000000;
+  --secondary: #2c2c2e;
+  --secondary-foreground: #f5f5f7;
+  --muted: #2c2c2e;
+  --muted-foreground: #98989f;
+  --accent: #2c2c2e;
+  --accent-foreground: #f5f5f7;
+  --destructive: #ff453a;
+  --success: #30d158;
+  --warning: #ff9f0a;
+  --border: #2c2c2e;
+  --input: #3a3a3c;
+  --ring: #8e8e93;
+  --sidebar: #000000;
+  --sidebar-foreground: #f5f5f7;
+  --sidebar-accent: #1c1c1e;
+  --sidebar-border: #1c1c1e;
+  --chart-1: #30d158;
+  --chart-2: #40c8e0;
+  --chart-3: #5e5ce6;
+  --chart-4: #ffd60a;
+  --chart-5: #ff9f0a;
+  --chart-income: #0a84ff;
+  --chart-expense: #ff9f0a;
 }
 
-/* Celular (redesenho de nov/2026): paleta própria do tema escuro, mais funda e com menos cor.
-   O desktop segue com a paleta acima. */
 @media (max-width: 767px) {
-  .dark {
-    --background: #0f1013;
-    --foreground: #e8eaee;
-    --card: #17181c;
-    --card-foreground: #e8eaee;
-    --primary: #9ea2ff;
-    --primary-foreground: #0f1013;
-    --secondary: #23252b;
-    --secondary-foreground: #e8eaee;
-    --muted: #23252b;
-    --muted-foreground: #8b919d;
-    --accent: #191a2b;
-    --accent-foreground: #c7c9ff;
-    --destructive: #d16a6a;
-    --success: #5cc28e;
-    --warning: #d9a441;
-    --border: #1c1e23;
-    --input: #2a2d34;
-    --ring: #6c70e0;
-  }
   body {
     font-feature-settings: 'tnum', 'cv11', 'ss01', 'ss03';
   }
@@ -157,6 +136,17 @@
   * {
     scrollbar-width: thin;
     scrollbar-color: color-mix(in oklch, var(--foreground) 18%, transparent) transparent;
+  }
+}
+
+/* Superfícies estilo iOS/One UI: cartões, tabelas e diálogos não têm contorno — a cor branca
+   sobre o fundo cinza já separa. Uma classe border-* explícita no componente ainda vence. */
+@layer components {
+  .bg-card.border:is(.rounded-lg, .rounded-xl, .rounded-2xl) {
+    border-color: transparent;
+  }
+  html:not(.dark) .bg-card.border:is(.rounded-lg, .rounded-xl, .rounded-2xl) {
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 1px 1px rgb(0 0 0 / 0.02);
   }
 }
 

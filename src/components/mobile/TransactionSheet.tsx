@@ -309,7 +309,7 @@ function TxForm({ type, transaction, onClose }: { type: TransactionType; transac
           </button>
           {quick.length > 0 && (
             <div className="flex flex-wrap gap-1.5 border-b pt-2.5 pb-3 pl-[104px]">
-              <span className="w-full text-xs text-[#6b717d]">Mais usadas</span>
+              <span className="w-full text-xs text-[#8e8e93]">Mais usadas</span>
               {quick.map((c) => (
                 <MChip key={c.id} active={c.id === categoryId} onClick={() => setCategoryId(c.id)}>
                   {c.name}
@@ -531,7 +531,7 @@ export function CategoryPicker({
       <button type="button" aria-label="Fechar" className="absolute inset-0 bg-black/60" onClick={onClose} />
       <div className="bg-card absolute inset-x-0 bottom-0 flex max-h-[85svh] flex-col rounded-t-2xl border-t">
         <div className="shrink-0 px-5 pt-2">
-          <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-[#3a3d45]" />
+          <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-[#48484a]" />
           <input
             autoFocus
             type="search"

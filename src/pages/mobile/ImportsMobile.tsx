@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { AlertTriangle, Check, ChevronDown, Circle, Link2, RefreshCw, RotateCcw, Sparkles, X } from 'lucide-react';
 import { CategoryPicker } from '@/components/mobile/TransactionSheet';
-import { Dot, MHeader, MNote, MTabs, fmt, invoiceLabel } from '@/components/mobile/m';
+import { Dot, MHeader, MList, MNote, MTabs, fmt, invoiceLabel } from '@/components/mobile/m';
 import { PluggySetup } from '@/components/PluggySetup';
 import { Dialog } from '@/components/ui/dialog';
 import { useAccounts } from '@/lib/accounts';
@@ -73,7 +73,7 @@ export function ImportsMobile() {
           </div>
         }
       />
-      <MNote className="mx-5 mt-1">
+      <MNote className="mx-5 -mt-1">
         {pending.length} {pending.length === 1 ? 'pendente' : 'pendentes'} · R$ {fmt(pendingTotal)}
         {lastSync && ` · sincronizado ${ago(lastSync)}`}
       </MNote>
@@ -108,7 +108,7 @@ export function ImportsMobile() {
 
       {error && <p className="text-destructive p-5 text-sm">Erro ao carregar: {error.message}</p>}
       {isLoading ? (
-        <div className="bg-muted/40 mx-5 mt-5 h-60 animate-pulse rounded-lg" />
+        <div className="bg-card mx-4 mt-4 h-60 animate-pulse rounded-[20px]" />
       ) : !items?.length ? (
         <MNote className="px-5 py-12 text-center text-sm">
           {tab === 'pending'
@@ -195,10 +195,11 @@ function PendingList({ items }: { items: ImportItem[] }) {
     <>
       {groups.map((g) => (
         <section key={g.date}>
-          <div className="text-muted-foreground flex items-baseline justify-between px-5 pt-5 pb-1.5 text-xs">
+          <div className="text-muted-foreground flex items-baseline justify-between px-9 pt-4 pb-1.5 text-xs">
             <h2 className="font-medium">{dayHeader(g.date)}</h2>
             <span className="money">R$ {fmt(g.sum)}</span>
           </div>
+          <MList className="mb-0">
           {g.items.map((i) => {
             const card = cards.find((c) => c.id === i.account_id);
             const c = cat.get(i.category_id);
@@ -279,7 +280,7 @@ function PendingList({ items }: { items: ImportItem[] }) {
                         type="button"
                         title={`Regra: ${suggestion.op === 'equals' ? 'é igual a' : 'contém'} ${suggestion.pattern}`}
                         onClick={() => update.mutate({ ids: [i.id], values: { category_id: suggestion.category_id } })}
-                        className="text-primary flex h-9 min-w-0 items-center gap-1.5 rounded-lg border border-dashed border-[#6c70e0] bg-[#6c70e0]/10 px-2.5 text-sm"
+                        className="text-primary flex h-9 min-w-0 items-center gap-1.5 rounded-lg border border-dashed border-primary bg-primary/10 px-2.5 text-sm"
                       >
                         <Sparkles className="size-3.5 shrink-0" />
                         <span className="truncate">{sc.name}</span>
@@ -312,10 +313,11 @@ function PendingList({ items }: { items: ImportItem[] }) {
               </div>
             );
           })}
+          </MList>
         </section>
       ))}
 
-      <div className="bg-card fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 flex items-center gap-3 border-t border-[var(--muted)] px-5 py-2.5">
+      <div className="bg-background/80 backdrop-blur-xl fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 flex items-center gap-3 px-5 py-2.5">
         <div className="text-muted-foreground min-w-0 flex-1 text-[13px]">
           {message ? (
             <span className={message.startsWith('Erro') ? 'text-destructive' : 'text-success'}>{message}</span>
@@ -387,7 +389,8 @@ function DecidedList({ items, status }: { items: ImportItem[]; status: 'approved
     <>
       {groups.map((g) => (
         <section key={g.date}>
-          <div className="text-muted-foreground px-5 pt-5 pb-1.5 text-xs font-medium">{dayHeader(g.date)}</div>
+          <div className="text-muted-foreground px-9 pt-4 pb-1.5 text-xs font-medium">{dayHeader(g.date)}</div>
+          <MList className="mb-0">
           {g.items.map((i) => {
             const c = cat.get(i.category_id);
             return (
@@ -412,6 +415,7 @@ function DecidedList({ items, status }: { items: ImportItem[]; status: 'approved
               </div>
             );
           })}
+          </MList>
         </section>
       ))}
     </>

@@ -79,9 +79,7 @@ function PlainTable({ className, ...props }: HTMLAttributes<HTMLTableElement>) {
       <table
         className={cn(
           'w-full border-collapse text-[13px]',
-          // Grade analítica: linhas firmes, divisórias de coluna mais leves
-          '[&_td:not(:last-child)]:border-border/60 [&_td:not(:last-child)]:border-r',
-          '[&_th:not(:last-child)]:border-border/60 [&_th:not(:last-child)]:border-r',
+          // Lista estilo iOS: só separadores horizontais finos, sem grade de colunas
           '[&_tbody_tr:hover]:bg-muted/50 [&_tbody_tr]:transition-colors',
           className,
         )}
@@ -92,7 +90,7 @@ function PlainTable({ className, ...props }: HTMLAttributes<HTMLTableElement>) {
 }
 
 export function THead(props: HTMLAttributes<HTMLTableSectionElement>) {
-  return <thead className="bg-muted sticky top-0 z-10" {...props} />;
+  return <thead className="bg-card sticky top-0 z-10" {...props} />;
 }
 
 type ThProps = ThHTMLAttributes<HTMLTableCellElement> & {

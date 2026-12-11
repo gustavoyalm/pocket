@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Dot, MHeader, MNote, fmt, invoiceLabel } from '@/components/mobile/m';
+import { Dot, MHeader, MList, MNote, fmt, invoiceLabel } from '@/components/mobile/m';
 import { useCategoryLookup } from '@/lib/categories';
 import { currentMonth, monthDiff, shiftMonth } from '@/lib/dates';
 import { supabase } from '@/lib/supabase';
@@ -56,15 +56,17 @@ export function TagsMobile({ tags, isLoading, onNew, onEdit }: { tags: Tag[] | u
   return (
     <div>
       <MHeader title="Tags" back="/mais" right={<NewButton onClick={onNew} />} />
-      <MNote className="mx-5 mt-1">Marcadores livres que cruzam categorias: uma viagem, um projeto, um reembolso.</MNote>
-      <div className="text-muted-foreground flex justify-between px-5 pt-4 pb-2 text-xs">
+      <MNote className="mx-5 -mt-1">Marcadores livres que cruzam categorias: uma viagem, um projeto, um reembolso.</MNote>
+      <div className="text-muted-foreground flex justify-between px-9 pt-4 pb-1.5 text-xs">
         <span>Últimos 12 meses</span>
         <span>usos · total</span>
       </div>
-      {isLoading && <div className="bg-muted/40 mx-5 h-40 animate-pulse rounded-lg" />}
+      {isLoading && <div className="bg-card mx-4 h-40 animate-pulse rounded-[20px]" />}
       {!isLoading && !sorted.length && (
         <MNote className="px-5 py-10 text-center text-sm">Nenhuma tag ainda. Digite tags ao lançar uma transação, ou crie uma aqui.</MNote>
       )}
+      {sorted.length > 0 && (
+      <MList>
       {sorted.map((tag) => {
         const s = stats.get(tag.id);
         const color = tag.color ?? DEFAULT_TAG_COLOR;
@@ -76,7 +78,7 @@ export function TagsMobile({ tags, isLoading, onNew, onEdit }: { tags: Tag[] | u
               .filter(Boolean)
               .join(' · ');
         return (
-          <button key={tag.id} type="button" onClick={() => onEdit(tag)} className="active:bg-card block w-full border-t px-5 py-3 text-left">
+          <button key={tag.id} type="button" onClick={() => onEdit(tag)} className="active:bg-muted block w-full border-t px-5 py-3 text-left">
             <div className="flex items-baseline gap-3">
               <Dot color={color} className="translate-y-[-2px]" />
               <span className="min-w-0 flex-1 truncate text-[15px] font-medium">#{tag.name}</span>
@@ -91,15 +93,17 @@ export function TagsMobile({ tags, isLoading, onNew, onEdit }: { tags: Tag[] | u
                 <div
                   key={i}
                   className={cn('flex-1', v > 0 ? 'rounded-t-[2px]' : '')}
-                  style={{ height: v > 0 ? Math.max(4, (v / max) * 18) : 1, background: v > 0 ? color : '#2a2d34' }}
+                  style={{ height: v > 0 ? Math.max(4, (v / max) * 18) : 1, background: v > 0 ? color : 'var(--border)' }}
                 />
               ))}
             </div>
           </button>
         );
       })}
+      </MList>
+      )}
       {sorted.length > 0 && (
-        <MNote className="mx-5 mt-4 border-t pt-4">
+        <MNote className="mx-9">
           Barras: uso mês a mês, {invoiceLabel(from)} a {invoiceLabel(now)}. Toque para editar a tag.
         </MNote>
       )}

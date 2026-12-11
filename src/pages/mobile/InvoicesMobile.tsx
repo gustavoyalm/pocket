@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { CreditCard } from 'lucide-react';
-import { Dot, MBar, MHeader, MNote, MPrimaryButton, MTabs, fmt, fmtK, invoiceLabel, monthAbbr } from '@/components/mobile/m';
+import { Dot, MBar, MHeader, MList, MNote, MPrimaryButton, MTabs, fmt, fmtK, invoiceLabel, monthAbbr } from '@/components/mobile/m';
 import { useTransactionDialog } from '@/components/TransactionDialog';
 import type { Account } from '@/lib/accounts';
 import { formatInvoice, invoiceStatus, type Invoice, type InvoiceStatus } from '@/lib/cards';
@@ -23,8 +23,8 @@ const dotColor: Record<InvoiceStatus | 'future', string> = {
   open: 'var(--primary)',
   closed: 'var(--warning)',
   overdue: 'var(--destructive)',
-  empty: '#4a4e58',
-  future: '#6b717d',
+  empty: '#636366',
+  future: '#8e8e93',
 };
 
 export function InvoicesMobile({
@@ -70,7 +70,7 @@ export function InvoicesMobile({
     const sorted = [...totals.values()].sort((a, b) => b.total - a.total);
     if (sorted.length <= 4) return sorted;
     const rest = sorted.slice(3);
-    return [...sorted.slice(0, 3), { name: `Outras ${rest.length}`, color: '#6b717d', total: rest.reduce((s, r) => s + r.total, 0) }];
+    return [...sorted.slice(0, 3), { name: `Outras ${rest.length}`, color: '#8e8e93', total: rest.reduce((s, r) => s + r.total, 0) }];
   }, [transactions, cat]);
 
   if (!card)
@@ -122,7 +122,7 @@ export function InvoicesMobile({
       <PullToRefresh />
       <MHeader title="Faturas" />
       <MTabs
-        className="mx-5 mt-3"
+        className="mx-5 mb-4"
         value={card.id}
         onChange={(id) => select({ cartao: id })}
         options={cards.map((c) => ({
@@ -136,7 +136,7 @@ export function InvoicesMobile({
         }))}
       />
 
-      <div className="px-5 pt-3.5">
+      <div className="bg-card mx-4 mb-4 rounded-[20px] p-5">
         <div className="text-muted-foreground flex justify-between text-xs">
           <span>
             fecha dia {card.closing_day} · vence dia {card.due_day}
@@ -156,7 +156,7 @@ export function InvoicesMobile({
       </div>
 
       {/* Seletor de fatura em gráfico */}
-      <div className="mx-5 mt-5 border-t pt-4">
+      <div className="bg-card mx-4 mb-4 rounded-[20px] p-5">
         <div className="grid h-[118px] items-end gap-1" style={{ gridTemplateColumns: `repeat(${Math.max(window.length, 1)}, minmax(0, 1fr))` }}>
           {window.map((v) => {
             const future = v.month > openMonth;
@@ -176,8 +176,8 @@ export function InvoicesMobile({
                   {fmtK(v.total)}
                 </span>
                 <span
-                  className={cn('w-full max-w-[26px] rounded-t-[3px]', future && !sel && 'border border-dashed border-[#4a4e58]')}
-                  style={{ height: future && !sel ? 14 : h, background: sel ? '#9ea2ff' : future ? 'transparent' : '#2a2c36' }}
+                  className={cn('w-full max-w-[26px] rounded-t-[3px]', future && !sel && 'border border-dashed border-[#636366]')}
+                  style={{ height: future && !sel ? 14 : h, background: sel ? 'var(--primary)' : future ? 'transparent' : 'var(--muted)' }}
                 />
                 <span className={cn('text-[11px]', sel ? 'text-foreground font-semibold' : 'text-muted-foreground')}>
                   {monthAbbr(v.month)}
@@ -187,11 +187,11 @@ export function InvoicesMobile({
             );
           })}
         </div>
-        <p className="mt-2.5 text-[11px] text-[#6b717d]">Paga · aberta · fechada · futuras só com parcelas</p>
+        <p className="mt-2.5 text-[11px] text-[#8e8e93]">Paga · aberta · fechada · futuras só com parcelas</p>
       </div>
 
       {selected && (
-        <section className="mx-5 mt-5 border-t pt-[18px]">
+        <section className="bg-card mx-4 mb-4 rounded-[20px] p-5">
           <div className="flex items-baseline justify-between">
             <p className="text-sm font-semibold">Fatura {invoiceLabel(selected.month)}</p>
             <span className={cn('text-[13px]', statusTone)}>{statusText}</span>
@@ -244,7 +244,7 @@ export function InvoicesMobile({
                   <div key={k.name} className="flex min-w-0 items-center gap-2 text-[13px]">
                     <Dot color={k.color} />
                     <span className="min-w-0 flex-1 truncate">{k.name}</span>
-                    <span className="money text-[#a3a9b5]">{fmt(k.total)}</span>
+                    <span className="money text-[#aeaeb2]">{fmt(k.total)}</span>
                   </div>
                 ))}
               </div>
@@ -253,12 +253,13 @@ export function InvoicesMobile({
         </section>
       )}
 
-      <div className="flex items-baseline justify-between px-5 pt-7 pb-1.5">
-        <h2 className="text-[15px] font-semibold">Lançamentos</h2>
+      <div className="flex items-baseline justify-between px-9 pt-2 pb-1.5">
+        <h2 className="text-muted-foreground text-[13px] font-medium">Lançamentos</h2>
         <span className="text-muted-foreground text-xs">
           {purchases} {purchases === 1 ? 'compra' : 'compras'}
         </span>
       </div>
+      <MList>
       {rows.map((t) => {
         const c = cat.get(t.category_id);
         const income = t.type === 'income';
@@ -268,7 +269,7 @@ export function InvoicesMobile({
             key={t.id}
             type="button"
             onClick={() => openTransaction(t)}
-            className="active:bg-card flex min-h-14 w-full items-center gap-3 border-t px-5 py-2 text-left"
+            className="active:bg-muted flex min-h-14 w-full items-center gap-3 border-t px-5 py-2 text-left"
           >
             <div className="w-[34px] shrink-0">
               <p className="money text-sm font-medium">{t.date.slice(8, 10)}</p>
@@ -290,6 +291,7 @@ export function InvoicesMobile({
         );
       })}
       {rows.length === 0 && <MNote className="border-t px-5 py-6 text-center text-sm">Nenhum lançamento nesta fatura.</MNote>}
+      </MList>
     </div>
   );
 }

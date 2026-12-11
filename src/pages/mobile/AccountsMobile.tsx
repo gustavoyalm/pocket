@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ChevronDown, Plus } from 'lucide-react';
-import { Dot, MBar, MGroupLabel, MHeader, fmt, fmtSigned } from '@/components/mobile/m';
+import { Dot, MBar, MGroupLabel, MHeader, MList, fmt, fmtSigned } from '@/components/mobile/m';
 import { accountTypes, type Account } from '@/lib/accounts';
 import { isCard } from '@/lib/cards';
 import { cn } from '@/lib/utils';
@@ -38,10 +38,10 @@ export function AccountsMobile({
     <div>
       <MHeader title="Contas" back="/mais" right={<NewButton onClick={onNew} />} />
       {isLoading ? (
-        <div className="bg-muted/40 mx-5 mt-5 h-60 animate-pulse rounded-lg" />
+        <div className="bg-card mx-4 h-60 animate-pulse rounded-[20px]" />
       ) : (
         <>
-          <div className="mx-5 mt-4 grid grid-cols-3 border-y">
+          <div className="bg-card mx-4 grid grid-cols-3 rounded-[20px] px-5 py-1.5">
             <Cell label="Em contas" value={fmtSigned(inBanks)} />
             <Cell label="Cartões" value={fmtSigned(inCards)} className="border-l pl-3.5" tone={inCards < 0 ? 'text-destructive' : undefined} />
             <Cell label="Líquido" value={fmtSigned(inBanks + inCards)} className="border-l pl-3.5" />
@@ -50,18 +50,22 @@ export function AccountsMobile({
           {banks.length > 0 && (
             <section className="mt-6">
               <MGroupLabel right={<span className="text-muted-foreground text-xs">saldo atual</span>}>Contas</MGroupLabel>
+              <MList>
               {banks.map((a) => (
                 <AccountRow key={a.id} a={a} onClick={() => onEdit(a)} />
               ))}
+              </MList>
             </section>
           )}
 
           {cards.length > 0 && (
             <section className="mt-6">
               <MGroupLabel right={<span className="text-muted-foreground text-xs">dívida total</span>}>Cartões de crédito</MGroupLabel>
+              <MList>
               {cards.map((a) => (
                 <AccountRow key={a.id} a={a} onClick={() => onEdit(a)} />
               ))}
+              </MList>
             </section>
           )}
 
@@ -72,7 +76,7 @@ export function AccountsMobile({
           )}
 
           {archived.length > 0 && (
-            <>
+            <MList className="mt-6">
               <button
                 type="button"
                 onClick={() => setShowArchived((v) => !v)}
@@ -82,7 +86,7 @@ export function AccountsMobile({
                 <ChevronDown className={cn('size-4 transition-transform', showArchived && 'rotate-180')} />
               </button>
               {showArchived && archived.map((a) => <AccountRow key={a.id} a={a} onClick={() => onEdit(a)} muted />)}
-            </>
+            </MList>
           )}
         </>
       )}
@@ -97,7 +101,7 @@ function AccountRow({ a, onClick, muted }: { a: Account; onClick: () => void; mu
   const value = card ? a.projectedBalance : a.balance;
   const finals = a.card_finals?.length ? `final ${a.card_finals.join(', ')} · ` : '';
   return (
-    <button type="button" onClick={onClick} className={cn('active:bg-card block w-full border-t px-5 py-3 text-left', muted && 'opacity-50')}>
+    <button type="button" onClick={onClick} className={cn('active:bg-muted block w-full border-t px-5 py-3 text-left', muted && 'opacity-50')}>
       <div className="flex items-start gap-3">
         <Dot color={a.color} className="mt-[7px]" />
         <div className="min-w-0 flex-1">

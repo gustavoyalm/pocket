@@ -15,7 +15,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useAuth } from '@/auth/AuthProvider';
-import { MGroupLabel, MSegmented, fmt } from '@/components/mobile/m';
+import { MGroupLabel, MList, MSegmented, fmt } from '@/components/mobile/m';
 import { useAccounts } from '@/lib/accounts';
 import { isCard } from '@/lib/cards';
 import { useCategories } from '@/lib/categories';
@@ -135,7 +135,7 @@ function MoreMobile() {
 
   return (
     <div>
-      <header className="flex items-center gap-3 px-5">
+      <header className="mb-4 flex items-center gap-3 px-5">
         <span className="bg-accent text-accent-foreground flex size-10 shrink-0 items-center justify-center rounded-full text-[15px] font-semibold uppercase">
           {name[0] ?? '?'}
         </span>
@@ -146,10 +146,11 @@ function MoreMobile() {
       </header>
 
       {groups.map((g) => (
-        <section key={g.title} className="mt-[18px]">
+        <section key={g.title} className="mt-2">
           <MGroupLabel>{g.title}</MGroupLabel>
+          <MList>
           {g.items.map(({ to, label, icon: Icon, info, tone }) => (
-            <Link key={to} to={to} className="active:bg-card flex h-12 items-center gap-3.5 border-t pr-4 pl-5">
+            <Link key={to} to={to} className="active:bg-muted flex h-12 items-center gap-3.5 border-t pr-4 pl-5">
               <Icon className="text-muted-foreground size-[18px] shrink-0 stroke-[1.8]" />
               <span className="min-w-0 flex-1 text-[15px]">{label}</span>
               {info && (
@@ -162,13 +163,14 @@ function MoreMobile() {
                   {info}
                 </span>
               )}
-              <ChevronRight className="size-[15px] shrink-0 text-[#4a4e58]" />
+              <ChevronRight className="size-[15px] shrink-0 text-[#636366]" />
             </Link>
           ))}
+          </MList>
         </section>
       ))}
 
-      <section className="mt-[18px] flex items-center gap-3 border-t px-5 pt-3.5">
+      <MList className="mt-6 flex h-14 items-center gap-3 px-5">
         <span className="flex-1 text-[15px]">Tema</span>
         <MSegmented<Theme>
           size="sm"
@@ -180,12 +182,12 @@ function MoreMobile() {
             { value: 'system', label: 'Sistema' },
           ]}
         />
-      </section>
-      <div className="px-5 pt-3.5">
-        <button type="button" onClick={signOut} className="text-destructive h-11 text-[15px]">
+      </MList>
+      <MList>
+        <button type="button" onClick={signOut} className="text-destructive h-12 w-full px-5 text-left text-[15px]">
           Sair da conta
         </button>
-      </div>
+      </MList>
     </div>
   );
 }

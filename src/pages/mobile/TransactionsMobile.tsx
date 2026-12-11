@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeftRight, Check, ChevronRight, Circle, Layers, ListFilter, Search, X } from 'lucide-react';
-import { MChip, MHeader, MNote, MonthStepper, MPrimaryButton, MTabs, fmt, invoiceLabel, monthAbbr } from '@/components/mobile/m';
+import { MChip, MHeader, MList, MNote, MonthStepper, MPrimaryButton, MTabs, fmt, invoiceLabel, monthAbbr } from '@/components/mobile/m';
 import { useTransactionDialog } from '@/components/TransactionDialog';
 import { useAccounts } from '@/lib/accounts';
 import { useCategories, useCategoryLookup } from '@/lib/categories';
@@ -172,8 +172,8 @@ export function TransactionsMobile({ month, setMonth }: { month: string; setMont
       <PullToRefresh />
       <MHeader title="Transações" right={<MonthStepper month={month} onChange={(d) => setMonth(shiftMonth(month, d))} />} />
 
-      <div className="mx-5 mt-3 flex gap-2">
-        <label className="bg-card flex h-10 min-w-0 flex-1 items-center gap-2 rounded-[10px] border border-[var(--muted)] px-3">
+      <div className="mx-4 flex gap-2">
+        <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-[12px] bg-[#7676801f] px-3 dark:bg-[#7676803d]">
           <Search className="text-muted-foreground size-4 shrink-0" />
           <input
             type="search"
@@ -189,8 +189,8 @@ export function TransactionsMobile({ month, setMonth }: { month: string; setMont
           aria-label="Filtros"
           onClick={() => setSheet(true)}
           className={cn(
-            'flex h-10 min-w-11 items-center justify-center gap-1.5 rounded-[10px] border px-3',
-            chips.length ? 'border-ring bg-accent text-accent-foreground' : 'bg-card text-muted-foreground border-[var(--muted)]',
+            'flex h-10 min-w-11 items-center justify-center gap-1.5 rounded-[12px] px-3',
+            chips.length ? 'bg-primary text-primary-foreground' : 'text-muted-foreground bg-[#7676801f] dark:bg-[#7676803d]',
           )}
         >
           <ListFilter className="size-[18px]" />
@@ -221,14 +221,15 @@ export function TransactionsMobile({ month, setMonth }: { month: string; setMont
         </div>
       )}
 
-      {isLoading && <div className="bg-muted/40 mx-5 mt-5 h-60 animate-pulse rounded-lg" />}
+      {isLoading && <div className="bg-card mx-4 mt-5 h-60 animate-pulse rounded-[20px]" />}
 
       {groups.map((g) => (
         <section key={g.date}>
-          <div className="text-muted-foreground flex items-baseline justify-between px-5 pt-5 pb-1.5 text-xs">
+          <div className="text-muted-foreground flex items-baseline justify-between px-9 pt-4 pb-1.5 text-xs">
             <h2 className="font-medium">{dayHeader(g.date)}</h2>
             <span className="money">{g.sum !== 0 ? signed(g.sum) : ''}</span>
           </div>
+          <MList className="mb-0">
           {g.rows.map((r) =>
             r.kind === 'inst' ? (
               <InstallmentRow
@@ -253,9 +254,9 @@ export function TransactionsMobile({ month, setMonth }: { month: string; setMont
                 key={r.item.id}
                 type="button"
                 onClick={() => openTransfer(r.item)}
-                className="active:bg-card flex min-h-[60px] w-full items-center gap-3 border-b px-5 py-2 text-left"
+                className="active:bg-muted flex min-h-[60px] w-full items-center gap-3 border-b px-5 py-2 text-left"
               >
-                <IconBox color="#a3a9b5">
+                <IconBox color="#aeaeb2">
                   <ArrowLeftRight className="size-[18px]" />
                 </IconBox>
                 <div className="min-w-0 flex-1">
@@ -265,10 +266,11 @@ export function TransactionsMobile({ month, setMonth }: { month: string; setMont
                     {!r.item.paid && <span className="text-warning"> · pendente</span>}
                   </p>
                 </div>
-                <p className="money text-[15px] font-medium whitespace-nowrap text-[#a3a9b5]">{fmt(r.item.amount)}</p>
+                <p className="money text-[15px] font-medium whitespace-nowrap text-[#aeaeb2]">{fmt(r.item.amount)}</p>
               </button>
             ),
           )}
+          </MList>
         </section>
       ))}
 
@@ -276,7 +278,7 @@ export function TransactionsMobile({ month, setMonth }: { month: string; setMont
         <p className="text-muted-foreground px-5 py-12 text-center text-sm">Nenhuma transação com esses filtros.</p>
       )}
       {rows.length > 0 && (
-        <p className="mx-5 mt-5 text-center text-xs text-[#6b717d]">
+        <p className="mx-5 mt-5 text-center text-xs text-[#8e8e93]">
           {rows.length} {rows.length === 1 ? 'transação' : 'transações'} · 1 a {daysInMonth(month)} de {monthAbbr(month)}
         </p>
       )}
@@ -298,7 +300,7 @@ export function TransactionsMobile({ month, setMonth }: { month: string; setMont
         <div className="fixed inset-0 z-[60]" role="dialog" aria-modal aria-label="Filtros">
           <button type="button" aria-label="Fechar" className="absolute inset-0 bg-black/60" onClick={() => setSheet(false)} />
           <div className="bg-card absolute inset-x-0 bottom-0 max-h-[85svh] overflow-y-auto rounded-t-2xl border-t px-5 pt-2 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
-            <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-[#3a3d45]" />
+            <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-[#48484a]" />
             <div className="flex items-center justify-between">
               <p className="text-base font-semibold">Filtros</p>
               <button
@@ -390,7 +392,7 @@ function TxRow({
   const parcel = t.installment_total && t.installment_total > 1 ? ` · parcela ${t.installment_number}/${t.installment_total}` : '';
   const tagText = tags.length ? ` · ${tags.map((n) => `#${n}`).join(' ')}` : '';
   return (
-    <button type="button" onClick={onClick} className="active:bg-card flex min-h-[60px] w-full items-center gap-3 border-b px-5 py-2 text-left">
+    <button type="button" onClick={onClick} className="active:bg-muted flex min-h-[60px] w-full items-center gap-3 border-b px-5 py-2 text-left">
       <IconBox color={color}>{Icon ? <Icon className="size-[18px]" /> : <Circle className="size-2.5" fill="currentColor" />}</IconBox>
       <div className="min-w-0 flex-1">
         <p className="truncate text-[15px] font-medium">{t.description || c?.name || 'Sem descrição'}</p>
@@ -404,7 +406,7 @@ function TxRow({
       <p
         className={cn(
           'money text-[15px] font-medium whitespace-nowrap',
-          income ? (pend ? 'text-[#8bb9a0]' : 'text-success') : pend ? 'text-[#a3a9b5]' : 'text-foreground',
+          income ? (pend ? 'text-success/60' : 'text-success') : pend ? 'text-[#aeaeb2]' : 'text-foreground',
         )}
       >
         {income ? '+' : '−'}
@@ -442,7 +444,7 @@ function InstallmentRow({
       ? `parcelas ${parts.map((p) => p.installment_number).join(', ')} de ${total}`
       : `parcela ${t.installment_number} de ${total}`;
   return (
-    <button type="button" onClick={onClick} className="active:bg-card flex min-h-[60px] w-full items-center gap-3 border-b px-5 py-2 text-left">
+    <button type="button" onClick={onClick} className="active:bg-muted flex min-h-[60px] w-full items-center gap-3 border-b px-5 py-2 text-left">
       <IconBox color={color}>{Icon ? <Icon className="size-[18px]" /> : <Circle className="size-2.5" fill="currentColor" />}</IconBox>
       <div className="min-w-0 flex-1">
         <p className="truncate text-[15px] font-medium">{baseDescription(t.description) || c?.name || 'Sem descrição'}</p>
@@ -494,7 +496,7 @@ function InstallmentSheet({
       <button type="button" aria-label="Fechar" className="absolute inset-0 bg-black/60" onClick={onClose} />
       <div className="bg-card absolute inset-x-0 bottom-0 flex max-h-[85svh] flex-col rounded-t-2xl border-t">
         <div className="shrink-0 px-5 pt-2">
-          <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-[#3a3d45]" />
+          <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-[#48484a]" />
           <p className="truncate text-base font-semibold">{baseDescription(first.description) || c?.name}</p>
           <p className="text-muted-foreground mt-0.5 truncate text-xs">
             {c?.name} · {accountName}
@@ -508,7 +510,7 @@ function InstallmentSheet({
           <div className="mt-2.5 flex gap-[3px]">
             {Array.from({ length: Math.min(total, 24) }, (_, i) => {
               const p = list.find((x) => x.installment_number === i + 1);
-              return <span key={i} className={cn('h-1 flex-1 rounded-full', p?.paid ? 'bg-[#9ea2ff]' : p ? 'bg-[#4a4e58]' : 'bg-muted')} />;
+              return <span key={i} className={cn('h-1 flex-1 rounded-full', p?.paid ? 'bg-primary' : p ? 'bg-[#636366]' : 'bg-muted')} />;
             })}
           </div>
           <MNote className="mt-2">
@@ -541,7 +543,7 @@ function InstallmentSheet({
                 </span>
                 {p.paid && <Check className="text-success size-4" />}
                 <span className="money text-[15px] font-medium">{fmt(p.amount)}</span>
-                <ChevronRight className="size-4 text-[#4a4e58]" />
+                <ChevronRight className="size-4 text-[#636366]" />
               </button>
             );
           })}

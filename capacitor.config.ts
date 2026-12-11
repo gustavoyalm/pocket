@@ -8,7 +8,7 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   android: {
     // Cor de fundo do WebView antes do primeiro paint (grafite do tema escuro)
-    backgroundColor: '#16181d',
+    backgroundColor: '#000000',
   },
 };
 

@@ -175,7 +175,7 @@ export function CategoriesSection({ month, top = 5 }: { month: string; top?: num
       const sub = id ? byId.get(id) : undefined;
       const parent = sub?.parent_id ? byId.get(sub.parent_id) : sub;
       const gid = parent?.id ?? 'none';
-      const g = groups.get(gid) ?? { id: gid, name: parent?.name ?? 'Sem categoria', color: parent?.color ?? '#6b717d', total: 0, avg: 0 };
+      const g = groups.get(gid) ?? { id: gid, name: parent?.name ?? 'Sem categoria', color: parent?.color ?? '#8e8e93', total: 0, avg: 0 };
       g[key] += v;
       groups.set(gid, g);
     };
@@ -198,7 +198,7 @@ export function CategoriesSection({ month, top = 5 }: { month: string; top?: num
     shown.push({
       id: 'rest',
       name: `Outras ${rest.length}`,
-      color: '#6b717d',
+      color: '#8e8e93',
       total: rest.reduce((s, r) => s + r.total, 0),
       avg: rest.reduce((s, r) => s + r.avg, 0),
     });
@@ -313,12 +313,12 @@ export function NextMonthsSection() {
       <Link to="/relatorios?r=a-pagar&meses=6" className="mt-4 grid h-[132px] grid-cols-6 items-end gap-2.5">
         {months.map((m) => (
           <div key={m.month} className="flex h-full flex-col items-center justify-end gap-1.5">
-            <span className="text-[11px] text-[#a3a9b5]">{m.payable > 0 ? fmtShort(m.payable) : '—'}</span>
+            <span className="text-[11px] text-[#aeaeb2]">{m.payable > 0 ? fmtShort(m.payable) : '—'}</span>
             <div
               className="w-full rounded-t-[3px]"
               style={{
                 height: Math.max(4, Math.round((m.payable / max) * 84)),
-                background: m === heaviest ? '#9ea2ff' : '#3a3d5c',
+                background: m === heaviest ? 'var(--primary)' : 'color-mix(in srgb, var(--primary) 28%, transparent)',
               }}
             />
             <span className="text-muted-foreground text-[11px]">{monthAbbr(m.month)}</span>

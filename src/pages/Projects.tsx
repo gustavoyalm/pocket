@@ -16,7 +16,7 @@ import { Dialog } from '@/components/ui/dialog';
 import { Field, FormFooter, SwitchRow, textareaClass } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Table, Td, Th, THead, Tr } from '@/components/ui/table';
-import { Dot, MHeader, MNote, fmt } from '@/components/mobile/m';
+import { Dot, MHeader, MList, MNote, fmt } from '@/components/mobile/m';
 import { useIsMobile } from '@/lib/useMediaQuery';
 import { NewButton } from './mobile/AccountsMobile';
 
@@ -43,23 +43,25 @@ export function Projects() {
     return (
       <div>
         <MHeader title="Projetos" back="/mais" right={<NewButton label="Novo" onClick={() => setEditing({})} />} />
-        <MNote className="mx-5 mt-1">
+        <MNote className="mx-5 -mt-1">
           Agrupe transações de qualquer conta ou categoria (um casamento, uma reforma) para ver quanto cada projeto custou.
         </MNote>
-        <div className="text-muted-foreground flex justify-between px-5 pt-4 pb-2 text-xs">
+        <div className="text-muted-foreground flex justify-between px-9 pt-4 pb-1.5 text-xs">
           <span>Projeto</span>
           <span>gasto</span>
         </div>
-        {isLoading && <div className="bg-muted/40 mx-5 h-40 animate-pulse rounded-lg" />}
+        {isLoading && <div className="bg-card mx-4 h-40 animate-pulse rounded-[20px]" />}
         {!isLoading && !projects?.length && (
           <MNote className="px-5 py-10 text-center text-sm">Nenhum projeto ainda. Toque em Novo para criar o primeiro.</MNote>
         )}
-        {projects?.map((p) => (
+        {!!projects?.length && (
+        <MList>
+        {projects.map((p) => (
           <button
             key={p.id}
             type="button"
             onClick={() => open(p)}
-            className={cn('active:bg-card block w-full border-t px-5 py-3 text-left', p.archived && 'opacity-60')}
+            className={cn('active:bg-muted block w-full border-t px-5 py-3 text-left', p.archived && 'opacity-60')}
           >
             <div className="flex items-baseline gap-3">
               <Dot color={p.color ?? DEFAULT_PROJECT_COLOR} className="translate-y-[-2px]" />
@@ -78,6 +80,8 @@ export function Projects() {
             </p>
           </button>
         ))}
+        </MList>
+        )}
         {dialog}
       </div>
     );
