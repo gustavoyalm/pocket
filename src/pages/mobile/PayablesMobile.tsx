@@ -1,6 +1,7 @@
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
-import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
-import { MHeader, MNote, MSection, MSkeleton, MTitle, fmt, invoiceLabel, monthAbbr } from '@/components/mobile/m';
+import { Check, ChevronRight } from 'lucide-react';
+import { LimitSection, NextMonthsSection } from './DashboardMobile';
+import { MHeader, MMoney, MNote, MonthStepper, MSection, MSkeleton, MTitle, fmt, invoiceLabel } from '@/components/mobile/m';
 import { useAccounts } from '@/lib/accounts';
 import { useCategoryLookup } from '@/lib/categories';
 import { currentMonth, isValidMonth, shiftMonth, todayISO } from '@/lib/dates';
@@ -38,36 +39,11 @@ function PayablesMobile({ month, setMonth }: { month: string; setMonth: (m: stri
   const { data: cash } = useMonthCash(month);
   const prevMonth = shiftMonth(month, -1);
   const { data: prev } = useMonthCash(prevMonth);
-  const back = month === currentMonth() ? '/' : `/?mes=${month}`;
 
   return (
     <div>
       <PullToRefresh />
-      <MHeader
-        title="Contas a pagar"
-        back={back}
-        right={
-          <div className="flex items-center">
-            <button
-              type="button"
-              aria-label="Mês anterior"
-              onClick={() => setMonth(shiftMonth(month, -1))}
-              className="text-muted-foreground flex h-11 w-9 items-center justify-center"
-            >
-              <ChevronLeft className="size-[18px]" />
-            </button>
-            <span className="text-sm font-medium">{monthAbbr(month)}</span>
-            <button
-              type="button"
-              aria-label="Próximo mês"
-              onClick={() => setMonth(shiftMonth(month, 1))}
-              className="text-muted-foreground flex h-11 w-9 items-center justify-center"
-            >
-              <ChevronRight className="size-[18px]" />
-            </button>
-          </div>
-        }
-      />
+      <MHeader title="Contas a pagar" right={<MonthStepper month={month} onChange={(d) => setMonth(shiftMonth(month, d))} />} />
       {!cash ? (
         <MSection>
           <MSkeleton className="h-[400px]" />
@@ -75,7 +51,9 @@ function PayablesMobile({ month, setMonth }: { month: string; setMonth: (m: stri
       ) : (
         <>
           <SummarySection month={month} cash={cash} prev={prev} prevMonth={prevMonth} />
+          <LimitSection month={month} />
           <OpenSection month={month} cash={cash} />
+          {month === currentMonth() && <NextMonthsSection />}
         </>
       )}
     </div>
@@ -99,7 +77,7 @@ function SummarySection({
   const vs = prev && prev.payable > 0 ? cash.payable / prev.payable - 1 : null;
   return (
     <MSection className="pt-4 pb-[22px]">
-      <p className="money text-[34px] leading-10 font-semibold tracking-[-0.02em]">{formatMoney(cash.payable)}</p>
+      <p className="text-[34px] leading-10 font-semibold tracking-[-0.02em]"><MMoney value={formatMoney(cash.payable)} /></p>
       <MNote className="mt-1">
         {vs !== null &&
           `${vs > 0 ? '+' : vs < 0 ? '−' : ''}${Math.abs(Math.round(vs * 100))}% vs ${monthLong[Number(prevMonth.slice(5, 7)) - 1]} (${fmt(prev!.payable)}) · `}

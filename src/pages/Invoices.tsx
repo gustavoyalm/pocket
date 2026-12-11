@@ -25,16 +25,16 @@ import { useIsMobile } from '@/lib/useMediaQuery';
 import { InvoicesMobile } from './mobile/InvoicesMobile';
 
 const statusDot: Record<InvoiceStatus, string> = {
-  open: 'bg-sky-500',
-  closed: 'bg-amber-500',
+  open: 'bg-foreground',
+  closed: 'bg-muted-foreground',
   overdue: 'bg-destructive',
   paid: 'bg-success',
   empty: 'bg-muted-foreground/40',
 };
 
 const statusStyle: Record<InvoiceStatus, string> = {
-  open: 'bg-sky-500/15 text-sky-600 dark:text-sky-400',
-  closed: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
+  open: 'bg-muted text-foreground',
+  closed: 'bg-muted text-muted-foreground',
   overdue: 'bg-destructive/15 text-destructive',
   paid: 'bg-success/15 text-success',
   empty: 'bg-muted text-muted-foreground',

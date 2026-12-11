@@ -5,6 +5,7 @@ import {
   MBar,
   MHeader,
   MLink,
+  MMoney,
   MNote,
   MonthStepper,
   MSection,
@@ -83,7 +84,7 @@ function BalanceSection({ month }: { month: string }) {
           balance > 0 ? 'text-success' : balance < 0 && 'text-destructive',
         )}
       >
-        {formatMoney(balance)}
+        <MMoney value={formatMoney(balance)} />
       </p>
       <MNote className="mt-1">
         {cash.income > 0 && `${pct(balance / cash.income)} das receitas`}

@@ -57,7 +57,7 @@ export function Parameters() {
       </MNote>
 
       <div className="mx-4 mt-4">
-        <label className="flex h-[42px] items-center gap-2 rounded-[12px] bg-[#7676801f] px-3 dark:bg-[#7676803d]">
+        <label className="flex h-[42px] items-center gap-2 rounded-[12px] bg-muted px-3">
           <FlaskConical className="size-4 shrink-0 text-[#8e8e93]" />
           <input
             type="text"
@@ -77,11 +77,11 @@ export function Parameters() {
         )}
       </div>
 
-      <div className="text-muted-foreground flex justify-between px-9 pt-5 pb-1.5 text-xs">
+      <div className="text-muted-foreground flex justify-between px-5 pt-4 pb-2 text-xs">
         <span>{rules ? `${rules.length} ${rules.length === 1 ? 'regra' : 'regras'}` : ''}</span>
         <span>aceitas / sugeridas · 90 dias</span>
       </div>
-      {!rules && <MSkeleton className="mx-4 h-40 rounded-[20px]" />}
+      {!rules && <MSkeleton className="mx-4 h-40 rounded-[22px]" />}
       {rules?.length === 0 && (
         <MList>
         <p className="text-muted-foreground px-5 py-8 text-center text-sm">
@@ -125,7 +125,7 @@ export function Parameters() {
       })}
       </MList>
       )}
-      <p className="mx-9 text-xs leading-[17px] text-[#8e8e93]">
+      <p className="mx-5 text-xs leading-[17px] text-[#8e8e93]">
         Se mais de uma regra servir, vale a mais específica: "é igual a" antes de "contém", e textos mais longos antes dos
         curtos.
       </p>

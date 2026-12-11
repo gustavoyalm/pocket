@@ -315,7 +315,7 @@ function PendingTable({ items }: { items: ImportItem[] }) {
                     {i.type === 'income' && <span className="text-success shrink-0 text-[11px]">estorno/crédito</span>}
                     {i.possible_duplicate && (
                       <span
-                        className="flex shrink-0 items-center gap-1 text-[11px] text-amber-600 dark:text-amber-400"
+                        className="flex shrink-0 items-center gap-1 text-[11px] text-muted-foreground"
                         title="Já existe neste cartão uma transação com o mesmo valor e data próxima"
                       >
                         <AlertTriangle className="size-3" />

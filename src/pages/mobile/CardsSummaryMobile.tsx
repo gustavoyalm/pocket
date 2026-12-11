@@ -19,7 +19,7 @@ export function CardsSummaryMobile() {
     return (
       <div>
         {header}
-        <div className="bg-card mx-4 h-80 animate-pulse rounded-[20px]" />
+        <div className="bg-muted mx-4 h-80 animate-pulse rounded-[22px]" />
       </div>
     );
   if (error) return <div>{header}<p className="text-destructive p-5 text-sm">Erro ao carregar: {error.message}</p></div>;
@@ -92,7 +92,7 @@ export function CardsSummaryMobile() {
         ]}
       />
 
-      <div className="bg-card mx-4 mb-4 grid grid-cols-2 rounded-[20px] px-5 [&>*:nth-last-child(-n+2)]:border-b-0">
+      <div className="bg-card mx-4 mb-3 grid grid-cols-2 rounded-[22px] border px-5 [&>*:nth-last-child(-n+2)]:border-b-0">
         <Kpi label="Faturas a pagar" value={fmt(toPay)} note={nextDue ? `próx. vence ${ddmm(nextDue)}` : undefined} />
         <Kpi label="Em aberto" value={openInfos.length ? fmt(open) : '—'} note="recebendo compras de hoje" right />
         <Kpi label="Dívida nos cartões" value={fmt(debt)} note={limit > 0 ? `${Math.round((debt / limit) * 100)}% do limite total` : 'tudo lançado e não pago'} />
@@ -113,7 +113,7 @@ export function CardsSummaryMobile() {
       </div>
 
       {/* Por cartão */}
-      <section className="bg-card mx-4 mb-4 rounded-[20px] px-5 pt-5 pb-2">
+      <section className="bg-card mx-4 mb-3 rounded-[22px] border px-5 pt-5 pb-2">
         <MTitle>Por cartão</MTitle>
         {infos.map((c) => {
           const inv = invoiceOf(c.account.id, c.current);
@@ -151,7 +151,7 @@ export function CardsSummaryMobile() {
       </section>
 
       {/* Próximas faturas */}
-      <section className="bg-card mx-4 mb-4 rounded-[20px] p-5">
+      <section className="bg-card mx-4 mb-3 rounded-[22px] border p-5">
         <MTitle right={<span className="text-muted-foreground text-xs">{filter === 'all' ? `${plural(cards.length, 'cartão', 'cartões')}` : names.get(filter)}</span>}>
           Próximas faturas
         </MTitle>
@@ -188,7 +188,7 @@ export function CardsSummaryMobile() {
       </section>
 
       {/* Parcelamentos ativos */}
-      <section className="bg-card mx-4 mb-4 rounded-[20px] px-5 pt-5 pb-2">
+      <section className="bg-card mx-4 mb-3 rounded-[22px] border px-5 pt-5 pb-2">
         <MTitle right={<span className="money text-sm font-semibold">{fmt(perMonth)}/mês</span>}>Parcelamentos ativos</MTitle>
         {active.length === 0 && <MNote className="py-4">Nenhum parcelamento ativo.</MNote>}
         {active.map((p) => (
@@ -197,7 +197,7 @@ export function CardsSummaryMobile() {
       </section>
 
       {/* Composição */}
-      <section className="bg-card mx-4 mb-4 rounded-[20px] p-5">
+      <section className="bg-card mx-4 mb-3 rounded-[22px] border p-5">
         <MTitle>Do que são feitas as faturas atuais</MTitle>
         <MNote className="mt-1">
           {fmt(gross)} em {plural(parts.count, 'lançamento', 'lançamentos')}

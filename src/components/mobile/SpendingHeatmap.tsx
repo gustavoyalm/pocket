@@ -16,10 +16,24 @@ type Day = { iso: string; day: number; total: number; items: Transaction[]; futu
  * um quadrado por dia, mais escuro quanto mais se gastou. Conta despesas pela data da compra
  * (cartão incluso), só compras novas (à vista ou 1ª parcela) e só até hoje.
  */
-export function SpendingHeatmap({ month }: { month: string }) {
+export function SpendingHeatmap({
+  month,
+  cardOnly,
+  selected: controlled,
+  onSelect,
+}: {
+  month: string;
+  cardOnly?: boolean;
+  /** Controlado por fora (ex.: Bolso filtra a lista pelo dia): o dia escolhido e quem trata o toque. */
+  selected?: string | null;
+  onSelect?: (day: string | null) => void;
+}) {
   const { data: transactions } = useTransactions(month);
   const categories = useCategoryLookup();
-  const [selected, setSelected] = useState<string | null>(null);
+  const [own, setOwn] = useState<string | null>(null);
+  const isControlled = onSelect !== undefined;
+  const selected = isControlled ? (controlled ?? null) : own;
+  const setSelected = isControlled ? onSelect : setOwn;
   const today = todayISO();
 
   const { days, offset, thresholds, total, activeDays } = useMemo(() => {
@@ -30,7 +44,7 @@ export function SpendingHeatmap({ month }: { month: string }) {
       return { iso, day: i + 1, total: 0, items: [], future: iso > today };
     });
     for (const t of transactions ?? []) {
-      if (t.type !== 'expense' || !isNewPurchase(t)) continue;
+      if (t.type !== 'expense' || !isNewPurchase(t) || (cardOnly && !t.invoice_month)) continue;
       const d = days[Number(t.date.slice(8, 10)) - 1];
       if (!d || d.future) continue;
       d.total += t.amount;
@@ -47,7 +61,7 @@ export function SpendingHeatmap({ month }: { month: string }) {
       total: spent.reduce((s, v) => s + v, 0),
       activeDays: spent.length,
     };
-  }, [transactions, month, today]);
+  }, [transactions, month, today, cardOnly]);
 
   if (!transactions)
     return (
@@ -107,6 +121,23 @@ export function SpendingHeatmap({ month }: { month: string }) {
           </div>
         </div>
 
+        {isControlled && sel ? (
+          <div className="min-w-0 flex-1 space-y-3 pt-0.5">
+            <div>
+              <p className="text-muted-foreground text-xs">
+                Dia {sel.day} de {monthAbbr(month)}
+              </p>
+              <p className="money mt-0.5 text-[17px] font-semibold">{sel.total > 0 ? fmt(sel.total) : '—'}</p>
+            </div>
+            <div>
+              <p className="text-muted-foreground text-xs">Compras</p>
+              <p className="money mt-0.5 text-[15px] font-semibold">{sel.items.length}</p>
+            </div>
+            <button type="button" onClick={() => setSelected(null)} className="text-foreground text-xs font-medium underline underline-offset-2">
+              Ver o mês todo
+            </button>
+          </div>
+        ) : (
         <div className="min-w-0 flex-1 space-y-3 pt-0.5">
           <div>
             <p className="text-muted-foreground text-xs">Gasto em {monthAbbr(month)}</p>
@@ -125,9 +156,10 @@ export function SpendingHeatmap({ month }: { month: string }) {
             </div>
           )}
         </div>
+        )}
       </div>
 
-      {sel && (
+      {sel && !isControlled && (
         <div className="mt-3">
           <div className="flex items-baseline justify-between">
             <span className="text-sm font-semibold">

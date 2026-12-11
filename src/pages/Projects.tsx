@@ -46,11 +46,11 @@ export function Projects() {
         <MNote className="mx-5 -mt-1">
           Agrupe transações de qualquer conta ou categoria (um casamento, uma reforma) para ver quanto cada projeto custou.
         </MNote>
-        <div className="text-muted-foreground flex justify-between px-9 pt-4 pb-1.5 text-xs">
+        <div className="text-muted-foreground flex justify-between px-5 pt-4 pb-2 text-xs">
           <span>Projeto</span>
           <span>gasto</span>
         </div>
-        {isLoading && <div className="bg-card mx-4 h-40 animate-pulse rounded-[20px]" />}
+        {isLoading && <div className="bg-muted mx-4 h-40 animate-pulse rounded-[22px]" />}
         {!isLoading && !projects?.length && (
           <MNote className="px-5 py-10 text-center text-sm">Nenhum projeto ainda. Toque em Novo para criar o primeiro.</MNote>
         )}

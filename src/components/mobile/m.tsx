@@ -56,10 +56,10 @@ export function MHeader({
 }) {
   const navigate = useNavigate();
   return (
-    <header className={cn('flex min-h-11 items-center', back ? 'mb-2 gap-1 pr-3 pl-1.5' : 'mb-2 pr-2 pl-5', className)}>
+    <header className={cn('flex min-h-11 items-center', back ? 'mb-3 gap-2 pr-4 pl-4' : 'mb-3 pr-4 pl-4', className)}>
       {back &&
         (typeof back === 'string' ? (
-          <Link to={back} aria-label="Voltar" className="text-muted-foreground flex size-11 items-center justify-center">
+          <Link to={back} aria-label="Voltar" className="bg-card text-foreground flex size-10 shrink-0 items-center justify-center rounded-full border">
             <ChevronLeft className="size-5" />
           </Link>
         ) : (
@@ -67,12 +67,12 @@ export function MHeader({
             type="button"
             aria-label="Voltar"
             onClick={() => navigate(-1)}
-            className="text-muted-foreground flex size-11 items-center justify-center"
+            className="bg-card text-foreground flex size-10 shrink-0 items-center justify-center rounded-full border"
           >
             <ChevronLeft className="size-5" />
           </button>
         ))}
-      <h1 className="min-w-0 flex-1 truncate text-[30px] leading-9 font-bold tracking-[-0.02em]">{title}</h1>
+      <h1 className="min-w-0 flex-1 truncate text-[28px] leading-9 font-semibold tracking-[-0.025em]">{title}</h1>
       {right}
     </header>
   );
@@ -81,46 +81,72 @@ export function MHeader({
 /** ‹ nov 2026 › */
 export function MonthStepper({ month, onChange }: { month: string; onChange: (delta: number) => void }) {
   return (
-    <div className="flex items-center">
+    <div className="bg-muted flex h-10 items-center rounded-full px-0.5">
       <button
         type="button"
         aria-label="Mês anterior"
         onClick={() => onChange(-1)}
-        className="text-muted-foreground flex h-11 w-10 items-center justify-center"
+        className="text-muted-foreground flex size-9 items-center justify-center"
       >
-        <ChevronLeft className="size-[18px]" />
+        <ChevronLeft className="size-4" />
       </button>
-      <span className="min-w-16 text-center text-sm font-medium">{monthLabel(month)}</span>
+      <span className="min-w-[68px] text-center text-[15px] font-medium">{monthLabel(month)}</span>
       <button
         type="button"
         aria-label="Próximo mês"
         onClick={() => onChange(1)}
-        className="text-muted-foreground flex h-11 w-10 items-center justify-center"
+        className="text-muted-foreground flex size-9 items-center justify-center"
       >
-        <ChevronRight className="size-[18px]" />
+        <ChevronRight className="size-4" />
       </button>
     </div>
   );
 }
 
-/** Seção em cartão solto sobre o fundo cinza (lista agrupada estilo iOS). */
+/** Seção em cartão solto, com contorno fino e cantos grandes. */
 export function MSection({ className, ...props }: ComponentProps<'section'>) {
-  return <section className={cn('bg-card mx-4 mb-4 rounded-[20px] p-5', className)} {...props} />;
+  return <section className={cn('bg-card mx-4 mb-3 rounded-[22px] border p-5', className)} {...props} />;
 }
 
 /**
- * Lista agrupada estilo iOS: bloco branco arredondado com as linhas dentro. As linhas continuam
- * trazendo a própria divisória (border-t/border-b); a de fora da primeira/última some aqui.
+ * Listas. "tiles" (padrão): cada linha vira um cartão próprio, com contorno e cantos grandes, um
+ * embaixo do outro (transações, contas, tags…). "group": um cartão só com divisórias (ajustes, menus).
+ * As linhas continuam trazendo a própria divisória (border-t/border-b); aqui ela é ajustada.
  */
-export function MList({ className, ...props }: ComponentProps<'div'>) {
+export function MList({ className, variant = 'tiles', ...props }: ComponentProps<'div'> & { variant?: 'tiles' | 'group' }) {
   return (
     <div
       className={cn(
-        'bg-card mx-4 mb-4 overflow-hidden rounded-[20px] empty:hidden [&>*:first-child]:border-t-0 [&>*:last-child]:border-b-0',
+        'mx-4 mb-3 empty:hidden',
+        variant === 'tiles'
+          ? 'flex flex-col gap-2 [&>*]:bg-card [&>*]:overflow-hidden [&>*]:rounded-[18px] [&>*]:border! [&>*]:border-border'
+          : 'bg-card overflow-hidden rounded-[22px] border [&>*:first-child]:border-t-0 [&>*:last-child]:border-b-0',
         className,
       )}
       {...props}
     />
+  );
+}
+
+/** Rótulo de dia/grupo com uma linha fina até a borda ("Hoje ———— 120,00"). */
+export function MDayLabel({ children, right, className }: { children: ReactNode; right?: ReactNode; className?: string }) {
+  return (
+    <div className={cn('text-muted-foreground flex items-center gap-3 px-5 pt-4 pb-2 text-[13px]', className)}>
+      <h2 className="shrink-0 font-medium">{children}</h2>
+      <span className="bg-border h-px flex-1" />
+      {right && <span className="money shrink-0 text-xs">{right}</span>}
+    </div>
+  );
+}
+
+/** Valor em destaque com os centavos em cinza: R$ 144,60 */
+export function MMoney({ value, className }: { value: string; className?: string }) {
+  const i = value.lastIndexOf(',');
+  return (
+    <span className={cn('money', className)}>
+      {i < 0 ? value : value.slice(0, i)}
+      {i >= 0 && <span className="opacity-45">{value.slice(i)}</span>}
+    </span>
   );
 }
 
@@ -142,8 +168,9 @@ export function MLink({ className, ...props }: ComponentProps<typeof Link>) {
 /** Rótulo de grupo de lista ("Movimentos", "Avisos"). */
 export function MGroupLabel({ children, right, className }: { children: ReactNode; right?: ReactNode; className?: string }) {
   return (
-    <div className={cn('flex items-baseline justify-between px-9 pb-1.5', className)}>
-      <h2 className="text-muted-foreground text-[13px] font-medium">{children}</h2>
+    <div className={cn('text-muted-foreground flex items-center gap-3 px-5 pt-1 pb-2 text-[13px]', className)}>
+      <h2 className="shrink-0 font-medium">{children}</h2>
+      <span className="bg-border h-px flex-1" />
       {right}
     </div>
   );
@@ -251,7 +278,7 @@ export function MSegmented<T extends string>({
   size?: 'sm' | 'md';
 }) {
   return (
-    <div role="radiogroup" className={cn('flex rounded-[10px] bg-[#7676801f] p-[2px] dark:bg-[#7676803d]', className)}>
+    <div role="radiogroup" className={cn('bg-muted flex rounded-full p-[3px]', className)}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -260,9 +287,9 @@ export function MSegmented<T extends string>({
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            'flex-1 rounded-[8px] px-3 whitespace-nowrap transition-colors',
+            'flex-1 rounded-full px-3 whitespace-nowrap transition-colors',
             size === 'sm' ? 'h-8 text-[13px]' : 'h-10 text-[15px]',
-            value === o.value ? 'bg-card text-foreground font-semibold shadow-sm dark:bg-[#636366]' : 'text-foreground/70',
+            value === o.value ? 'bg-card text-foreground font-semibold shadow-[0_1px_2px_rgba(0,0,0,.08)] dark:bg-[#2c2c30]' : 'text-muted-foreground',
           )}
         >
           {o.label}
@@ -283,7 +310,7 @@ export function MChip({
       type="button"
       className={cn(
         'inline-flex h-8 items-center gap-2 rounded-full border px-3 text-[13px] whitespace-nowrap',
-        active ? 'border-primary bg-primary text-primary-foreground' : 'bg-card border-transparent text-foreground/85',
+        active ? 'border-primary bg-primary text-primary-foreground' : 'bg-muted border-transparent text-foreground',
         className,
       )}
       {...props}
@@ -311,7 +338,7 @@ export function MOutlineButton({ className, ...props }: ComponentProps<'button'>
     <button
       type="button"
       className={cn(
-        'bg-card text-primary flex h-10 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium disabled:opacity-50',
+        'bg-card text-foreground flex h-10 items-center justify-center gap-2 rounded-full border px-4 text-sm font-medium disabled:opacity-50',
         className,
       )}
       {...props}
@@ -324,7 +351,7 @@ export function MStickyFooter({ children, className }: { children: ReactNode; cl
   return (
     <div
       className={cn(
-        'bg-background/80 backdrop-blur-xl fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 px-5 py-2.5',
+        'bg-background/90 backdrop-blur-xl fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 px-4 py-2.5',
         className,
       )}
     >

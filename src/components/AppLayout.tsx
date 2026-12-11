@@ -2,7 +2,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeftRight,
-  ChartLine,
+  CalendarClock,
   ChartColumn,
   ChartNoAxesCombined,
   CreditCard,
@@ -19,6 +19,7 @@ import {
   SlidersHorizontal,
   FolderKanban,
   Tag,
+  Wallet,
   type LucideIcon,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
@@ -93,7 +94,7 @@ export function AppLayout() {
   return (
     <TransactionDialogProvider>
       <div className="flex min-h-svh flex-col md:flex-row">
-        <aside className="print:hidden bg-sidebar text-sidebar-foreground hidden h-svh w-60 shrink-0 flex-col md:sticky md:top-0 md:flex">
+        <aside className="print:hidden bg-sidebar text-sidebar-foreground border-sidebar-border hidden h-svh w-60 shrink-0 flex-col border-r md:sticky md:top-0 md:flex">
           <div className="px-5 py-5">
             <Logo />
           </div>
@@ -110,7 +111,7 @@ export function AppLayout() {
                       cn(
                         itemClass,
                         isActive
-                          ? 'bg-primary text-primary-foreground font-semibold'
+                          ? 'bg-sidebar-accent text-foreground font-semibold'
                           : 'text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-foreground',
                       )
                     }
@@ -119,13 +120,13 @@ export function AppLayout() {
                       <>
                         <Icon
                           className={cn(
-                            isActive ? 'text-primary-foreground' : 'text-primary',
+                            isActive ? 'text-foreground' : 'text-muted-foreground group-hover/nav:text-sidebar-foreground',
                           )}
                         />
                         {label}
                         {to === '/importacoes' && pendingImports > 0 && (
                           <span
-                            className="bg-primary text-primary-foreground money ml-auto rounded-full group-aria-[current=page]/nav:bg-primary-foreground group-aria-[current=page]/nav:text-primary px-1.5 text-[10px] leading-4 font-semibold"
+                            className="bg-primary text-primary-foreground money ml-auto rounded-full px-1.5 text-[10px] leading-4 font-semibold"
                             title={`${pendingImports} para revisar`}
                           >
                             {pendingImports}
@@ -168,11 +169,11 @@ export function AppLayout() {
   );
 }
 
-// Barra de abas do celular: as telas do dia a dia, o botão de lançar no meio e "Mais" com o resto
+// Barra de abas do celular: Bolso (gasto do dia a dia), Contas a pagar, lançar no meio, Transações e "Mais"
 const tabs: NavItem[] = [
-  { to: '/', label: 'Visão geral', icon: ChartLine },
+  { to: '/', label: 'Bolso', icon: Wallet },
+  { to: '/contas-a-pagar', label: 'A pagar', icon: CalendarClock },
   { to: '/transacoes', label: 'Transações', icon: ArrowLeftRight },
-  { to: '/faturas', label: 'Faturas', icon: CreditCard },
   { to: '/mais', label: 'Mais', icon: Menu },
 ];
 
@@ -190,7 +191,7 @@ function MobileTabBar({ pendingImports }: { pendingImports: number }) {
     <NavLink
       key={to}
       to={to}
-      className={cn(tabClass, active(to) ? 'text-primary font-semibold' : 'font-medium text-[#8e8e93]')}
+      className={cn(tabClass, active(to) ? 'text-foreground font-semibold' : 'text-muted-foreground font-medium')}
     >
       <Icon />
       {label}
@@ -203,7 +204,7 @@ function MobileTabBar({ pendingImports }: { pendingImports: number }) {
   return (
     <nav
       aria-label="Navegação principal"
-      className="bg-background/80 backdrop-blur-xl backdrop-saturate-150 fixed inset-x-0 bottom-0 z-50 grid h-[calc(4rem+env(safe-area-inset-bottom))] grid-cols-5 items-center border-t border-[var(--input)]/60 pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
+      className="bg-background/90 backdrop-blur-xl backdrop-saturate-150 fixed inset-x-0 bottom-0 z-50 grid h-[calc(4rem+env(safe-area-inset-bottom))] grid-cols-5 items-center border-t pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
     >
       {tab(tabs[0])}
       {tab(tabs[1])}
@@ -212,7 +213,7 @@ function MobileTabBar({ pendingImports }: { pendingImports: number }) {
           type="button"
           aria-label="Nova transação"
           onClick={() => openTransaction()}
-          className="bg-primary text-primary-foreground shadow-primary/30 flex size-12 items-center justify-center rounded-full shadow-lg transition-transform active:scale-95 [&_svg]:size-5 [&_svg]:stroke-[2.2]"
+          className="bg-primary text-primary-foreground flex size-12 items-center justify-center rounded-full transition-transform active:scale-95 [&_svg]:size-5 [&_svg]:stroke-[2.2]"
         >
           <Plus />
         </button>

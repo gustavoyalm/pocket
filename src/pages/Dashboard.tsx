@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { DailySpendingCard } from '@/components/DailySpendingCard';
 import { MonthHealthCard } from '@/components/MonthHealthCard';
@@ -21,6 +21,7 @@ import {
   NextMonthsSection,
   UpcomingSection,
 } from './mobile/DashboardMobile';
+import { BolsoMobile } from './mobile/BolsoMobile';
 
 export function Dashboard() {
   // Mês da tela no endereço (?mes=YYYY-MM); sem ele, o mês atual
@@ -29,7 +30,10 @@ export function Dashboard() {
   const month = isValidMonth(params.get('mes')) ? params.get('mes')! : today;
   const setMonth = (m: string) => setParams(m === today ? {} : { mes: m }, { replace: true });
 
-  if (useIsMobile()) return <DashboardMobile month={month} setMonth={setMonth} />;
+  const isMobile = useIsMobile();
+  const { pathname } = useLocation();
+  // Celular: a tela inicial é o Bolso; a visão geral antiga fica em /visao-geral (aba Mais)
+  if (isMobile) return pathname === '/' ? <BolsoMobile /> : <DashboardMobile month={month} setMonth={setMonth} />;
   return <DashboardDesktop month={month} setMonth={setMonth} />;
 }
 

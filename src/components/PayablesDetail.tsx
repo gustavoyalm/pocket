@@ -20,9 +20,9 @@ const statusLabel: Record<Status, string> = {
 };
 const statusStyle: Record<Status, string> = {
   paid: 'bg-success/15 text-success',
-  scheduled: 'bg-sky-500/15 text-sky-600 dark:text-sky-400',
+  scheduled: 'bg-muted text-foreground',
   overdue: 'bg-destructive/15 text-destructive',
-  open: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
+  open: 'bg-muted text-muted-foreground',
 };
 
 type Row = {

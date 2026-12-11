@@ -12,6 +12,8 @@ import {
   SlidersHorizontal,
   FolderKanban,
   Tag,
+  ChartLine,
+  Receipt,
   type LucideIcon,
 } from 'lucide-react';
 import { useAuth } from '@/auth/AuthProvider';
@@ -67,6 +69,7 @@ function MoreMobile() {
     {
       title: 'Movimentos',
       items: [
+        { to: '/faturas', label: 'Faturas', icon: Receipt, info: cards.length ? `${cards.length} ${cards.length === 1 ? 'cartão' : 'cartões'}` : undefined },
         {
           to: '/importacoes',
           label: 'Importações',
@@ -82,7 +85,13 @@ function MoreMobile() {
         },
       ],
     },
-    { title: 'Análise', items: [{ to: '/relatorios-2', label: 'Relatórios', icon: ChartColumn, info: '5 relatórios' }] },
+    {
+      title: 'Análise',
+      items: [
+        { to: '/visao-geral', label: 'Visão geral', icon: ChartLine, info: 'saldo, limite e dias' },
+        { to: '/relatorios-2', label: 'Relatórios', icon: ChartColumn, info: '5 relatórios' },
+      ],
+    },
     {
       title: 'Cadastros',
       items: [
@@ -148,7 +157,7 @@ function MoreMobile() {
       {groups.map((g) => (
         <section key={g.title} className="mt-2">
           <MGroupLabel>{g.title}</MGroupLabel>
-          <MList>
+          <MList variant="group">
           {g.items.map(({ to, label, icon: Icon, info, tone }) => (
             <Link key={to} to={to} className="active:bg-muted flex h-12 items-center gap-3.5 border-t pr-4 pl-5">
               <Icon className="text-muted-foreground size-[18px] shrink-0 stroke-[1.8]" />
@@ -170,7 +179,7 @@ function MoreMobile() {
         </section>
       ))}
 
-      <MList className="mt-6 flex h-14 items-center gap-3 px-5">
+      <MList variant="group" className="mt-6 flex h-14 items-center gap-3 px-5">
         <span className="flex-1 text-[15px]">Tema</span>
         <MSegmented<Theme>
           size="sm"
@@ -183,7 +192,7 @@ function MoreMobile() {
           ]}
         />
       </MList>
-      <MList>
+      <MList variant="group">
         <button type="button" onClick={signOut} className="text-destructive h-12 w-full px-5 text-left text-[15px]">
           Sair da conta
         </button>

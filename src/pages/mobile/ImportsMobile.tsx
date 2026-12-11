@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { AlertTriangle, Check, ChevronDown, Circle, Link2, RefreshCw, RotateCcw, Sparkles, X } from 'lucide-react';
 import { CategoryPicker } from '@/components/mobile/TransactionSheet';
-import { Dot, MHeader, MList, MNote, MTabs, fmt, invoiceLabel } from '@/components/mobile/m';
+import { Dot, MDayLabel, MHeader, MList, MNote, MTabs, fmt, invoiceLabel } from '@/components/mobile/m';
 import { PluggySetup } from '@/components/PluggySetup';
 import { Dialog } from '@/components/ui/dialog';
 import { useAccounts } from '@/lib/accounts';
@@ -108,7 +108,7 @@ export function ImportsMobile() {
 
       {error && <p className="text-destructive p-5 text-sm">Erro ao carregar: {error.message}</p>}
       {isLoading ? (
-        <div className="bg-card mx-4 mt-4 h-60 animate-pulse rounded-[20px]" />
+        <div className="bg-muted mx-4 mt-4 h-60 animate-pulse rounded-[22px]" />
       ) : !items?.length ? (
         <MNote className="px-5 py-12 text-center text-sm">
           {tab === 'pending'
@@ -195,10 +195,7 @@ function PendingList({ items }: { items: ImportItem[] }) {
     <>
       {groups.map((g) => (
         <section key={g.date}>
-          <div className="text-muted-foreground flex items-baseline justify-between px-9 pt-4 pb-1.5 text-xs">
-            <h2 className="font-medium">{dayHeader(g.date)}</h2>
-            <span className="money">R$ {fmt(g.sum)}</span>
-          </div>
+          <MDayLabel right={`R$ ${fmt(g.sum)}`}>{dayHeader(g.date)}</MDayLabel>
           <MList className="mb-0">
           {g.items.map((i) => {
             const card = cards.find((c) => c.id === i.account_id);
@@ -209,7 +206,7 @@ function PendingList({ items }: { items: ImportItem[] }) {
             const time = purchaseTime(i);
             const title = i.note || i.description;
             return (
-              <div key={i.id} className={cn('flex gap-3 border-b px-5 py-3', selected.has(i.id) && 'bg-accent/50')}>
+              <div key={i.id} className={cn('flex gap-3 border-b px-3.5 py-3', selected.has(i.id) && 'bg-accent/50')}>
                 <button
                   type="button"
                   role="checkbox"
@@ -317,7 +314,7 @@ function PendingList({ items }: { items: ImportItem[] }) {
         </section>
       ))}
 
-      <div className="bg-background/80 backdrop-blur-xl fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 flex items-center gap-3 px-5 py-2.5">
+      <div className="bg-background/90 backdrop-blur-xl border-t fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 flex items-center gap-3 px-5 py-2.5">
         <div className="text-muted-foreground min-w-0 flex-1 text-[13px]">
           {message ? (
             <span className={message.startsWith('Erro') ? 'text-destructive' : 'text-success'}>{message}</span>
@@ -389,12 +386,12 @@ function DecidedList({ items, status }: { items: ImportItem[]; status: 'approved
     <>
       {groups.map((g) => (
         <section key={g.date}>
-          <div className="text-muted-foreground px-9 pt-4 pb-1.5 text-xs font-medium">{dayHeader(g.date)}</div>
+          <MDayLabel>{dayHeader(g.date)}</MDayLabel>
           <MList className="mb-0">
           {g.items.map((i) => {
             const c = cat.get(i.category_id);
             return (
-              <div key={i.id} className="flex min-h-14 items-center gap-3 border-b px-5 py-2">
+              <div key={i.id} className="flex min-h-[60px] items-center gap-3 border-b px-3.5 py-2.5">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[15px] font-medium">{i.note || i.description}</p>
                   <p className="text-muted-foreground truncate text-xs">

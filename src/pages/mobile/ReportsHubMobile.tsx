@@ -22,13 +22,13 @@ export function ReportsHubMobile() {
       <MNote className="mx-5 -mt-1">Números de {monthLabel(month)} · toque para abrir o relatório</MNote>
       <section className="mt-6">
         <MGroupLabel>Cartões</MGroupLabel>
-        <MList>
+        <MList variant="group">
           <InvoiceRow />
         </MList>
       </section>
       <section className="mt-6">
         <MGroupLabel>Gastos e receitas</MGroupLabel>
-        <MList>
+        <MList variant="group">
           <CategoryRow month={month} />
           <MonthlyRow month={month} />
           <TagRow month={month} />
@@ -36,7 +36,7 @@ export function ReportsHubMobile() {
       </section>
       <section className="mt-6">
         <MGroupLabel>Planejamento</MGroupLabel>
-        <MList>
+        <MList variant="group">
           <PayableRow />
         </MList>
       </section>

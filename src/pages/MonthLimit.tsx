@@ -112,13 +112,13 @@ export function MonthLimit() {
       )}
 
       {/* Valor */}
-      <div className="bg-card mx-4 mb-4 rounded-[20px] p-5">
+      <div className="bg-card mx-4 mb-3 rounded-[22px] border p-5">
         <div className="flex items-center gap-3">
           <button
             type="button"
             aria-label={`Diminuir ${STEP}`}
             onClick={() => setLimit(Math.max(STEP, L - STEP))}
-            className="text-foreground size-11 rounded-full bg-[#7676801f] text-xl dark:bg-[#7676803d]"
+            className="text-foreground size-11 rounded-full bg-muted text-xl"
           >
             −
           </button>
@@ -130,7 +130,7 @@ export function MonthLimit() {
             type="button"
             aria-label={`Aumentar ${STEP}`}
             onClick={() => setLimit(L + STEP)}
-            className="text-foreground size-11 rounded-full bg-[#7676801f] text-xl dark:bg-[#7676803d]"
+            className="text-foreground size-11 rounded-full bg-muted text-xl"
           >
             +
           </button>
@@ -147,7 +147,7 @@ export function MonthLimit() {
       </div>
 
       {/* Mês atual */}
-      <section className="bg-card mx-4 mb-4 rounded-[20px] p-5">
+      <section className="bg-card mx-4 mb-3 rounded-[22px] border p-5">
         <div className="flex items-baseline justify-between">
           <h2 className="text-[15px] font-semibold">{mName}</h2>
           {status && (
@@ -168,7 +168,7 @@ export function MonthLimit() {
       </section>
 
       {/* Histórico */}
-      <section className="bg-card mx-4 mb-4 rounded-[20px] p-5">
+      <section className="bg-card mx-4 mb-3 rounded-[22px] border p-5">
         <div className="flex items-baseline justify-between">
           <h2 className="text-[15px] font-semibold">Últimos 6 meses</h2>
           {withLimit.length > 0 && (
@@ -225,7 +225,7 @@ export function MonthLimit() {
       {/* Avisos */}
       <section className="mt-2">
         <MGroupLabel>Avisos</MGroupLabel>
-        <MList>
+        <MList variant="group">
         <div className="flex min-h-14 items-center gap-3 px-5">
           <div className="flex-1">
             <p className="text-[15px]">Avisar ao passar de 80%</p>
@@ -236,7 +236,7 @@ export function MonthLimit() {
         </MList>
       </section>
       {savedLimit && (
-        <div className="px-9">
+        <div className="px-5">
           <button
             type="button"
             onClick={onRemove}

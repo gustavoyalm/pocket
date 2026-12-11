@@ -62,11 +62,11 @@ export function CategoriesMobile({
           ),
         }))}
       />
-      <div className="text-muted-foreground flex justify-between px-9 pt-4 pb-1.5 text-xs">
+      <div className="text-muted-foreground flex justify-between px-5 pt-4 pb-2 text-xs">
         <span>{formatMonth(month)}, por valor</span>
         <span className="money">{fmt(total)}</span>
       </div>
-      {isLoading && <div className="bg-card mx-4 h-60 animate-pulse rounded-[20px]" />}
+      {isLoading && <div className="bg-muted mx-4 h-60 animate-pulse rounded-[22px]" />}
       {groups.length > 0 && (
       <MList>
       {groups.map(({ g, children, total: t, uses }) => {

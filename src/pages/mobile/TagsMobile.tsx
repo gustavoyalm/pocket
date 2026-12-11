@@ -57,11 +57,11 @@ export function TagsMobile({ tags, isLoading, onNew, onEdit }: { tags: Tag[] | u
     <div>
       <MHeader title="Tags" back="/mais" right={<NewButton onClick={onNew} />} />
       <MNote className="mx-5 -mt-1">Marcadores livres que cruzam categorias: uma viagem, um projeto, um reembolso.</MNote>
-      <div className="text-muted-foreground flex justify-between px-9 pt-4 pb-1.5 text-xs">
+      <div className="text-muted-foreground flex justify-between px-5 pt-4 pb-2 text-xs">
         <span>Últimos 12 meses</span>
         <span>usos · total</span>
       </div>
-      {isLoading && <div className="bg-card mx-4 h-40 animate-pulse rounded-[20px]" />}
+      {isLoading && <div className="bg-muted mx-4 h-40 animate-pulse rounded-[22px]" />}
       {!isLoading && !sorted.length && (
         <MNote className="px-5 py-10 text-center text-sm">Nenhuma tag ainda. Digite tags ao lançar uma transação, ou crie uma aqui.</MNote>
       )}
@@ -103,7 +103,7 @@ export function TagsMobile({ tags, isLoading, onNew, onEdit }: { tags: Tag[] | u
       </MList>
       )}
       {sorted.length > 0 && (
-        <MNote className="mx-9">
+        <MNote className="mx-5">
           Barras: uso mês a mês, {invoiceLabel(from)} a {invoiceLabel(now)}. Toque para editar a tag.
         </MNote>
       )}

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { CreditCard } from 'lucide-react';
-import { Dot, MBar, MHeader, MList, MNote, MPrimaryButton, MTabs, fmt, fmtK, invoiceLabel, monthAbbr } from '@/components/mobile/m';
+import { Dot, MBar, MHeader, MList, MMoney, MNote, MPrimaryButton, MTabs, fmt, fmtK, invoiceLabel, monthAbbr } from '@/components/mobile/m';
 import { useTransactionDialog } from '@/components/TransactionDialog';
 import type { Account } from '@/lib/accounts';
 import { formatInvoice, invoiceStatus, type Invoice, type InvoiceStatus } from '@/lib/cards';
@@ -136,7 +136,7 @@ export function InvoicesMobile({
         }))}
       />
 
-      <div className="bg-card mx-4 mb-4 rounded-[20px] p-5">
+      <div className="bg-card mx-4 mb-3 rounded-[22px] border p-5">
         <div className="text-muted-foreground flex justify-between text-xs">
           <span>
             fecha dia {card.closing_day} · vence dia {card.due_day}
@@ -156,7 +156,7 @@ export function InvoicesMobile({
       </div>
 
       {/* Seletor de fatura em gráfico */}
-      <div className="bg-card mx-4 mb-4 rounded-[20px] p-5">
+      <div className="bg-card mx-4 mb-3 rounded-[22px] border p-5">
         <div className="grid h-[118px] items-end gap-1" style={{ gridTemplateColumns: `repeat(${Math.max(window.length, 1)}, minmax(0, 1fr))` }}>
           {window.map((v) => {
             const future = v.month > openMonth;
@@ -191,12 +191,12 @@ export function InvoicesMobile({
       </div>
 
       {selected && (
-        <section className="bg-card mx-4 mb-4 rounded-[20px] p-5">
+        <section className="bg-card mx-4 mb-3 rounded-[22px] border p-5">
           <div className="flex items-baseline justify-between">
             <p className="text-sm font-semibold">Fatura {invoiceLabel(selected.month)}</p>
             <span className={cn('text-[13px]', statusTone)}>{statusText}</span>
           </div>
-          <p className="money mt-2.5 text-[32px] leading-[38px] font-semibold tracking-[-0.02em]">R$ {fmt(selected.total)}</p>
+          <p className="mt-2.5 text-[34px] leading-10 font-semibold tracking-[-0.02em]"><MMoney value={`R$ ${fmt(selected.total)}`} /></p>
           {prev && prev.total > 0 && (
             <MNote className="mt-1">
               {(() => {
@@ -253,7 +253,7 @@ export function InvoicesMobile({
         </section>
       )}
 
-      <div className="flex items-baseline justify-between px-9 pt-2 pb-1.5">
+      <div className="flex items-baseline justify-between px-5 pt-2 pb-2">
         <h2 className="text-muted-foreground text-[13px] font-medium">Lançamentos</h2>
         <span className="text-muted-foreground text-xs">
           {purchases} {purchases === 1 ? 'compra' : 'compras'}

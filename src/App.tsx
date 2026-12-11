@@ -69,6 +69,7 @@ export default function App() {
               <Route index element={<Dashboard />} />
               {/* "Meu mês" virou parte da Visão geral */}
               <Route path="meu-mes" element={<Navigate to="/" replace />} />
+              <Route path="visao-geral" element={<Dashboard />} />
               <Route path="relatorios-2" element={lazyPage(<ReportsHub />)} />
               <Route path="relatorios-2/fatura" element={mobilePad(lazyPage(<InvoiceAnalyzer />))} />
               <Route path="transacoes" element={<Transactions />} />

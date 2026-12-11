@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeftRight, Check, ChevronRight, Circle, Layers, ListFilter, Search, X } from 'lucide-react';
-import { MChip, MHeader, MList, MNote, MonthStepper, MPrimaryButton, MTabs, fmt, invoiceLabel, monthAbbr } from '@/components/mobile/m';
+import { MChip, MDayLabel, MHeader, MList, MNote, MonthStepper, MPrimaryButton, MTabs, fmt, invoiceLabel, monthAbbr } from '@/components/mobile/m';
 import { useTransactionDialog } from '@/components/TransactionDialog';
 import { useAccounts } from '@/lib/accounts';
 import { useCategories, useCategoryLookup } from '@/lib/categories';
@@ -173,7 +173,7 @@ export function TransactionsMobile({ month, setMonth }: { month: string; setMont
       <MHeader title="Transações" right={<MonthStepper month={month} onChange={(d) => setMonth(shiftMonth(month, d))} />} />
 
       <div className="mx-4 flex gap-2">
-        <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-[12px] bg-[#7676801f] px-3 dark:bg-[#7676803d]">
+        <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-[12px] bg-muted px-3">
           <Search className="text-muted-foreground size-4 shrink-0" />
           <input
             type="search"
@@ -190,7 +190,7 @@ export function TransactionsMobile({ month, setMonth }: { month: string; setMont
           onClick={() => setSheet(true)}
           className={cn(
             'flex h-10 min-w-11 items-center justify-center gap-1.5 rounded-[12px] px-3',
-            chips.length ? 'bg-primary text-primary-foreground' : 'text-muted-foreground bg-[#7676801f] dark:bg-[#7676803d]',
+            chips.length ? 'bg-primary text-primary-foreground' : 'text-muted-foreground bg-muted',
           )}
         >
           <ListFilter className="size-[18px]" />
@@ -221,14 +221,11 @@ export function TransactionsMobile({ month, setMonth }: { month: string; setMont
         </div>
       )}
 
-      {isLoading && <div className="bg-card mx-4 mt-5 h-60 animate-pulse rounded-[20px]" />}
+      {isLoading && <div className="bg-muted mx-4 mt-5 h-60 animate-pulse rounded-[22px]" />}
 
       {groups.map((g) => (
         <section key={g.date}>
-          <div className="text-muted-foreground flex items-baseline justify-between px-9 pt-4 pb-1.5 text-xs">
-            <h2 className="font-medium">{dayHeader(g.date)}</h2>
-            <span className="money">{g.sum !== 0 ? signed(g.sum) : ''}</span>
-          </div>
+          <MDayLabel right={g.sum !== 0 ? signed(g.sum) : undefined}>{dayHeader(g.date)}</MDayLabel>
           <MList className="mb-0">
           {g.rows.map((r) =>
             r.kind === 'inst' ? (
@@ -254,7 +251,7 @@ export function TransactionsMobile({ month, setMonth }: { month: string; setMont
                 key={r.item.id}
                 type="button"
                 onClick={() => openTransfer(r.item)}
-                className="active:bg-muted flex min-h-[60px] w-full items-center gap-3 border-b px-5 py-2 text-left"
+                className="active:bg-muted flex min-h-[68px] w-full items-center gap-3 border-b px-3.5 py-3 text-left"
               >
                 <IconBox color="#aeaeb2">
                   <ArrowLeftRight className="size-[18px]" />
@@ -360,8 +357,8 @@ function Facet({ label, children }: { label: string; children: React.ReactNode }
 export function IconBox({ color, children }: { color: string; children: React.ReactNode }) {
   return (
     <span
-      className="bg-card flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-[var(--muted)]"
-      style={{ color }}
+      className="bg-muted text-foreground flex size-11 shrink-0 items-center justify-center rounded-[12px] [&_svg]:stroke-[1.7]"
+      data-color={color}
     >
       {children}
     </span>
@@ -392,7 +389,7 @@ function TxRow({
   const parcel = t.installment_total && t.installment_total > 1 ? ` · parcela ${t.installment_number}/${t.installment_total}` : '';
   const tagText = tags.length ? ` · ${tags.map((n) => `#${n}`).join(' ')}` : '';
   return (
-    <button type="button" onClick={onClick} className="active:bg-muted flex min-h-[60px] w-full items-center gap-3 border-b px-5 py-2 text-left">
+    <button type="button" onClick={onClick} className="active:bg-muted flex min-h-[68px] w-full items-center gap-3 border-b px-3.5 py-3 text-left">
       <IconBox color={color}>{Icon ? <Icon className="size-[18px]" /> : <Circle className="size-2.5" fill="currentColor" />}</IconBox>
       <div className="min-w-0 flex-1">
         <p className="truncate text-[15px] font-medium">{t.description || c?.name || 'Sem descrição'}</p>
@@ -444,7 +441,7 @@ function InstallmentRow({
       ? `parcelas ${parts.map((p) => p.installment_number).join(', ')} de ${total}`
       : `parcela ${t.installment_number} de ${total}`;
   return (
-    <button type="button" onClick={onClick} className="active:bg-muted flex min-h-[60px] w-full items-center gap-3 border-b px-5 py-2 text-left">
+    <button type="button" onClick={onClick} className="active:bg-muted flex min-h-[68px] w-full items-center gap-3 border-b px-3.5 py-3 text-left">
       <IconBox color={color}>{Icon ? <Icon className="size-[18px]" /> : <Circle className="size-2.5" fill="currentColor" />}</IconBox>
       <div className="min-w-0 flex-1">
         <p className="truncate text-[15px] font-medium">{baseDescription(t.description) || c?.name || 'Sem descrição'}</p>
@@ -457,7 +454,7 @@ function InstallmentRow({
           {income ? '+' : '−'}
           {fmt(sum)}
         </p>
-        <span className="text-primary border-primary/40 money flex items-center gap-1 rounded-[5px] border px-1 text-[10px] leading-[15px]">
+        <span className="bg-muted text-muted-foreground money flex items-center gap-1 rounded-full px-1.5 text-[10px] leading-[16px]">
           <Layers className="size-2.5" />
           {badge}
         </span>

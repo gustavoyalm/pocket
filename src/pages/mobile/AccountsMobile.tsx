@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 /** Botão "+ Nova" do cabeçalho das telas de cadastro */
 export function NewButton({ onClick, label = 'Nova' }: { onClick: () => void; label?: string }) {
   return (
-    <button type="button" onClick={onClick} className="border-input flex h-9 items-center gap-1.5 rounded-[10px] border px-3 text-[15px]">
+    <button type="button" onClick={onClick} className="bg-card flex h-10 items-center gap-1.5 rounded-full border px-4 text-[15px] font-medium">
       <Plus className="size-4" />
       {label}
     </button>
@@ -38,10 +38,10 @@ export function AccountsMobile({
     <div>
       <MHeader title="Contas" back="/mais" right={<NewButton onClick={onNew} />} />
       {isLoading ? (
-        <div className="bg-card mx-4 h-60 animate-pulse rounded-[20px]" />
+        <div className="bg-muted mx-4 h-60 animate-pulse rounded-[22px]" />
       ) : (
         <>
-          <div className="bg-card mx-4 grid grid-cols-3 rounded-[20px] px-5 py-1.5">
+          <div className="bg-card mx-4 mb-3 grid grid-cols-3 rounded-[22px] border px-5 py-1.5">
             <Cell label="Em contas" value={fmtSigned(inBanks)} />
             <Cell label="Cartões" value={fmtSigned(inCards)} className="border-l pl-3.5" tone={inCards < 0 ? 'text-destructive' : undefined} />
             <Cell label="Líquido" value={fmtSigned(inBanks + inCards)} className="border-l pl-3.5" />

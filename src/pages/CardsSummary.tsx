@@ -246,7 +246,7 @@ function LimitBar({ used, limit }: { used: number; limit: number }) {
         <div
           className={cn(
             'h-full rounded-full',
-            pct > 0.85 ? 'bg-destructive' : pct > 0.6 ? 'bg-amber-500' : 'bg-primary',
+            pct > 0.85 ? 'bg-destructive' : pct > 0.6 ? 'bg-muted-foreground' : 'bg-primary',
           )}
           style={{ width: `${pct * 100}%` }}
         />
