@@ -107,6 +107,33 @@ export type Database = {
           },
         ]
       }
+      category_rules: {
+        Row: {
+          category_id: string
+          created_at: string
+          id: string
+          op: string
+          pattern: string
+          user_id: string
+        }
+        Insert: {
+          category_id: string
+          created_at?: string
+          id?: string
+          op: string
+          pattern: string
+          user_id?: string
+        }
+        Update: {
+          category_id?: string
+          created_at?: string
+          id?: string
+          op?: string
+          pattern?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       import_items: {
         Row: {
           account_id: string | null
@@ -131,6 +158,7 @@ export type Database = {
           received_at: string
           source: string
           status: string
+          suggested_rule_id: string | null
           tags: string[]
           transaction_id: string | null
           type: Database["public"]["Enums"]["transaction_type"]
@@ -159,6 +187,7 @@ export type Database = {
           received_at?: string
           source?: string
           status?: string
+          suggested_rule_id?: string | null
           tags?: string[]
           transaction_id?: string | null
           type: Database["public"]["Enums"]["transaction_type"]
@@ -187,6 +216,7 @@ export type Database = {
           received_at?: string
           source?: string
           status?: string
+          suggested_rule_id?: string | null
           tags?: string[]
           transaction_id?: string | null
           type?: Database["public"]["Enums"]["transaction_type"]
@@ -223,6 +253,78 @@ export type Database = {
           revoked_at?: string | null
           token_hash?: string
           token_hint?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      methodology_buckets: {
+        Row: {
+          color: string | null
+          created_at: string
+          id: string
+          name: string
+          percent: number
+          position: number
+          user_id: string
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          percent: number
+          position?: number
+          user_id?: string
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          percent?: number
+          position?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      month_limits: {
+        Row: {
+          amount: number
+          month: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          month: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          amount?: number
+          month?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_settings: {
+        Row: {
+          limit_alert_80: boolean
+          month_limit: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          limit_alert_80?: boolean
+          month_limit?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          limit_alert_80?: boolean
+          month_limit?: number | null
+          updated_at?: string
           user_id?: string
         }
         Relationships: []
@@ -396,6 +498,7 @@ export type Database = {
         Row: {
           account_id: string
           amount: number
+          bucket_id: string | null
           category_id: string
           created_at: string
           date: string
@@ -415,6 +518,7 @@ export type Database = {
         Insert: {
           account_id: string
           amount: number
+          bucket_id?: string | null
           category_id: string
           created_at?: string
           date?: string
@@ -434,6 +538,7 @@ export type Database = {
         Update: {
           account_id?: string
           amount?: number
+          bucket_id?: string | null
           category_id?: string
           created_at?: string
           date?: string
@@ -546,6 +651,14 @@ export type Database = {
         }
         Relationships: []
       }
+      category_rule_stats: {
+        Row: {
+          accepted: number | null
+          rule_id: string | null
+          suggested: number | null
+        }
+        Relationships: []
+      }
       category_usage: {
         Row: {
           category_id: string | null
@@ -578,6 +691,7 @@ export type Database = {
           received_at: string | null
           source: string | null
           status: string | null
+          suggested_rule_id: string | null
           tags: string[] | null
           transaction_id: string | null
           type: Database["public"]["Enums"]["transaction_type"] | null

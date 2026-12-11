@@ -144,7 +144,7 @@ async function syncItem(admin: any, apiKey: string, row: PluggyItemRow) {
       const accountFinal = String(card.number ?? '').replace(/\D/g, '').slice(-4) || null;
       await saveCard(admin, row, card, bills, txs, accountFinal);
 
-      const items = withPurchaseTime(txs).map((t) => {
+      const items = withInvoices(withPurchaseTime(withSpreadInstallments(txs)), bills).map((t) => {
         const meta = { ...(t.creditCardMetadata ?? {}) };
         if (!meta.cardNumber && accountFinal) meta.cardNumber = accountFinal;
         return { ...t, creditCardMetadata: meta };
@@ -185,8 +185,7 @@ async function syncItem(admin: any, apiKey: string, row: PluggyItemRow) {
 /**
  * Guarda o cartão em pluggy_cards (sem mexer no vínculo). Finais: o do cartão, os adicionais e
  * todos os que aparecem nas transações (cartões virtuais não vêm na lista de adicionais).
- * Fechamento: o dia da última fatura fechada. Vencimento: o dia mais comum (o banco adia
- * para o dia útil seguinte, então a última fatura pode cair em 16, 17...).
+ * Fechamento: o dia da última fatura fechada. Vencimento: o dia mais comum das últimas faturas.
  */
 // deno-lint-ignore no-explicit-any
 async function saveCard(admin: any, row: PluggyItemRow, card: any, bills: any[], txs: any[], accountFinal: string | null) {
@@ -199,9 +198,18 @@ async function saveCard(admin: any, row: PluggyItemRow, card: any, bills: any[],
 
   const day = (iso: string) => Number(iso.slice(8, 10));
   const closed = bills.filter((b) => b.billClosingDate).sort((a, b) => b.billClosingDate.localeCompare(a.billClosingDate));
+  // Vencimento: o dia mais comum entre as 3 últimas faturas (o banco pode ter mudado o dia: o Inter
+  // passou de 15 para 12; e adia para o dia útil seguinte, então uma fatura isolada pode cair em 16, 17...)
+  const recent = bills
+    .filter((b) => b.dueDate)
+    .sort((a, b) => b.dueDate.localeCompare(a.dueDate))
+    .slice(0, 3);
   const dueDays = new Map<number, number>();
-  for (const b of bills) if (b.dueDate) dueDays.set(day(b.dueDate), (dueDays.get(day(b.dueDate)) ?? 0) + 1);
-  const due = [...dueDays].sort((a, b) => b[1] - a[1])[0]?.[0] ?? (card.creditData?.balanceDueDate ? day(card.creditData.balanceDueDate) : null);
+  for (const b of recent) dueDays.set(day(b.dueDate), (dueDays.get(day(b.dueDate)) ?? 0) + 1);
+  // Empate: o da fatura mais recente (Map mantém a ordem de inserção)
+  const due =
+    [...dueDays].sort((a, b) => b[1] - a[1])[0]?.[0] ??
+    (card.creditData?.balanceDueDate ? day(card.creditData.balanceDueDate) : null);
 
   const { error } = await admin.from('pluggy_cards').upsert(
     {
@@ -224,6 +232,91 @@ async function saveCard(admin: any, row: PluggyItemRow, card: any, bills: any[],
 // Meia-noite UTC ou de Brasília: data sem horário
 const NO_TIME = /T(00:00:00(\.\d+)?|03:00:00\.000)Z$/;
 const DAY = 86_400_000;
+const brDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' });
+/** Dia ("YYYY-MM-DD") de uma data do Pluggy: sem horário fica como veio; com horário, no fuso de Brasília. */
+const localDay = (v: unknown) => {
+  const s = String(v ?? '');
+  if (!s) return null;
+  return NO_TIME.test(s) || s.length === 10 ? s.slice(0, 10) : brDay.format(new Date(s));
+};
+
+/**
+ * Fatura de cada transação ("billForecastDate", mês do vencimento) pelas faturas reais do cartão:
+ * a primeira fatura que fecha DEPOIS do dia em que o banco lançou a transação.
+ *
+ * Cada banco preenche billForecastDate de um jeito: o Nubank manda o mês do vencimento (o que
+ * queremos); o Inter manda o mês da compra. Por isso o campo do banco só é usado quando bate com as
+ * faturas reais em pelo menos 90% das transações que já têm fatura fechada. Senão, vale o cálculo:
+ * pela fatura real quando ela já fechou; sem ela (fatura aberta), o campo é removido e o banco
+ * calcula pelo fechamento e vencimento do cartão.
+ */
+// deno-lint-ignore no-explicit-any
+function withInvoices(txs: any[], bills: any[]) {
+  const closings = bills
+    .filter((b) => b.billClosingDate && b.dueDate)
+    .map((b) => ({ closing: String(b.billClosingDate).slice(0, 10), due: String(b.dueDate).slice(0, 7) }))
+    .sort((a, b) => a.closing.localeCompare(b.closing));
+  if (!closings.length) return txs;
+
+  const fromBills = (date: string | null) => (date ? closings.find((b) => b.closing > date)?.due ?? null : null);
+  const rows = txs.map((t) => ({ t, computed: fromBills(localDay(t.date)), bank: t.creditCardMetadata?.billForecastDate ?? null }));
+
+  const comparable = rows.filter((r) => r.computed && r.bank);
+  const agree = comparable.filter((r) => r.computed === r.bank).length;
+  if (comparable.length > 0 && agree / comparable.length >= 0.9) return txs;
+
+  return rows.map(({ t, computed }) => {
+    const meta = { ...(t.creditCardMetadata ?? {}) };
+    if (computed) meta.billForecastDate = computed;
+    else delete meta.billForecastDate;
+    return { ...t, creditCardMetadata: meta };
+  });
+}
+
+/** Soma meses a uma data do Pluggy ("2026-11-25T19:17:18.000Z" ou "2026-11-25"), mantendo o horário */
+function shiftMonths(v: string, months: number) {
+  const [, y, m, d, rest] = v.match(/^(\d{4})-(\d{2})-(\d{2})(.*)$/) ?? [];
+  if (!y) return v;
+  const target = new Date(Date.UTC(Number(y), Number(m) - 1 + months, 1));
+  const last = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+  const day = String(Math.min(Number(d), last)).padStart(2, '0');
+  return `${target.getUTCFullYear()}-${String(target.getUTCMonth() + 1).padStart(2, '0')}-${day}${rest}`;
+}
+
+/**
+ * O Inter manda as parcelas futuras de uma compra todas de uma vez e TODAS com a data da compra
+ * (o Nubank manda cada parcela com a data já no mês dela). Sem ajuste, todas caíam na mesma fatura e
+ * a parcela 2 parecia uma compra de um mês antes (não se juntava às outras).
+ * Regra: parcelas irmãs (mesma compra: purchaseDate, loja e nº de parcelas) que chegam com a MESMA
+ * data → a parcela n vai para data + (n − 1) meses. Parcelas que já vêm com datas diferentes ficam como estão.
+ */
+// deno-lint-ignore no-explicit-any
+function withSpreadInstallments(txs: any[]) {
+  // deno-lint-ignore no-explicit-any
+  const info = (t: any) => {
+    const m = t.creditCardMetadata ?? {};
+    const total = Number(m.totalInstallments) || 0;
+    const n = Number(m.installmentNumber) || 0;
+    if (total < 2 || n < 1 || !m.purchaseDate) return null;
+    return { n, key: [t.accountId, m.purchaseDate, total, baseDescription(t.description)].join('|') };
+  };
+  // deno-lint-ignore no-explicit-any
+  const groups = new Map<string, { n: number; t: any }[]>();
+  for (const t of txs) {
+    const i = info(t);
+    if (i) groups.set(i.key, [...(groups.get(i.key) ?? []), { n: i.n, t }]);
+  }
+  // deno-lint-ignore no-explicit-any
+  const shifted = new Map<any, string>();
+  for (const list of groups.values()) {
+    const numbers = new Set(list.map((x) => x.n));
+    const sameDate = new Set(list.map((x) => String(x.t.date))).size === 1;
+    if (numbers.size < 2 || !sameDate) continue;
+    for (const { n, t } of list) if (n > 1) shifted.set(t, shiftMonths(String(t.date), n - 1));
+  }
+  return txs.map((t) => (shifted.has(t) ? { ...t, date: shifted.get(t) } : t));
+}
+
 const baseDescription = (d: unknown) => String(d ?? '').replace(/\s*\d+\s*\/\s*\d+\s*$/, '').trim().toLowerCase();
 
 /**
