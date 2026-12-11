@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Widget do limite, tema escuro (88% de opacidade) -->
+    <color name="widget_bg">#E01C1D21</color>
+    <color name="widget_fg">#F1F2F4</color>
+    <color name="widget_mute">#A2A7B1</color>
+</resources>

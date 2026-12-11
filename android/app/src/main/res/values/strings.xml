@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">pocket</string>
+    <string name="title_activity_main">pocket</string>
+    <string name="package_name">app.pocket.finance</string>
+    <string name="custom_url_scheme">app.pocket.finance</string>
+    <string name="widget_limit_description">Quanto do limite do mês ainda está livre</string>
+</resources>
