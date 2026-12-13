@@ -439,6 +439,7 @@ export type Database = {
           last_error: string | null
           last_result: Json | null
           last_sync_at: string | null
+          last_success_at: string | null
           user_id: string
         }
         Insert: {
@@ -451,6 +452,7 @@ export type Database = {
           last_error?: string | null
           last_result?: Json | null
           last_sync_at?: string | null
+          last_success_at?: string | null
           user_id?: string
         }
         Update: {
@@ -463,6 +465,7 @@ export type Database = {
           last_error?: string | null
           last_result?: Json | null
           last_sync_at?: string | null
+          last_success_at?: string | null
           user_id?: string
         }
         Relationships: []
@@ -741,6 +744,14 @@ export type Database = {
       }
     }
     Functions: {
+      payable_history: {
+        Args: { p_end: string }
+        Returns: { period: string; income: number; payable: number }[]
+      }
+      save_purchase: {
+        Args: { p_request: string; p_kind: string; p_data: Json }
+        Returns: undefined
+      }
       approve_import_items: { Args: { p_ids: string[] }; Returns: number }
       delete_pluggy_credentials: { Args: never; Returns: undefined }
       create_card_from_pluggy: { Args: { p_import_since: string; p_pluggy_card: string }; Returns: string }

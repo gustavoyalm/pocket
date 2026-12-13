@@ -1,3 +1,4 @@
+import { isNative, hideWidgets } from '@/lib/widget';
 import { useState, type ReactNode } from 'react';
 import { ArrowRight, RefreshCw } from 'lucide-react';
 import { Dot, MGroupLabel, MHeader, MList, MNote, MOutlineButton, invoiceLabel } from '@/components/mobile/m';
@@ -26,6 +27,8 @@ export function SettingsMobile({ credentialsForm }: { credentialsForm: ReactNode
   const { data: items } = usePluggyItems();
   const { data: pcards } = usePluggyCards();
   const { data: accounts } = useAccounts();
+  const [hidden, setHidden] = useState(() => localStorage.getItem('hideWidgets') === 'true');
+  const [privacyError, setPrivacyError] = useState(false);
   const test = useTestPluggyCredentials();
   const sync = useSyncPluggy();
   const [dialog, setDialog] = useState<'creds' | 'items' | 'cards' | null>(null);
@@ -37,6 +40,16 @@ export function SettingsMobile({ credentialsForm }: { credentialsForm: ReactNode
     <div>
       <MHeader title="Configurações" back="/mais" />
 
+      {isNative && <section className="px-5">
+        <label className="flex min-h-12 items-center justify-between text-sm">Ocultar valores nos widgets
+          <input type="checkbox" checked={hidden} onChange={async e => {
+            const next = e.target.checked;
+            try { await hideWidgets(next); setHidden(next); setPrivacyError(false); }
+            catch { setPrivacyError(true); }
+          }} />
+        </label>
+        {privacyError && <p role="alert">Não foi possível atualizar os widgets.</p>}
+      </section>}
       <section className="mt-2">
         <MGroupLabel
           right={
@@ -97,8 +110,8 @@ export function SettingsMobile({ credentialsForm }: { credentialsForm: ReactNode
                 <p className="truncate text-[15px] font-medium">{i.label || 'Sem nome'}</p>
                 <p className={cn('text-xs leading-[17px]', warn ? 'text-warning' : 'text-muted-foreground')}>
                   {warn
-                    ? `Erro na última tentativa · ${needsLogin(i.bank_status) ? 'o banco pediu novo login' : i.last_error}`
-                    : `Sincronizado ${ago(i.last_sync_at)}${r?.novos ? ` · ${r.novos} ${r.novos === 1 ? 'compra nova' : 'compras novas'}` : ''}`}
+                    ? `Último sucesso ${ago(i.last_success_at)} · Falha ${ago(i.last_sync_at)} · ${needsLogin(i.bank_status) ? 'o banco pediu novo login' : i.last_error}`
+                    : `Sincronizado ${ago(i.last_success_at)}${r?.novos ? ` · ${r.novos} ${r.novos === 1 ? 'compra nova' : 'compras novas'}` : ''}`}
                 </p>
               </div>
               <button

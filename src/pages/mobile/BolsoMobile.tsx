@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useMonthCash } from '@/lib/monthCash';
+import { QueryIssue } from '@/components/QueryIssue';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Circle } from 'lucide-react';
 import {
   MDayLabel,
@@ -59,6 +61,7 @@ export function BolsoMobile() {
   const month = isValidMonth(params.get('mes')) ? params.get('mes')! : now;
   const setMonth = (m: string) => setParams(m === now ? {} : { mes: m }, { replace: true });
   const prevMonth = shiftMonth(month, -1);
+  const cash = useMonthCash(month);
   const cur = useTransactions(month);
   const prev = useTransactions(prevMonth);
   const { data: accounts } = useAccounts();
@@ -74,12 +77,12 @@ export function BolsoMobile() {
   const prevUpTo = `${prevMonth}-${pad(Math.min(upTo, lastDay(prevMonth)))}`;
 
   const data = useMemo(() => {
-    if (!cur.data || !prev.data) return null;
+    if (!cur.data) return null;
     const list = cur.data
       .filter((t) => isPocket(t) && Number(t.date.slice(8, 10)) <= upTo)
       .sort((a, b) => b.date.localeCompare(a.date) || b.created_at.localeCompare(a.created_at));
     const total = list.reduce((s, t) => s + t.amount, 0);
-    const prevTotal = prev.data.filter((t) => isPocket(t) && t.date <= prevUpTo).reduce((s, t) => s + t.amount, 0);
+    const prevTotal = prev.data?.filter((t) => isPocket(t) && t.date <= prevUpTo).reduce((s, t) => s + t.amount, 0);
     const days: { date: string; rows: Transaction[]; sum: number }[] = [];
     for (const t of list) {
       let g = days[days.length - 1];
@@ -91,7 +94,7 @@ export function BolsoMobile() {
   }, [cur.data, prev.data, upTo, prevUpTo]);
 
   const accName = (id: string) => accounts?.find((a) => a.id === id)?.name ?? '';
-  const diff = data && data.prevTotal > 0 ? data.total / data.prevTotal - 1 : null;
+  const diff = data && data.prevTotal != null && data.prevTotal > 0 ? data.total / data.prevTotal - 1 : null;
   const future = month > now;
 
   return (
@@ -99,22 +102,24 @@ export function BolsoMobile() {
       <PullToRefresh />
       <MHeader title="Bolso" right={<MonthStepper month={month} onChange={(d) => setMonth(shiftMonth(month, d))} />} />
 
-      {!data ? (
+      {accounts?.length === 0 && <Link className="text-primary block px-5 py-4 font-medium" to="/contas">Cadastre sua primeira conta ou cartão ›</Link>}
+      {cur.error && <QueryIssue retry={() => cur.refetch()}>Falha ao atualizar {monthLabel(month)}.</QueryIssue>}
+      {cur.error && !data ? null : !data ? (
         <MSection>
           <MSkeleton className="h-[120px]" />
         </MSection>
       ) : (
         <MSection className="pt-4 pb-[22px]">
+          <MNote className="mt-1">
+            {future
+              ? (data.list.length ? 'Compras novas no cartão' : 'Mês futuro: ainda sem compras.')
+              : isCurrent
+                ? `Compras novas no cartão até hoje, dia ${upTo}`
+                : `Compras novas no cartão em ${monthLabel(month)}`}
+          </MNote>
           <p className="text-[34px] leading-10 font-semibold tracking-[-0.02em]">
             <MMoney value={formatMoney(data.total)} />
           </p>
-          <MNote className="mt-1">
-            {future
-              ? 'Mês futuro: ainda sem compras.'
-              : isCurrent
-                ? `Gasto no cartão até hoje, dia ${upTo}`
-                : `Gasto no cartão em ${monthLabel(month)}`}
-          </MNote>
           <div className="mt-4 grid grid-cols-3">
             <div>
               <p className="text-muted-foreground text-xs">Compras</p>
@@ -134,11 +139,23 @@ export function BolsoMobile() {
         </MSection>
       )}
 
+      {prev.error && <QueryIssue retry={() => prev.refetch()}>Comparação indisponível.</QueryIssue>}
+      {cash.error && <QueryIssue retry={() => cash.refetch()}>Falha ao atualizar o saldo.</QueryIssue>}
+      {cash.data && (
+        <div className="bg-muted/60 mx-4 mb-4 divide-y rounded-2xl px-4 text-sm">
+          <Link className="flex min-h-12 items-center justify-between gap-2" to={'/contas-a-pagar?mes=' + month}>
+            Ainda a pagar <strong className="money">R$ {fmt(cash.data.open)} ›</strong>
+          </Link>
+          <Link className="flex min-h-12 items-center justify-between gap-2" to={'/visao-geral?mes=' + month}>
+            Saldo previsto <strong className="money">R$ {fmt(cash.data.income - cash.data.payable)} ›</strong>
+          </Link>
+        </div>
+      )}
       {data && !future && (
         <SpendingHeatmap month={month} cardOnly selected={day} onSelect={setDay} />
       )}
 
-      {!data && (
+      {!cur.error && !data && (
         <div className="space-y-2 px-4">
           {[0, 1, 2].map((i) => (
             <MSkeleton key={i} className="h-[68px] rounded-[18px]" />

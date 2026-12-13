@@ -77,6 +77,7 @@ public class BillsWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.bills_root, open(context));
 
         SharedPreferences p = context.getSharedPreferences(LimitWidget.PREFS, Context.MODE_PRIVATE);
+        if (p.getBoolean("hidden", false)) return empty(v, "Valores ocultos", "");
         String json = p.getString(KEY_ITEMS, null);
         if (json == null) return empty(v, "Abra o pocket", "");
 
@@ -106,7 +107,7 @@ public class BillsWidget extends AppWidgetProvider {
         money.setMinimumFractionDigits(2);
         money.setMaximumFractionDigits(2);
 
-        v.setTextViewText(R.id.bills_title, "A pagar");
+        v.setTextViewText(R.id.bills_title, "A pagar · " + PocketWidgetPlugin.stamp(p, "billsAt"));
         v.setTextViewText(
             R.id.bills_total,
             items.isEmpty() ? "" : items.size() + (items.size() == 1 ? " conta · " : " contas · ") + money.format(total)

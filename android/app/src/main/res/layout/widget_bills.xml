@@ -127,7 +127,7 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <View
+    <FrameLayout
         android:id="@+id/bill_div1"
         android:layout_width="match_parent"
         android:layout_height="1dp"
@@ -206,7 +206,7 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <View
+    <FrameLayout
         android:id="@+id/bill_div2"
         android:layout_width="match_parent"
         android:layout_height="1dp"
@@ -285,7 +285,7 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <View
+    <FrameLayout
         android:id="@+id/bill_div3"
         android:layout_width="match_parent"
         android:layout_height="1dp"
@@ -364,7 +364,7 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <View
+    <FrameLayout
         android:id="@+id/bill_div4"
         android:layout_width="match_parent"
         android:layout_height="1dp"

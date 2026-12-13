@@ -1,3 +1,6 @@
+import { QueryIssue } from '@/components/QueryIssue';
+import { ready, safeBatch, pendingReasons } from '@/lib/approval';
+import { reviewDuplicate } from '@/lib/reviewDuplicate';
 import { useMemo, useState, type KeyboardEvent } from 'react';
 import { AlertTriangle, Check, Link2, RefreshCw, RotateCcw, X } from 'lucide-react';
 import { useAccounts } from '@/lib/accounts';
@@ -42,7 +45,7 @@ export function Imports() {
 function ImportsDesktop() {
   const [tab, setTab] = useState<ImportStatus>('pending');
   const [setupOpen, setSetupOpen] = useState(false);
-  const { data: items, isLoading, error } = useImportItems(tab);
+  const { data: items, isLoading, error, refetch } = useImportItems(tab);
   const pendingCount = useImportItems('pending').data?.length ?? 0;
   const sync = useSyncPluggy();
 
@@ -90,9 +93,9 @@ function ImportsDesktop() {
         </p>
       )}
       {sync.data && <SyncSummary result={sync.data} onSetup={() => setSetupOpen(true)} />}
-      {error && <p className="text-destructive text-sm">Erro ao carregar: {error.message}</p>}
+      {error && <QueryIssue retry={() => refetch()}>Falha ao atualizar importações.</QueryIssue>}
 
-      {isLoading ? (
+      {error && !items ? null : isLoading ? (
         <div className="bg-muted/50 h-64 animate-pulse rounded-lg border" />
       ) : !items?.length ? (
         <div className="text-muted-foreground rounded-lg border border-dashed py-16 text-center text-sm">
@@ -166,10 +169,12 @@ function PendingTable({ items }: { items: ImportItem[] }) {
   const ruleById = new Map(rules?.map((r) => [r.id, r]));
   const suggestionOf = (i: ImportItem) => (!i.category_id && i.suggested_rule_id ? ruleById.get(i.suggested_rule_id) : undefined);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [reviewing, setReviewing] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
-  const ready = (i: ImportItem) => !!i.account_id && !!i.category_id;
   const selectedIds = useMemo(() => items.filter((i) => selected.has(i.id)).map((i) => i.id), [items, selected]);
+  const chosen = items.filter(i => selected.has(i.id));
+  const batch = safeBatch(chosen);
   const allSelected = selectedIds.length === items.length;
 
   function toggle(id: string) {
@@ -182,8 +187,12 @@ function PendingTable({ items }: { items: ImportItem[] }) {
   }
 
   async function approveIds(ids: string[]) {
+    if (reviewing || approve.isPending) return;
+    setReviewing(true);
     setMessage(null);
     try {
+      const item = ids.length === 1 ? items.find(i => i.id === ids[0]) : undefined;
+      if (item?.possible_duplicate && !(await reviewDuplicate(item, cards.find(c => c.id === item.account_id)?.name ?? 'cartão'))) return;
       const n = await approve.mutateAsync(ids);
       const skipped = ids.length - n;
       setMessage(
@@ -193,6 +202,8 @@ function PendingTable({ items }: { items: ImportItem[] }) {
       setSelected(new Set());
     } catch (err) {
       setMessage(err instanceof Error ? `Erro: ${err.message}` : 'Erro ao aprovar.');
+    } finally {
+      setReviewing(false);
     }
   }
 
@@ -229,9 +240,10 @@ function PendingTable({ items }: { items: ImportItem[] }) {
                 className={cellInput}
               />
             </div>
-            <Button size="sm" className="h-7" disabled={approve.isPending} onClick={() => approveIds(selectedIds)}>
+            <span className="text-xs">{pendingReasons(chosen)}</span>
+            <Button size="sm" className="h-7" disabled={!batch.length || reviewing || approve.isPending} onClick={() => approveIds(batch.map(i => i.id))}>
               <Check />
-              Aprovar
+              Aprovar {batch.length}
             </Button>
             <Button
               size="sm"
@@ -419,7 +431,7 @@ function PendingTable({ items }: { items: ImportItem[] }) {
                       size="icon"
                       variant="ghost"
                       className="text-success size-7"
-                      disabled={!ready(i) || approve.isPending}
+                      disabled={!ready(i) || reviewing || approve.isPending}
                       title={ready(i) ? 'Aprovar' : 'Escolha o cartão e a categoria para aprovar'}
                       aria-label="Aprovar"
                       onClick={() => approveIds([i.id])}

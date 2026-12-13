@@ -1,3 +1,4 @@
+import { QueryIssue } from '@/components/QueryIssue';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ArrowLeftRight, ChevronLeft, ChevronRight, ListFilter, Plus, Search } from 'lucide-react';
@@ -38,11 +39,15 @@ export function Transactions() {
 
 function TransactionsDesktop({ month, setMonth }: { month: string; setMonth: (m: string) => void }) {
 
-  const { data: transactions, isLoading, error } = useTransactions(month);
+  const tx = useTransactions(month);
+  const { data: transactions } = tx;
   const { data: accounts } = useAccounts();
   const { data: categories } = useCategories();
   const { openTransaction, openTransfer, setNewTransactionHandler } = useTransactionDialog();
-  const { data: transfers } = useTransfers(month);
+  const tr = useTransfers(month);
+  const { data: transfers } = tr;
+  const isLoading = tx.isLoading || tr.isLoading;
+  const error = tx.error || tr.error;
 
   // Teste: no desktop, nova transação é digitada direto numa linha da tabela (o "N" também abre)
   const [adding, setAdding] = useState(false);
@@ -55,8 +60,9 @@ function TransactionsDesktop({ month, setMonth }: { month: string; setMonth: (m:
     return () => setNewTransactionHandler(null);
   }, [setNewTransactionHandler, startNew]);
 
-  const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
-  const [accountFilter, setAccountFilter] = useState('');
+  const [params] = useSearchParams();
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>(params.get('tipo') === 'income' ? 'income' : 'all');
+  const [accountFilter, setAccountFilter] = useState(params.get('conta') ?? '');
   // Filtro de categoria: id de uma categoria-pai (pega todas as subs) ou de uma subcategoria
   const [categoryFilter, setCategoryFilter] = useState('');
   const [tagFilter, setTagFilter] = useState('');
@@ -268,11 +274,11 @@ function TransactionsDesktop({ month, setMonth }: { month: string; setMonth: (m:
 
       <Totals totals={totals} className="flex lg:hidden" />
 
-      {error && <p className="text-destructive text-sm">Erro ao carregar transações: {error.message}</p>}
+      {error && <QueryIssue retry={() => { void tx.refetch(); void tr.refetch(); }}>Lista incompleta. Falha ao atualizar o mês.</QueryIssue>}
 
       {isLoading ? (
         <div className="bg-muted/50 h-64 animate-pulse rounded-lg border" />
-      ) : rowCount === 0 && !adding ? (
+      ) : error && !rowCount && !adding ? null : rowCount === 0 && !adding ? (
         <div className="text-muted-foreground flex flex-col items-center gap-3 rounded-lg border border-dashed py-16 text-sm">
           {hasFilters ? (
             'Nenhuma transação encontrada com esses filtros.'

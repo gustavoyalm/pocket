@@ -172,14 +172,14 @@ export function InvoicesMobile({
                 onClick={() => select({ fatura: v.month })}
                 className="flex h-full flex-col items-center justify-end gap-1.5"
               >
-                <span className={cn('money text-[11px]', sel ? 'text-foreground font-semibold' : 'text-muted-foreground')}>
+                <span className={cn('money text-xs', sel ? 'text-foreground font-semibold' : 'text-muted-foreground')}>
                   {fmtK(v.total)}
                 </span>
                 <span
                   className={cn('w-full max-w-[26px] rounded-t-[3px]', future && !sel && 'border border-dashed border-[#636366]')}
                   style={{ height: future && !sel ? 14 : h, background: sel ? 'var(--primary)' : future ? 'transparent' : 'var(--muted)' }}
                 />
-                <span className={cn('text-[11px]', sel ? 'text-foreground font-semibold' : 'text-muted-foreground')}>
+                <span className={cn('text-xs', sel ? 'text-foreground font-semibold' : 'text-muted-foreground')}>
                   {monthAbbr(v.month)}
                 </span>
                 <span className="size-[5px] rounded-full" style={{ background: dotColor[st] }} />
@@ -187,7 +187,7 @@ export function InvoicesMobile({
             );
           })}
         </div>
-        <p className="mt-2.5 text-[11px] text-[#8e8e93]">Paga · aberta · fechada · futuras só com parcelas</p>
+        <p className="mt-2.5 text-xs text-[#8e8e93]">Paga · aberta · fechada · futuras só com parcelas</p>
       </div>
 
       {selected && (
@@ -216,19 +216,23 @@ export function InvoicesMobile({
             />
           </div>
 
-          {remaining > 0.004 && !isFuture && (
+          {(selected.scheduled > 0 || selected.paid > 0) && <MNote className="mt-3">
+            Pago R$ {fmt(selected.paid)} · Ainda a pagar R$ {fmt(remaining)}
+            {selected.scheduled > 0 && ' · Já agendado R$ ' + fmt(selected.scheduled)}
+          </MNote>}
+          {remaining - selected.scheduled > 0.004 && !isFuture && (
             <MPrimaryButton
               className="mt-3.5 h-12"
               onClick={() =>
                 openTransfer(undefined, {
                   toAccountId: card.id,
                   invoice: selected.month,
-                  amount: remaining,
+                  amount: Number((remaining - selected.scheduled).toFixed(2)),
                   description: `Fatura ${formatInvoice(selected.month)} — ${card.name}`,
                 })
               }
             >
-              Pagar R$ {fmt(remaining)}
+              Pagar R$ {fmt(remaining - selected.scheduled)}
             </MPrimaryButton>
           )}
 
@@ -273,7 +277,7 @@ export function InvoicesMobile({
           >
             <div className="w-[34px] shrink-0">
               <p className="money text-sm font-medium">{t.date.slice(8, 10)}</p>
-              <p className="text-muted-foreground text-[11px]">{monthAbbr(t.date.slice(0, 7))}</p>
+              <p className="text-muted-foreground text-xs">{monthAbbr(t.date.slice(0, 7))}</p>
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-[15px] font-medium">{t.description || c?.name}</p>

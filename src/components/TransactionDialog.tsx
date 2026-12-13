@@ -2,13 +2,15 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import type { Transaction } from '@/lib/transactions';
 import type { Transfer } from '@/lib/transfers';
 import { TransactionForm } from './TransactionForm';
+import { TransactionView } from './TransactionView';
+import { Pencil } from 'lucide-react';
 import { TransferForm, type TransferDefaults } from './TransferForm';
 import { Dialog } from './ui/dialog';
 import { TransactionSheet } from './mobile/TransactionSheet';
 import { useIsMobile } from '@/lib/useMediaQuery';
 
 type Editing =
-  | { kind: 'transaction'; transaction?: Transaction }
+  | { kind: 'transaction'; transaction?: Transaction; readOnly?: boolean }
   | { kind: 'transfer'; transfer?: Transfer; defaults?: TransferDefaults }
   | null;
 
@@ -42,7 +44,8 @@ export function TransactionDialogProvider({ children }: { children: ReactNode })
     handlerRef.current = h;
   }, []);
   const openTransaction = useCallback(
-    (transaction?: Transaction) => setEditing({ kind: 'transaction', transaction }),
+    // Transação existente abre primeiro em modo leitura; o lápis libera a edição
+    (transaction?: Transaction) => setEditing({ kind: 'transaction', transaction, readOnly: !!transaction }),
     [],
   );
   const openTransfer = useCallback(
@@ -62,6 +65,19 @@ export function TransactionDialogProvider({ children }: { children: ReactNode })
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  // No modo leitura, "E" passa para a edição
+  const viewing = editing?.kind === 'transaction' && editing.readOnly ? editing : null;
+  useEffect(() => {
+    if (!viewing) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key.toLowerCase() !== 'e' || e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return;
+      e.preventDefault();
+      setEditing((cur) => (cur?.kind === 'transaction' ? { ...cur, readOnly: false } : cur));
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [viewing]);
+
   const close = () => setEditing(null);
   const isMobile = useIsMobile();
   const title =
@@ -72,7 +88,9 @@ export function TransactionDialogProvider({ children }: { children: ReactNode })
           ? 'Pagar fatura'
           : 'Nova transferência'
       : editing?.transaction
-        ? 'Editar transação'
+        ? editing.readOnly
+          ? 'Transação'
+          : 'Editar transação'
         : 'Nova transação';
 
   return (
@@ -81,7 +99,11 @@ export function TransactionDialogProvider({ children }: { children: ReactNode })
       {/* Celular: formulário em tela cheia (redesenho de nov/2026) */}
       {isMobile && editing && (
         <TransactionSheet
-          key={editing.kind === 'transaction' ? (editing.transaction?.id ?? 'new') : (editing.transfer?.id ?? 'new-transfer')}
+          key={
+            editing.kind === 'transaction'
+              ? (editing.transaction?.id ?? 'new')
+              : (editing.transfer?.id ?? 'new-transfer')
+          }
           transaction={editing.kind === 'transaction' ? editing.transaction : undefined}
           transfer={editing.kind === 'transfer' ? editing.transfer : undefined}
           transferDefaults={editing.kind === 'transfer' ? editing.defaults : undefined}
@@ -93,9 +115,25 @@ export function TransactionDialogProvider({ children }: { children: ReactNode })
         open={!isMobile && editing !== null}
         onClose={close}
         title={title}
-        className={editing?.kind === 'transaction' ? 'max-w-2xl' : undefined}
+        className={editing?.kind === 'transaction' ? (editing.readOnly ? 'max-w-lg' : 'max-w-2xl') : undefined}
+        actions={
+          editing?.kind === 'transaction' && editing.readOnly ? (
+            <button
+              type="button"
+              onClick={() => setEditing({ ...editing, readOnly: false })}
+              aria-label="Editar"
+              title="Editar (E)"
+              className="text-muted-foreground hover:text-foreground hover:bg-muted rounded-md p-1.5 [&_svg]:size-4"
+            >
+              <Pencil />
+            </button>
+          ) : undefined
+        }
       >
-        {editing?.kind === 'transaction' && (
+        {editing?.kind === 'transaction' && editing.readOnly && editing.transaction && (
+          <TransactionView transaction={editing.transaction} />
+        )}
+        {editing?.kind === 'transaction' && !editing.readOnly && (
           <TransactionForm key={editing.transaction?.id ?? 'new'} transaction={editing.transaction} onDone={close} />
         )}
         {editing?.kind === 'transfer' && (

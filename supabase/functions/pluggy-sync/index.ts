@@ -170,7 +170,7 @@ async function syncItem(admin: any, apiKey: string, row: PluggyItemRow) {
 
     await admin
       .from('pluggy_items')
-      .update({ last_sync_at: new Date().toISOString(), last_result: { ...totals, cartoes: cards.length }, last_error: null })
+      .update({ last_sync_at: new Date().toISOString(), last_success_at: new Date().toISOString(), last_result: { ...totals, cartoes: cards.length }, last_error: null })
       .eq('id', row.id);
     return { item: row.item_id, cartoes: cards.length, ...totals };
   } catch (e) {

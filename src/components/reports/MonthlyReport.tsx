@@ -130,6 +130,31 @@ export function MonthlyReport({ filters, basis }: { filters: ReportFilters; basi
       </div>
 
       {/* Tabela: a mesma informação, legível sem o gráfico */}
+      <div className="bg-card divide-y rounded-xl border px-4 text-sm sm:hidden print:hidden">
+        {[...points].reverse().map(p => (
+          <details key={p.month}>
+            <summary className="cursor-pointer py-4">
+              {formatMonth(p.month)}
+              <span className={cn('money float-right font-semibold', p.net < 0 && 'text-destructive')}>{formatMoney(p.net)}</span>
+            </summary>
+            <dl className="grid grid-cols-[1fr_auto] gap-2">
+              <dt>Receitas</dt><dd className="money text-right">{formatMoney(p.income)}</dd>
+              <dt>Despesas</dt><dd className="money text-right">{formatMoney(p.expense)}</dd>
+              <dt>% guardado</dt><dd className="money text-right">{p.income ? formatPercent(p.net / p.income) : '—'}</dd>
+            </dl>
+            <button type="button" className="text-primary min-h-11" onClick={() => open(p.month)}>Ver lançamentos ›</button>
+          </details>
+        ))}
+        <details>
+          <summary className="cursor-pointer py-4 font-semibold">Total ({n} meses) <span className="money float-right">{formatMoney(totals.net)}</span></summary>
+          <div className="space-y-2 pb-4">
+            <p>Receitas {formatMoney(totals.income)} · média {formatMoney(totals.income / n)}</p>
+            <p>Despesas {formatMoney(totals.expense)} · média {formatMoney(totals.expense / n)}</p>
+            <p>Resultado médio {formatMoney(totals.net / n)}</p>
+          </div>
+        </details>
+      </div>
+      <div className="hidden sm:block print:block">
       <Table>
         <THead>
           <tr>
@@ -184,6 +209,7 @@ export function MonthlyReport({ filters, basis }: { filters: ReportFilters; basi
           </tr>
         </tfoot>
       </Table>
+      </div>
     </div>
   );
 }

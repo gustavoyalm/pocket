@@ -470,7 +470,17 @@ function Report({
           title="Parcelamentos nesta fatura"
           aside={`${a.installments.length} · ${formatMoney(a.installments.reduce((s, t) => s + t.amount, 0))} nesta fatura`}
         >
-          <table className="w-full text-sm">
+          <div className="divide-y sm:hidden print:hidden">
+            {a.installments.map(t => {
+              const left = (t.installment_total ?? 1) - (t.installment_number ?? 1);
+              return <details key={t.id} className="py-3 text-sm">
+                <summary className="cursor-pointer break-words">{t.description || 'Sem descrição'} · {formatMoney(t.amount)}</summary>
+                <p className="text-muted-foreground mt-2">{left ? left + ' parcelas até ' + formatInvoice(shiftMonth(invoice.month, left)) : 'Última parcela'}</p>
+                <button type="button" className="text-primary min-h-11" onClick={() => openTransaction(t)}>Ver lançamento ›</button>
+              </details>;
+            })}
+          </div>
+          <table className="hidden w-full text-sm sm:table print:table">
             <thead>
               <tr className="text-muted-foreground border-b text-left text-xs">
                 <th className="py-1.5 font-normal">Compra</th>

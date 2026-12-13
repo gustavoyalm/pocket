@@ -12,13 +12,18 @@ import { supabase } from './supabase';
 
 /** Plugin local do APK (android/.../PocketWidgetPlugin.java). */
 type PocketWidgetPlugin = {
-  update(data: { month: string; limit: number | null; used: number }): Promise<void>;
+  privacy(data: { hidden: boolean }): Promise<void>;
+  update(data: { updatedAt: number; month: string; limit: number | null; used: number }): Promise<void>;
   /** JSON de BillItem[] para o widget "A pagar" */
-  updateBills(data: { items: string }): Promise<void>;
+  updateBills(data: { updatedAt: number; items: string }): Promise<void>;
   clear(): Promise<void>;
 };
 const PocketWidget = registerPlugin<PocketWidgetPlugin>('PocketWidget');
-const isNative = Capacitor.isNativePlatform();
+export async function hideWidgets(hidden: boolean) {
+  await PocketWidget.privacy({ hidden });
+  localStorage.setItem('hideWidgets', String(hidden));
+}
+export const isNative = Capacitor.isNativePlatform();
 
 // Saiu da conta: o widget deixa de mostrar o limite
 if (isNative) {
@@ -37,10 +42,11 @@ function useWidgetSyncNative() {
 
   useEffect(() => {
     if (limit === undefined || used === undefined) return;
-    PocketWidget.update({ month, limit, used }).catch(() => {});
-  }, [month, limit, used]);
+    PocketWidget.update({ month, limit, used, updatedAt: Math.min(cash.dataUpdatedAt, limits.dataUpdatedAt) }).catch(() => {});
+  }, [month, limit, used, cash.dataUpdatedAt, limits.dataUpdatedAt]);
 
   // Widget "A pagar": contas em aberto deste mês e do próximo (o widget recorta os próximos dias)
+  const previous = useMonthCash(shiftMonth(month, -1));
   const next = useMonthCash(shiftMonth(month, 1));
   const { data: accounts } = useAccounts();
   const categories = useCategoryLookup();
@@ -49,6 +55,7 @@ function useWidgetSyncNative() {
     const nameOf = new Map(accounts.map((a) => [a.id, a.name]));
     const items: BillItem[] = [];
     for (const [m, c] of [
+      ...(previous.data ? [[shiftMonth(month, -1), previous.data] as const] : []),
       [month, cash.data],
       [shiftMonth(month, 1), next.data],
     ] as const) {
@@ -65,11 +72,11 @@ function useWidgetSyncNative() {
           });
     }
     return JSON.stringify(items.sort((a, b) => a.date.localeCompare(b.date) || b.value - a.value));
-  }, [month, cash.data, next.data, accounts, categories]);
+  }, [month, previous.data, cash.data, next.data, accounts, categories]);
 
   useEffect(() => {
-    if (bills !== null) PocketWidget.updateBills({ items: bills }).catch(() => {});
-  }, [bills]);
+    if (bills !== null) PocketWidget.updateBills({ items: bills, updatedAt: Math.min(cash.dataUpdatedAt, next.dataUpdatedAt) }).catch(() => {});
+  }, [bills, cash.dataUpdatedAt, next.dataUpdatedAt]);
 }
 
 /** Uma conta em aberto no widget "A pagar" (o "vence em N dias" é calculado no widget). */

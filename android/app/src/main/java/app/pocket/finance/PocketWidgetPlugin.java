@@ -12,6 +12,21 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 public class PocketWidgetPlugin extends Plugin {
 
     @PluginMethod
+    public void privacy(PluginCall call) {
+        boolean hidden = Boolean.TRUE.equals(call.getBoolean("hidden"));
+        prefs().edit().putBoolean("hidden", hidden).apply();
+        BillsWidget.updateAll(getContext());
+        LimitWidget.updateAll(getContext());
+        call.resolve();
+    }
+
+    static String stamp(SharedPreferences prefs, String key) {
+        long time = prefs.getLong(key, 0L);
+        if (time == 0L) return "";
+        return new java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.getDefault()).format(new java.util.Date(time));
+    }
+
+    @PluginMethod
     public void update(PluginCall call) {
         String month = call.getString("month");
         if (month == null) {
@@ -22,6 +37,7 @@ public class PocketWidgetPlugin extends Plugin {
         Double used = call.getDouble("used", 0.0);
         prefs()
             .edit()
+            .putLong("limitAt", call.getLong("updatedAt", System.currentTimeMillis()))
             .putString("month", month)
             .putBoolean("hasLimit", limit != null && limit > 0)
             .putFloat("limit", limit != null ? limit.floatValue() : 0f)
@@ -39,7 +55,7 @@ public class PocketWidgetPlugin extends Plugin {
             call.reject("items é obrigatório");
             return;
         }
-        prefs().edit().putString(BillsWidget.KEY_ITEMS, items).apply();
+        prefs().edit().putLong("billsAt", call.getLong("updatedAt", System.currentTimeMillis())).putString(BillsWidget.KEY_ITEMS, items).apply();
         BillsWidget.updateAll(getContext());
         call.resolve();
     }
@@ -47,7 +63,7 @@ public class PocketWidgetPlugin extends Plugin {
     /** Ao sair da conta: os widgets voltam a pedir para abrir o app. */
     @PluginMethod
     public void clear(PluginCall call) {
-        prefs().edit().clear().apply();
+        prefs().edit().clear().putBoolean("hidden", prefs().getBoolean("hidden", false)).apply();
         LimitWidget.updateAll(getContext());
         BillsWidget.updateAll(getContext());
         call.resolve();

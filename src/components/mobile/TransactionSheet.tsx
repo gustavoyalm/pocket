@@ -446,6 +446,11 @@ function TxForm({ type, transaction, onClose }: { type: TransactionType; transac
             )}
           </div>
         )}
+        {n > 1 && <p className="mx-5 mt-3 text-sm font-medium" aria-live="polite">
+          Total R$ {fmt(value)} · {n} parcelas
+          {firstInvoice && ' · ' + invoiceLabel(firstInvoice) + ' a ' + invoiceLabel(shiftMonth(firstInvoice, n - 1))}
+          {projectId && ' · ' + projectOptions.find(p => p.id === projectId)?.name}
+        </p>}
         {error && <p className="text-destructive mx-5 mt-3 text-sm">{error}</p>}
       </div>
 

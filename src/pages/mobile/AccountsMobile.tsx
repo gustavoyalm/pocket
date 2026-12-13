@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { ChevronDown, Plus } from 'lucide-react';
 import { Dot, MBar, MGroupLabel, MHeader, MList, fmt, fmtSigned } from '@/components/mobile/m';
@@ -101,6 +102,7 @@ function AccountRow({ a, onClick, muted }: { a: Account; onClick: () => void; mu
   const value = card ? a.projectedBalance : a.balance;
   const finals = a.card_finals?.length ? `final ${a.card_finals.join(', ')} · ` : '';
   return (
+    <div>
     <button type="button" onClick={onClick} className={cn('active:bg-muted block w-full border-t px-5 py-3 text-left', muted && 'opacity-50')}>
       <div className="flex items-start gap-3">
         <Dot color={a.color} className="mt-[7px]" />
@@ -123,6 +125,10 @@ function AccountRow({ a, onClick, muted }: { a: Account; onClick: () => void; mu
         </div>
       </div>
     </button>
+    <Link className="text-primary flex min-h-11 items-center px-5 text-sm" to={'/transacoes?conta=' + a.id}>
+      Ver movimentações do mês ›
+    </Link>
+    </div>
   );
 }
 

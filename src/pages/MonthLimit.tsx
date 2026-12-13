@@ -1,3 +1,4 @@
+import { QueryIssue } from '@/components/QueryIssue';
 import { useEffect, useMemo, useState } from 'react';
 import { PageHeader } from '@/components/PageHeader';
 import {
@@ -35,7 +36,7 @@ export function MonthLimit() {
 
   const { data: limits, isLoading } = useMonthLimits();
   const save = useSaveMonthLimit();
-  const history = usePayableHistory(month);
+  const { rows: history, error: historyError, retry } = usePayableHistory(month);
   const [limit, setLimit] = useState<number | null>(null);
   const [alert80, setAlert80] = useState(true);
   const [saved, setSaved] = useState(false);
@@ -247,6 +248,7 @@ export function MonthLimit() {
           </button>
         </div>
       )}
+      {historyError && <QueryIssue retry={() => retry()}>Histórico indisponível.</QueryIssue>}
       {save.error && <p className="text-destructive px-5 pt-3 text-sm">Não foi possível salvar: {save.error.message}</p>}
     </>
   );

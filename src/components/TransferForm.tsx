@@ -171,6 +171,9 @@ export function TransferForm({ transfer, defaults, onDone }: Props) {
         Transferências não contam como receita nem despesa: só movem dinheiro entre suas contas.
       </p>
 
+      {from && to && <p className="bg-muted rounded-lg p-3 text-sm font-medium" aria-live="polite">
+        {usable.find(a => a.id === from)?.name} → {toAccount?.name}
+      </p>}
       {error && <p className="text-destructive text-sm">{error}</p>}
 
       <FormFooter
