@@ -1,4 +1,5 @@
-import { Link, Navigate, useSearchParams } from 'react-router-dom';
+import { QueryIssue } from '@/components/QueryIssue';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Check, ChevronRight } from 'lucide-react';
 import { LimitSection, NextMonthsSection } from './DashboardMobile';
 import { MHeader, MMoney, MNote, MonthStepper, MSection, MSkeleton, MTitle, fmt, invoiceLabel } from '@/components/mobile/m';
@@ -30,13 +31,16 @@ export function Payables() {
   const today = currentMonth();
   const month = isValidMonth(params.get('mes')) ? params.get('mes')! : today;
   const isMobile = useIsMobile();
-  if (!isMobile) return <Navigate to={month === today ? '/' : `/?mes=${month}`} replace />;
   const setMonth = (m: string) => setParams(m === today ? {} : { mes: m }, { replace: true });
-  return <PayablesMobile month={month} setMonth={setMonth} />;
+  const page = <PayablesMobile month={month} setMonth={setMonth} />;
+  return isMobile ? page : <div className="mx-auto max-w-3xl">
+    <Link to={'/?mes=' + month} className="text-primary text-sm">‹ Visão geral</Link>
+    {page}
+  </div>;
 }
 
 function PayablesMobile({ month, setMonth }: { month: string; setMonth: (m: string) => void }) {
-  const { data: cash } = useMonthCash(month);
+  const { data: cash, error: cashError, refetch } = useMonthCash(month);
   const prevMonth = shiftMonth(month, -1);
   const { data: prev } = useMonthCash(prevMonth);
 
@@ -44,7 +48,8 @@ function PayablesMobile({ month, setMonth }: { month: string; setMonth: (m: stri
     <div>
       <PullToRefresh />
       <MHeader title="Contas a pagar" right={<MonthStepper month={month} onChange={(d) => setMonth(shiftMonth(month, d))} />} />
-      {!cash ? (
+      {cashError && <QueryIssue retry={() => refetch()}>Falha ao atualizar contas.</QueryIssue>}
+      {cashError && !cash ? null : !cash ? (
         <MSection>
           <MSkeleton className="h-[400px]" />
         </MSection>
@@ -150,7 +155,7 @@ function OpenSection({ month, cash }: { month: string; cash: MonthCash }) {
           key: i.key,
           date,
           title: i.label,
-          sub: `${invoiceLabel(month)} · ${when(date)}`,
+          sub: `${invoiceLabel(month)} · ${when(date)}${i.scheduled ? " · agendado R$ " + fmt(i.scheduled) : ""}`,
           overdue: date < today,
           value: i.total - i.paid,
           href: `/faturas?cartao=${i.accountId}&fatura=${i.invoice}`,
@@ -180,7 +185,7 @@ function OpenSection({ month, cash }: { month: string; cash: MonthCash }) {
         const body = (
           <>
             <div className="w-10 shrink-0 text-center">
-              <p className="text-muted-foreground text-[11px] tracking-[0.04em] uppercase">
+              <p className="text-muted-foreground text-xs tracking-[0.04em] uppercase">
                 {weekday.format(new Date(y, m - 1, d)).replace('.', '')}
               </p>
               <p className={cn('money mt-px text-[17px] font-semibold', r.overdue && 'text-destructive')}>

@@ -122,19 +122,19 @@ export function Invoices() {
         title="Faturas"
         actions={
           selected &&
-          remaining > 0 && (
+          remaining - selected.scheduled > 0.004 && (
             <Button
               size="sm"
               onClick={() =>
                 openTransfer(undefined, {
                   toAccountId: card.id,
                   invoice: selected.month,
-                  amount: remaining,
+                  amount: Number((remaining - selected.scheduled).toFixed(2)),
                   description: `Fatura ${formatInvoice(selected.month)} — ${card.name}`,
                 })
               }
             >
-              Pagar fatura
+              Pagar {formatMoney(remaining - selected.scheduled)}
             </Button>
           )
         }

@@ -1,3 +1,4 @@
+import { QueryIssue } from '@/components/QueryIssue';
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -59,11 +60,12 @@ export function DashboardMobile({ month, setMonth }: { month: string; setMonth: 
 }
 
 function BalanceSection({ month }: { month: string }) {
-  const { data: cash } = useMonthCash(month);
+  const { data: cash, error: cashError, refetch } = useMonthCash(month);
   const prevMonth = shiftMonth(month, -1);
   const { data: prev } = useMonthCash(prevMonth);
   const closed = month < currentMonth();
 
+  if (cashError) return <QueryIssue retry={() => refetch()}>Falha ao atualizar o saldo.</QueryIssue>;
   if (!cash)
     return (
       <MSection className="pt-5">
@@ -272,7 +274,7 @@ export function UpcomingSection() {
         return (
           <div key={e.key} className="mt-2 flex min-h-[52px] items-center gap-3 border-t pt-2">
             <div className="w-10 shrink-0 text-center">
-              <p className="text-muted-foreground text-[11px] tracking-[0.04em] uppercase">
+              <p className="text-muted-foreground text-xs tracking-[0.04em] uppercase">
                 {e.overdue ? 'atras.' : weekday.format(new Date(y, m - 1, d)).replace('.', '')}
               </p>
               <p className={cn('money font-semibold', e.overdue ? 'text-destructive text-[13px]' : 'text-[17px]')}>
@@ -314,7 +316,7 @@ export function NextMonthsSection() {
       <Link to="/relatorios?r=a-pagar&meses=6" className="mt-4 grid h-[132px] grid-cols-6 items-end gap-2.5">
         {months.map((m) => (
           <div key={m.month} className="flex h-full flex-col items-center justify-end gap-1.5">
-            <span className="text-[11px] text-[#aeaeb2]">{m.payable > 0 ? fmtShort(m.payable) : '—'}</span>
+            <span className="text-xs text-[#aeaeb2]">{m.payable > 0 ? fmtShort(m.payable) : '—'}</span>
             <div
               className="w-full rounded-t-[3px]"
               style={{
@@ -322,7 +324,7 @@ export function NextMonthsSection() {
                 background: m === heaviest ? 'var(--primary)' : 'color-mix(in srgb, var(--primary) 28%, transparent)',
               }}
             />
-            <span className="text-muted-foreground text-[11px]">{monthAbbr(m.month)}</span>
+            <span className="text-muted-foreground text-xs">{monthAbbr(m.month)}</span>
           </div>
         ))}
       </Link>

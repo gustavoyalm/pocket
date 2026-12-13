@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from './supabase';
 import { monthBounds } from './dates';
@@ -122,23 +123,26 @@ type SaveTransaction = TablesInsert<'transactions'> &
     projectToGroup?: string | null;
   };
 
+// Reuse a request only while retrying the same form after a failure.
+function useAtomicSave() {
+  const pending = useRef<{ key: string; id: string } | null>(null);
+  return async (kind: string, payload: object) => {
+    const key = JSON.stringify(payload);
+    if (pending.current?.key !== key) pending.current = { key, id: crypto.randomUUID() };
+    const request = pending.current;
+    const { error } = await supabase.rpc('save_purchase', {
+      p_request: request.id, p_kind: kind, p_data: JSON.parse(key),
+    });
+    if (error) throw error;
+    if (pending.current === request) pending.current = null;
+  };
+}
+
 export function useSaveTransaction() {
   const invalidate = useInvalidate();
+  const save = useAtomicSave();
   return useMutation({
-    mutationFn: async ({ id, tags, projectToGroup, ...values }: SaveTransaction) => {
-      const { data, error } = id
-        ? await supabase.from('transactions').update(values).eq('id', id).select('id').single()
-        : await supabase.from('transactions').insert(values).select('id').single();
-      if (error) throw error;
-      if (tags) {
-        const { error: tagError } = await supabase.rpc('set_transaction_tags', {
-          p_transaction_ids: [data.id],
-          p_names: tags,
-        });
-        if (tagError) throw tagError;
-      }
-      if (projectToGroup) await setGroupProject(projectToGroup, values.project_id ?? null);
-    },
+    mutationFn: (values: SaveTransaction) => save('single', values),
     onSuccess: invalidate,
   });
 }
@@ -157,19 +161,15 @@ export type InstallmentPurchase = {
   projectId?: string | null;
 };
 
-/** Coloca (ou tira, com null) todas as parcelas de uma compra no projeto. */
-export async function setGroupProject(group: string | null, projectId: string | null | undefined) {
-  if (!group || projectId === undefined) return;
-  const { error } = await supabase.from('transactions').update({ project_id: projectId }).eq('installment_group', group);
-  if (error) throw error;
-}
 
 /** Compra parcelada: uma transação por parcela, mês a mês (no cartão, cada uma na sua fatura). */
 export function useCreateInstallments() {
+  const save = useAtomicSave();
   const invalidate = useInvalidate();
   return useMutation({
     mutationFn: async (p: InstallmentPurchase) => {
-      const { data: group, error } = await supabase.rpc('create_installment_purchase', {
+      await save('regular', {
+        project_id: p.projectId,
         p_account_id: p.accountId,
         p_category_id: p.categoryId,
         p_amount: p.amount,
@@ -181,8 +181,6 @@ export function useCreateInstallments() {
         p_first_invoice: p.firstInvoice ? `${p.firstInvoice}-01` : undefined,
         p_first_paid: p.firstPaid ?? undefined,
       });
-      if (error) throw error;
-      if (p.projectId) await setGroupProject(group, p.projectId);
     },
     onSuccess: invalidate,
   });
@@ -197,6 +195,7 @@ export type CustomInstallment = {
 
 /** Parcelas personalizadas: cada uma com sua data, valor e fatura (ex.: agora, daqui 3 e daqui 7 meses). */
 export function useCreateCustomInstallments() {
+  const save = useAtomicSave();
   const invalidate = useInvalidate();
   return useMutation({
     mutationFn: async (p: {
@@ -209,7 +208,8 @@ export function useCreateCustomInstallments() {
       projectId?: string | null;
     }) => {
       const card = p.parts.some((x) => x.invoice);
-      const { data: group, error } = await supabase.rpc('create_custom_installments', {
+      await save('custom', {
+        project_id: p.projectId,
         p_account_id: p.accountId,
         p_category_id: p.categoryId,
         p_dates: p.parts.map((x) => x.date),
@@ -220,8 +220,6 @@ export function useCreateCustomInstallments() {
         p_tags: p.tags ?? [],
         p_notes: p.notes ?? undefined,
       });
-      if (error) throw error;
-      if (p.projectId) await setGroupProject(group, p.projectId);
     },
     onSuccess: invalidate,
   });

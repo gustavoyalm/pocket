@@ -443,6 +443,12 @@ export function TransactionForm({ transaction, onDone }: Props) {
 
       {isInstallment && <InstallmentList transaction={transaction} />}
 
+      {(customMode || parts > 1) && value !== null && <p aria-live="polite" className="text-sm font-medium">
+        Total {formatMoney(value)} · {customMode ? custom.length : parts} parcelas
+        {card && !customMode && (invoice || autoInvoice) && ' · ' + formatInvoice(invoice || autoInvoice!) + ' a ' + formatInvoice(shiftMonth(invoice || autoInvoice!, parts - 1))}
+        {customMode && card && custom[0]?.invoice && custom.at(-1)?.invoice && ' · ' + formatInvoice(custom[0].invoice) + ' a ' + formatInvoice(custom.at(-1)!.invoice)}
+        {projectId && ' · ' + projectOptions.find(p => p.id === projectId)?.name}
+      </p>}
       {error && <p className="text-destructive text-sm">{error}</p>}
 
       <FormFooter

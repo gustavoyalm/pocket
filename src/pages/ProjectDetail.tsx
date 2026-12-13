@@ -29,7 +29,7 @@ import { useIsMobile } from '@/lib/useMediaQuery';
 import { cn, formatMoney } from '@/lib/utils';
 import { ProjectForm } from './Projects';
 
-type Status = 'all' | 'open' | 'settled';
+type Status = 'all' | 'open' | 'settled' | 'income' | 'expense';
 
 const ddmm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 const ddmmyy = (iso: string) => `${ddmm(iso)}/${iso.slice(2, 4)}`;
@@ -54,6 +54,9 @@ export function ProjectDetail() {
   const filtered = useMemo(() => {
     if (!data) return [];
     return data.transactions.filter((t) => {
+      if (status === 'income' || status === 'expense') {
+        if (t.type !== status) return false;
+      } else if (status !== 'all' && t.type !== 'expense') return false;
       if (status === 'open' && data.isSettled(t)) return false;
       if (status === 'settled' && !data.isSettled(t)) return false;
       if (catId) {
@@ -78,8 +81,15 @@ export function ProjectDetail() {
     </Dialog>
   );
   const catName = catId ? summary?.cats.find((c) => c.id === catId)?.name : null;
+  function showRows(filter: Status) {
+    setCatId(null);
+    setStatus(filter);
+    requestAnimationFrame(() => document.getElementById('project-rows')?.scrollIntoView({ block: 'center' }));
+  }
   const statusOptions = [
     { value: 'all' as const, label: 'Todas' },
+    { value: 'expense' as const, label: 'Gastos' },
+    { value: 'income' as const, label: 'Receitas' },
     { value: 'open' as const, label: 'A pagar' },
     { value: 'settled' as const, label: 'Pagas' },
   ];
@@ -116,7 +126,7 @@ export function ProjectDetail() {
           </MSection>
         ) : (
           <>
-            <SummaryMobile project={project} s={summary} />
+            <SummaryMobile showRows={showRows} project={project} s={summary} />
             {summary.cats.length > 0 && (
               <MSection>
                 <MTitle right={<span className="text-muted-foreground text-xs">toque para filtrar</span>}>Por categoria</MTitle>
@@ -131,7 +141,7 @@ export function ProjectDetail() {
             )}
             <MSection className="pb-3">
               <MTitle right={<span className="text-muted-foreground text-xs">{filtered.length}</span>}>Transações</MTitle>
-              <MSegmented size="sm" className="mt-3" value={status} onChange={setStatus} options={statusOptions} />
+              <div id="project-rows" className="overflow-x-auto"><div className="min-w-[340px]"><MSegmented size="sm" className="mt-3" value={status} onChange={setStatus} options={statusOptions} /></div></div>
               {catName && <CatFilter name={catName} onClear={() => setCatId(null)} />}
               {filtered.length === 0 && (
                 <MNote className="py-6 text-center">
@@ -182,20 +192,18 @@ export function ProjectDetail() {
       ) : (
         <>
           <div className="bg-card grid grid-cols-2 gap-px overflow-hidden rounded-lg border md:grid-cols-5 [&>div]:px-4 [&>div]:py-3">
-            <Stat label="Total gasto" value={formatMoney(summary.expense)} strong />
-            <Stat label="Pago" value={formatMoney(summary.settled)} hint={pctOf(summary.settled, summary.expense)} />
-            <Stat
-              label="A pagar"
+            <Stat onClick={() => showRows("expense")} label="Total gasto" value={formatMoney(summary.expense)} strong />
+            <Stat onClick={() => showRows("settled")} label="Pago" value={formatMoney(summary.settled)} hint={pctOf(summary.settled, summary.expense)} />
+            <Stat onClick={() => showRows("open")} label="A pagar"
               value={formatMoney(summary.open)}
               hint={summary.overdue > 0 ? `${formatMoney(summary.overdue)} atrasado` : pctOf(summary.open, summary.expense)}
               tone={summary.overdue > 0 ? 'danger' : summary.open > 0 ? 'warn' : undefined}
             />
-            <Stat
-              label="Receitas"
+            <Stat onClick={() => showRows("income")} label="Receitas"
               value={summary.income ? formatMoney(summary.income) : '—'}
               hint={summary.income > summary.received ? `${formatMoney(summary.income - summary.received)} a receber` : undefined}
             />
-            <Stat label="Transações" value={String(summary.count)} hint={period(project)} />
+            <Stat onClick={() => showRows("all")} label="Transações" value={String(summary.count)} hint={period(project)} />
           </div>
           {summary.expense > 0 && <PaidBar settled={summary.settled} total={summary.expense} />}
 
@@ -218,7 +226,7 @@ export function ProjectDetail() {
             </div>
             <div className="min-w-0 space-y-2">
               <div className="flex items-center gap-2">
-                <MSegmented size="sm" className="w-72" value={status} onChange={setStatus} options={statusOptions} />
+                <div id="project-rows" className="overflow-x-auto"><div className="min-w-[340px]"><MSegmented size="sm" className="w-full" value={status} onChange={setStatus} options={statusOptions} /></div></div>
                 {catName && <CatFilter name={catName} onClear={() => setCatId(null)} />}
                 <span className="text-muted-foreground ml-auto text-xs">
                   {filtered.length} {filtered.length === 1 ? 'transação' : 'transações'}
@@ -247,12 +255,14 @@ const period = (p: Project) =>
   !p.first ? undefined : p.first === p.last ? ddmmyy(p.first) : `${ddmmyy(p.first)} a ${ddmmyy(p.last!)}`;
 
 function Stat({
+  onClick,
   label,
   value,
   hint,
   strong,
   tone,
 }: {
+  onClick: () => void;
   label: string;
   value: string;
   hint?: string;
@@ -260,7 +270,8 @@ function Stat({
   tone?: 'warn' | 'danger';
 }) {
   return (
-    <div className="bg-card">
+    <div className="bg-card relative">
+      <button type="button" className="absolute inset-0 hover:bg-muted/30" onClick={onClick} aria-label={'Filtrar por ' + label} />
       <p className="text-muted-foreground text-xs">{label}</p>
       <p className={cn('money mt-0.5 font-semibold', strong ? 'text-lg' : 'text-[15px]')}>{value}</p>
       {hint && (
@@ -287,12 +298,12 @@ function PaidBar({ settled, total, className }: { settled: number; total: number
   );
 }
 
-function SummaryMobile({ project, s }: { project: Project; s: ProjectSummary }) {
+function SummaryMobile({ project, s, showRows }: { showRows: (filter: Status) => void; project: Project; s: ProjectSummary }) {
   return (
     <MSection className="pt-3 pb-[22px]">
       {project.description && <MNote className="mb-3">{project.description}</MNote>}
       <p className="text-muted-foreground text-xs">Total gasto</p>
-      <p className="money mt-1 text-[34px] leading-10 font-semibold tracking-[-0.02em]">{formatMoney(s.expense)}</p>
+      <button type="button" onClick={() => showRows("expense")} className="money mt-1 text-[34px] leading-10 font-semibold tracking-[-0.02em]">{formatMoney(s.expense)}</button>
       <MNote className="mt-1">
         {s.count} {s.count === 1 ? 'transação' : 'transações'}
         {period(project) && ` · ${period(project)}`}
@@ -304,18 +315,18 @@ function SummaryMobile({ project, s }: { project: Project; s: ProjectSummary }) 
             <span className="bg-foreground size-2 rounded-[2px]" />
             Pago
           </p>
-          <p className="money mt-[3px] text-[15px] font-semibold">{fmt(s.settled)}</p>
+          <button type="button" onClick={() => showRows("settled")} aria-label={"Ver despesas pagas " + fmt(s.settled)} className="money min-h-11 text-[15px] font-semibold">{fmt(s.settled)}</button>
         </div>
         <div className="border-l pl-3.5">
           <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
             <span className="size-2 rounded-[2px]" style={{ background: 'var(--warning)' }} />A pagar
           </p>
-          <p className="money mt-[3px] text-[15px] font-semibold">{fmt(s.open)}</p>
+          <button type="button" onClick={() => showRows("open")} aria-label={"Ver despesas a pagar " + fmt(s.open)} className="money min-h-11 text-[15px] font-semibold">{fmt(s.open)}</button>
           {s.overdue > 0 && <p className="text-destructive mt-px text-[11px]">{fmt(s.overdue)} atrasado</p>}
         </div>
         <div className="border-l pl-3.5">
           <p className="text-muted-foreground text-xs">Receitas</p>
-          <p className="money mt-[3px] text-[15px] font-semibold">{s.income ? fmt(s.income) : '—'}</p>
+          <button type="button" onClick={() => showRows("income")} aria-label={"Ver receitas " + fmt(s.income)} className="money min-h-11 text-[15px] font-semibold">{s.income ? fmt(s.income) : '—'}</button>
           {s.income > s.received && (
             <p className="text-muted-foreground mt-px text-[11px]">{fmt(s.income - s.received)} a receber</p>
           )}

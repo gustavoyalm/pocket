@@ -1,3 +1,7 @@
+import { Link } from 'react-router-dom';
+import { QueryIssue } from '@/components/QueryIssue';
+import { ready, safeBatch, pendingReasons } from '@/lib/approval';
+import { reviewDuplicate } from '@/lib/reviewDuplicate';
 import { useMemo, useState } from 'react';
 import { AlertTriangle, Check, ChevronDown, Circle, Link2, RefreshCw, RotateCcw, Sparkles, X } from 'lucide-react';
 import { CategoryPicker } from '@/components/mobile/TransactionSheet';
@@ -43,16 +47,16 @@ function ago(ts: string | null | undefined) {
 export function ImportsMobile() {
   const [tab, setTab] = useState<ImportStatus>('pending');
   const [setupOpen, setSetupOpen] = useState(false);
-  const { data: items, isLoading, error } = useImportItems(tab);
+  const { data: items, isLoading, error, refetch } = useImportItems(tab);
   const pending = useImportItems('pending').data ?? [];
   const { data: conns } = usePluggyItems();
   const sync = useSyncPluggy();
 
-  const lastSync = conns?.map((c) => c.last_sync_at).filter(Boolean).sort().at(-1);
+  const lastSync = conns?.map((c) => c.last_success_at).filter(Boolean).sort().at(-1);
   const pendingTotal = pending.reduce((s, i) => s + (i.type === 'income' ? -i.amount : i.amount), 0);
 
   return (
-    <div className="pb-24">
+    <div className="pb-36">
       <MHeader
         title="Importações"
         back="/mais"
@@ -106,8 +110,8 @@ export function ImportsMobile() {
         ]}
       />
 
-      {error && <p className="text-destructive p-5 text-sm">Erro ao carregar: {error.message}</p>}
-      {isLoading ? (
+      {error && <QueryIssue retry={() => refetch()}>Falha ao atualizar importações.</QueryIssue>}
+      {error && !items ? null : isLoading ? (
         <div className="bg-muted mx-4 mt-4 h-60 animate-pulse rounded-[22px]" />
       ) : !items?.length ? (
         <MNote className="px-5 py-12 text-center text-sm">
@@ -162,14 +166,14 @@ function PendingList({ items }: { items: ImportItem[] }) {
   const setStatus = useSetImportStatus();
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [picking, setPicking] = useState<{ ids: string[]; type: 'expense' | 'income' } | null>(null);
+  const [reviewing, setReviewing] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
   const groups = useMemo(() => groupByDay(items), [items]);
-  const ready = (i: ImportItem) => !!i.account_id && !!i.category_id;
   const readyCount = items.filter(ready).length;
   const sel = items.filter((i) => selected.has(i.id));
   const target = sel.length ? sel : items;
-  const targetReady = target.filter(ready);
+  const targetReady = safeBatch(target);
 
   function toggle(id: string) {
     setSelected((s) => {
@@ -181,13 +185,19 @@ function PendingList({ items }: { items: ImportItem[] }) {
   }
 
   async function approveIds(ids: string[]) {
+    if (reviewing || approve.isPending) return;
+    setReviewing(true);
     setMessage(null);
     try {
+      const item = ids.length === 1 ? items.find(i => i.id === ids[0]) : undefined;
+      if (item?.possible_duplicate && !(await reviewDuplicate(item, cards.find(c => c.id === item.account_id)?.name ?? 'cartão'))) return;
       const n = await approve.mutateAsync(ids);
       setMessage(`${n} ${n === 1 ? 'aprovada' : 'aprovadas'}`);
       setSelected(new Set());
     } catch (err) {
       setMessage(err instanceof Error ? `Erro: ${err.message}` : 'Erro ao aprovar.');
+    } finally {
+      setReviewing(false);
     }
   }
 
@@ -238,6 +248,9 @@ function PendingList({ items }: { items: ImportItem[] }) {
                     </p>
                   )}
                   {i.type === 'income' && <p className="text-success text-xs">estorno/crédito</p>}
+                  {suggestion && <Link className="text-primary flex min-h-11 items-center text-xs" to={'/parametros?regra=' + suggestion.id}>
+                    Regra “{suggestion.pattern}” · revisar e editar ›
+                  </Link>}
                   {i.possible_duplicate && (
                     <p className="text-warning mt-0.5 flex items-center gap-1 text-xs">
                       <AlertTriangle className="size-3 shrink-0" />
@@ -289,17 +302,17 @@ function PendingList({ items }: { items: ImportItem[] }) {
                       type="button"
                       aria-label="Rejeitar"
                       onClick={() => setStatus.mutate({ ids: [i.id], status: 'rejected' })}
-                      className="border-input text-muted-foreground flex h-9 w-11 items-center justify-center rounded-lg border"
+                      className="border-input text-muted-foreground flex h-11 w-11 items-center justify-center rounded-lg border"
                     >
                       <X className="size-[18px]" />
                     </button>
                     <button
                       type="button"
-                      aria-label="Aprovar"
-                      disabled={!ready(i) || approve.isPending}
+                      aria-label={i.possible_duplicate ? 'Comparar e aprovar' : 'Aprovar'}
+                      disabled={!ready(i) || reviewing || approve.isPending}
                       onClick={() => approveIds([i.id])}
                       className={cn(
-                        'flex h-9 w-11 items-center justify-center rounded-lg',
+                        'flex h-11 w-11 items-center justify-center rounded-lg',
                         ready(i) ? 'bg-foreground text-background' : 'border-input text-muted-foreground/50 border',
                       )}
                     >
@@ -320,6 +333,7 @@ function PendingList({ items }: { items: ImportItem[] }) {
             <span className={message.startsWith('Erro') ? 'text-destructive' : 'text-success'}>{message}</span>
           ) : sel.length ? (
             <span className="flex flex-wrap items-center gap-x-3">
+              {pendingReasons(sel) && <span>{pendingReasons(sel)}</span>}
               {sel.length} {sel.length === 1 ? 'selecionada' : 'selecionadas'}
               {new Set(sel.map((i) => i.type)).size === 1 && (
                 <button
@@ -343,22 +357,23 @@ function PendingList({ items }: { items: ImportItem[] }) {
             </span>
           ) : withSuggestion.length ? (
             <span className="flex flex-wrap items-center gap-x-3">
-              {readyCount} com categoria
+              {pendingReasons(target) || readyCount + " prontos"}
               <button type="button" className="text-primary" onClick={() => acceptSuggestions(withSuggestion)}>
                 usar {withSuggestion.length} {withSuggestion.length === 1 ? 'sugestão' : 'sugestões'}
               </button>
             </span>
           ) : (
-            `${readyCount} com categoria · ${items.length - readyCount} sem`
+            pendingReasons(target) || readyCount + " prontos"
           )}
         </div>
         <button
           type="button"
-          disabled={!targetReady.length || approve.isPending}
+          disabled={!targetReady.length || reviewing || approve.isPending}
           onClick={() => approveIds(targetReady.map((i) => i.id))}
           className="bg-foreground text-background h-10 shrink-0 rounded-[10px] px-4 text-[15px] font-semibold disabled:opacity-50"
         >
           Aprovar {targetReady.length}
+          {targetReady.length > 0 && <small className="block text-xs">R$ {fmt(targetReady.reduce((sum, i) => sum + (i.type === 'income' ? -i.amount : i.amount), 0))}</small>}
         </button>
       </div>
 

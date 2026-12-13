@@ -1,3 +1,4 @@
+import { QueryIssue } from '@/components/QueryIssue';
 import type { ReactNode } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { Plus } from 'lucide-react';
@@ -139,11 +140,12 @@ const ddmm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
  * Visão de caixa: no cartão conta a fatura que vence no mês, não a data da compra.
  */
 function BalanceRow({ month }: { month: string }) {
-  const { data: cash } = useMonthCash(month);
+  const { data: cash, error, refetch } = useMonthCash(month);
   const prevMonth = shiftMonth(month, -1);
   const { data: prev } = useMonthCash(prevMonth);
   const closed = month < currentMonth();
 
+  if (error) return <QueryIssue retry={() => refetch()}>Falha ao atualizar o saldo.</QueryIssue>;
   if (!cash)
     return (
       <Row className="xl:grid-cols-4">
@@ -184,7 +186,9 @@ function BalanceRow({ month }: { month: string }) {
         </MNote>
       </Cell>
       <Cell>
-        <IncomeStat cash={cash} pct={receivedPct} />
+        <Link className="block" to={'/transacoes?tipo=income&mes=' + month}>
+          <IncomeStat cash={cash} pct={receivedPct} />
+        </Link>
       </Cell>
       <Cell>
         <PayableStat cash={cash} pct={paidPct} month={month} />

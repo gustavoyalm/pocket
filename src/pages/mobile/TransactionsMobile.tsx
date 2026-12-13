@@ -1,3 +1,5 @@
+import { useSearchParams } from 'react-router-dom';
+import { QueryIssue } from '@/components/QueryIssue';
 import { useMemo, useState } from 'react';
 import { ArrowLeftRight, Check, ChevronRight, Circle, Layers, ListFilter, Search, X } from 'lucide-react';
 import { MChip, MDayLabel, MHeader, MList, MNote, MonthStepper, MPrimaryButton, MTabs, fmt, invoiceLabel, monthAbbr } from '@/components/mobile/m';
@@ -85,8 +87,12 @@ function pendingText(t: Transaction, today: string) {
 }
 
 export function TransactionsMobile({ month, setMonth }: { month: string; setMonth: (m: string) => void }) {
-  const { data: transactions, isLoading } = useTransactions(month);
-  const { data: transfers } = useTransfers(month);
+  const tx = useTransactions(month);
+  const { data: transactions } = tx;
+  const tr = useTransfers(month);
+  const { data: transfers } = tr;
+  const isLoading = tx.isLoading || tr.isLoading;
+  const failed = tx.isError || tr.isError;
   const { data: accounts } = useAccounts();
   const { data: categories } = useCategories();
   const cat = useCategoryLookup();
@@ -97,7 +103,8 @@ export function TransactionsMobile({ month, setMonth }: { month: string; setMont
   const [tab, setTab] = useState<Tab>('all');
   const [search, setSearch] = useState('');
   const [sheet, setSheet] = useState(false);
-  const [account, setAccount] = useState<string | null>(null);
+  const [params] = useSearchParams();
+  const [account, setAccount] = useState<string | null>(params.get('conta'));
   const [status, setStatus] = useState<Status>(null);
   const [category, setCategory] = useState<string | null>(null);
   const [openInst, setOpenInst] = useState<Transaction[] | null>(null);
@@ -221,6 +228,7 @@ export function TransactionsMobile({ month, setMonth }: { month: string; setMont
         </div>
       )}
 
+      {failed && <QueryIssue retry={() => { void tx.refetch(); void tr.refetch(); }}>Lista incompleta. Falha ao atualizar o mês.</QueryIssue>}
       {isLoading && <div className="bg-muted mx-4 mt-5 h-60 animate-pulse rounded-[22px]" />}
 
       {groups.map((g) => (
@@ -271,7 +279,7 @@ export function TransactionsMobile({ month, setMonth }: { month: string; setMont
         </section>
       ))}
 
-      {!isLoading && rows.length === 0 && (
+      {!failed && !isLoading && rows.length === 0 && (
         <p className="text-muted-foreground px-5 py-12 text-center text-sm">Nenhuma transação com esses filtros.</p>
       )}
       {rows.length > 0 && (
@@ -454,7 +462,7 @@ function InstallmentRow({
           {income ? '+' : '−'}
           {fmt(sum)}
         </p>
-        <span className="bg-muted text-muted-foreground money flex items-center gap-1 rounded-full px-1.5 text-[10px] leading-[16px]">
+        <span className="bg-muted text-muted-foreground money flex items-center gap-1 rounded-full px-1.5 text-xs leading-[16px]">
           <Layers className="size-2.5" />
           {badge}
         </span>

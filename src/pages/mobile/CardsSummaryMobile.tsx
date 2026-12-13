@@ -168,7 +168,7 @@ export function CardsSummaryMobile() {
             const inst = m.installments + m.estimated;
             return (
               <div key={m.month} className="flex h-full flex-col items-center justify-end">
-                <span className="text-muted-foreground mb-1 text-[11px]">{m.total > 0 ? fmtK(m.total) : '—'}</span>
+                <span className="text-muted-foreground mb-1 text-xs">{m.total > 0 ? fmtK(m.total) : '—'}</span>
                 {m.other > 0 && <div className="w-full rounded-t-[3px] bg-input" style={{ height: (m.other / maxProj) * 120 }} />}
                 {inst > 0 && (
                   <div className={cn('w-full bg-primary', m.other <= 0 && 'rounded-t-[3px]')} style={{ height: (inst / maxProj) * 120 }} />
@@ -179,7 +179,7 @@ export function CardsSummaryMobile() {
         </div>
         <div className="mt-1.5 grid grid-cols-8 gap-1.5">
           {projection.map((m) => (
-            <span key={m.month} className="text-muted-foreground text-center text-[11px]">
+            <span key={m.month} className="text-muted-foreground text-center text-xs">
               {monthAbbr(m.month)}
             </span>
           ))}

@@ -114,14 +114,17 @@ export function useMonthLimit(month: string) {
 /** "A pagar" dos últimos 6 meses (o atual por último), para o histórico do limite. */
 export function usePayableHistory(month: string) {
   const months = Array.from({ length: 6 }, (_, i) => shiftMonth(month, i - 5));
-  // 6 consultas fixas (a ordem dos hooks não muda)
-  const q = [
-    useMonthCash(months[0]),
-    useMonthCash(months[1]),
-    useMonthCash(months[2]),
-    useMonthCash(months[3]),
-    useMonthCash(months[4]),
-    useMonthCash(months[5]),
-  ];
-  return months.map((m, i) => ({ month: m, payable: q[i].data?.payable ?? null, income: q[i].data?.income ?? null }));
+  const history = useQuery({
+    queryKey: ['invoices', 'history', month],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('payable_history', { p_end: month + '-01' });
+      if (error) throw error;
+      return data;
+    },
+  });
+  const rows = months.map((m) => {
+    const row = history.data?.find(r => r.period === m + '-01');
+    return { month: m, payable: row?.payable ?? null, income: row?.income ?? null };
+  });
+  return { rows, error: history.error, retry: history.refetch };
 }

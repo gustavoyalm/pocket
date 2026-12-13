@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, FlaskConical, Plus } from 'lucide-react';
 import { Dot, MHeader, MList, MNote, MSkeleton } from '@/components/mobile/m';
 import { CategoryPicker } from '@/components/mobile/TransactionSheet';
@@ -27,6 +28,16 @@ export function Parameters() {
   const cat = useCategoryLookup();
   const [test, setTest] = useState('');
   const [draft, setDraft] = useState<Draft | null>(null);
+
+  const [params] = useSearchParams();
+  const opened = useRef<string | null>(null);
+  useEffect(() => {
+    const rule = rules?.find(r => r.id === params.get('regra'));
+    if (rule && opened.current !== rule.id) {
+      opened.current = rule.id;
+      setDraft({ id: rule.id, op: rule.op, pattern: rule.pattern, category_id: rule.category_id });
+    }
+  }, [params, rules]);
 
   const tested = rules && test.trim() ? pickRule(rules, test) : undefined;
   const label = (id: string) => {

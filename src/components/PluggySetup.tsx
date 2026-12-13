@@ -66,7 +66,7 @@ export function PluggySetup() {
                     {i.bank_status && <div className="text-muted-foreground">{i.bank_status}</div>}
                   </td>
                   <td className="px-3 py-2 text-xs">
-                    {fmt(i.last_sync_at)}
+                    Último sucesso {fmt(i.last_success_at)}{i.last_error && <div>Tentativa {fmt(i.last_sync_at)}</div>}
                     <SyncStatus item={i} />
                   </td>
                   <td className="pr-2 pt-1.5 text-right">

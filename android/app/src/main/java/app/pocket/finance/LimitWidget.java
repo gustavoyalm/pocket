@@ -76,6 +76,7 @@ public class LimitWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.widget_root, openLimit(context));
 
         SharedPreferences p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        if (p.getBoolean("hidden", false)) return empty(context, v, c, "oculto", "Abra o pocket", elapsed);
         String month = p.getString("month", null);
         boolean hasLimit = p.getBoolean("hasLimit", false);
         float limit = p.getFloat("limit", 0f);
@@ -104,7 +105,7 @@ public class LimitWidget extends AppWidgetProvider {
         v.setTextColor(R.id.widget_big, over ? c.bad : c.fg);
         v.setTextViewText(R.id.widget_small, over ? "acima" : "livre");
         v.setTextColor(R.id.widget_small, c.mute);
-        v.setTextViewText(R.id.widget_foot, foot);
+        v.setTextViewText(R.id.widget_foot, foot + " · " + PocketWidgetPlugin.stamp(p, "limitAt"));
         v.setTextColor(R.id.widget_foot, over ? c.bad : tight ? c.warn : c.mute);
         v.setImageViewBitmap(R.id.widget_ring, ring(context, c, ring, Math.min(usedPct, 100) / 100f, elapsed));
         v.setContentDescription(
